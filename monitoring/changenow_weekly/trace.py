@@ -147,7 +147,7 @@ def balance_before(chain, address, token, block):
 
 
 def hop(kind, row, **extra):
-    return dict(kind=kind, chain=row["chain"], tx=row["tx"], log_index=row["log_index"], block=row["block"], ts=row.get("ts"),
+    return dict(kind=kind, chain=row["chain"], tx=row["tx"], log_index=row["log_index"], block=row["block"], block_hash=row.get("block_hash", ""), ts=row.get("ts"),
                 src=row["src"], dst=row["dst"], token=row["token"], raw=str(row["raw"]), **extra)
 
 

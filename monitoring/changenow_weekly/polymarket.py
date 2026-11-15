@@ -15,6 +15,7 @@ from phi_monitor import net
 from . import chainio as io
 
 REPO = Path(__file__).resolve().parents[2]
+_bytecode, sys.dont_write_bytecode = sys.dont_write_bytecode, True   # the archived folders are evidence: importing must not leave a cache file in them
 sys.path.insert(0, str(REPO / "investigations/polysentinel/sources/signal_engine"))
 from fund_flow import flows as ff_flows      # noqa: E402  documented Polymarket and Relay contracts, receipt decoding
 from fund_flow import wallets as ff_wallets  # noqa: E402  wallet types and factory constants
@@ -22,6 +23,7 @@ from fund_flow import wallets as ff_wallets  # noqa: E402  wallet types and fact
 _spec = importlib.util.spec_from_file_location("cn_keccak", REPO / "investigations/changenow-outflows/sources/tools/keccak.py")
 kk = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(kk)                 # keccak and the two Deposit Wallet templates, self-checked in that file
+sys.dont_write_bytecode = _bytecode
 
 POLYGON = 137
 PUSD, USDC_E, USDC = ff_flows.PUSD, ff_flows.USDC_E, ff_flows.USDC

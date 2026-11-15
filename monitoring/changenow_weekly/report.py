@@ -1,7 +1,8 @@
 """Builds every published file of one week from its analysis file, offline and deterministically.
 
-A week that is still open is written as PROVISIONAL and may be rewritten by the next run. Once every chain's settled
-head has passed the end of the week, the week is FROZEN: its files get a SHA-256 list and are never written again.
+A week that is still open is written as PROVISIONAL and is rewritten by the next run. Once every chain's settled head
+has passed the end of the week it is CLOSED, and when its transactions have been read a second time without a mismatch
+it is frozen: its files get a SHA-256 list and are never written again.
 """
 import csv
 import hashlib
@@ -435,7 +436,7 @@ def write(raw, week):
     cands = [dict(c, first_utc=utc(c["first_ts"]), last_utc=utc(c["last_ts"])) for c in a["candidates"]]
     roles = [dict(network=network(c), address=addr, tier=reg[addr]["tier"], labels=reg[addr]["labels"], signed_transactions=a["active"][c].get(addr, 0), **v)
              for c, pop in sorted(a["population"].items(), key=lambda kv: int(kv[0])) for addr, v in sorted(pop["roles"].items())]
-    status = dict(week=week, state="FROZEN" if a["closed"] else "PROVISIONAL", window_utc=[utc(a["start"]), utc(a["end"])], generated_utc=utc(a["generated_ts"]),
+    status = dict(week=week, state="CLOSED" if a["closed"] else "PROVISIONAL", window_utc=[utc(a["start"]), utc(a["end"])], generated_utc=utc(a["generated_ts"]),
                   blocks={network(c): dict(first=b["first"], last=b["last"], settled_by=b["rule"], closed=b["closed"]) for c, b in a["blocks"].items()},
                   confirmed_accounts=len(rows), confirmed_events=len(a["events"]), inflow_usd=round(sum(r["inflow_usd"] for r in rows), 2), outflow_usd=round(sum(r["outflow_usd"] for r in rows), 2))
     files = {
@@ -470,8 +471,6 @@ def write(raw, week):
     for account, weeks_events in history.items():
         if account in infos:                           # an account of an earlier week keeps the file written that week
             (OUT / "accounts" / f"{account}.md").write_text(account_md(account, weeks_events, infos[account], reg))
-    if a["closed"]:
-        freeze(week)
     print(f"report written: {folder} ({status['state']}), {len(rows)} accounts, {len(a['events'])} events")
     return status
 
@@ -479,7 +478,7 @@ def write(raw, week):
 def archive_index():
     weeks = sorted((p.name for p in (OUT / "weeks").iterdir() if (p / "STATUS.json").exists()), reverse=True)
     lines = ["## Archive", "", table(["Week", "State", "Confirmed accounts", "Inflows USD", "Outflows USD", "Files"],
-                                      [[w, s["state"], s["confirmed_accounts"], money(s["inflow_usd"]), money(s["outflow_usd"]), f"[weeks/{w}](weeks/{w}/WEEKLY_LEADERBOARD.md)"]
+                                      [[w, "FROZEN" if (OUT / "weeks" / w / "SHA256SUMS").exists() else s["state"], s["confirmed_accounts"], money(s["inflow_usd"]), money(s["outflow_usd"]), f"[weeks/{w}](weeks/{w}/WEEKLY_LEADERBOARD.md)"]
                                        for w in weeks for s in [json.loads((OUT / "weeks" / w / "STATUS.json").read_text())]], "llrrrl"), ""]
     return "\n".join(lines)
 
@@ -489,9 +488,15 @@ def digest(path):
 
 
 def freeze(week):
+    """Seal a closed week whose second reading found no mismatch. Returns True when the week is sealed."""
     folder = OUT / "weeks" / week
+    second = folder / "RECONCILIATION.json"
+    if json.loads((folder / "STATUS.json").read_text())["state"] != "CLOSED" or not second.exists() or json.loads(second.read_text())["mismatches"]:
+        return False
     names = sorted(p.name for p in folder.iterdir() if p.is_file() and p.name != "SHA256SUMS")
     (folder / "SHA256SUMS").write_text("".join(f"{digest(folder / n)}  {n}\n" for n in names))
+    (OUT / "WEEKLY_LEADERBOARD.md").write_text((OUT / "WEEKLY_LEADERBOARD.md").read_text().split("## Archive")[0] + archive_index())
+    return True
 
 
 def verify(out=None):

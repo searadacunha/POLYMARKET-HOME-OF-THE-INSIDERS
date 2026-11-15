@@ -390,7 +390,25 @@ class Walks(unittest.TestCase):
         self.assertEqual([(o["raw"], raw) for o, raw, _ in got["parts"]], [(200_000_000, 200_000_000), (12_000_000, 12_000_000)])
 
 
+class SecondReading(unittest.TestCase):
+    def test_a_published_transfer_must_still_be_in_its_receipt(self):
+        from changenow_weekly import reconcile
+        tx = TX(5)
+        receipt = dict(status="0x1", blockNumber=hex(700), blockHash="0x" + "b" * 64, logs=[log(pm.USDC_E, A, B, 250, 700, 3, tx)])
+        ref = dict(chain=137, tx=tx, log_index=3, block=700, block_hash="0x" + "b" * 64, src=A, dst=B, token=pm.USDC_E, raw="250")
+        self.assertEqual(reconcile.check_transfer(ref, {(137, tx): receipt}), "ok")
+        self.assertIn("MISMATCH", reconcile.check_transfer(dict(ref, raw="251"), {(137, tx): receipt}))                 # another amount
+        self.assertIn("MISMATCH", reconcile.check_transfer(dict(ref, block_hash="0x" + "c" * 64), {(137, tx): receipt}))  # another block: a reorganisation
+        self.assertIn("MISMATCH", reconcile.check_transfer(dict(ref, log_index=9), {(137, tx): receipt}))
+        self.assertIn("MISMATCH", reconcile.check_transfer(ref, {(137, tx): dict(receipt, status="0x0")}))
+        self.assertIn("not checked", reconcile.check_transfer(dict(ref, log_index=-2), {}))
+
+
 class Derivation(unittest.TestCase):
+    def test_importing_the_archived_tools_leaves_no_cache_file_in_evidence_folders(self):
+        for folder in ("investigations/polysentinel/sources/signal_engine/fund_flow", "investigations/changenow-outflows/sources/tools"):
+            self.assertFalse((report.REPO / folder / "__pycache__").exists(), folder)     # validate_evidence.py refuses any file outside the manifest
+
     def test_deposit_wallet_addresses_match_wallets_seen_on_chain(self):
         self.assertEqual(pm.kk.deposit_wallet("0x08d409aae84f9b7b6a798c97c457a0f41e856c7b", pm.kk.TEMPLATE), "0x5008c44a36c52f03de75d7aa98c15c14397e2302")
         self.assertEqual(pm.kk.deposit_wallet("0x48ec106cf690edd58fcd6df1e8b6abfc16dab12d"), "0xa8e64a3c08d1e2a4e9f25a2dd33b8ac3458f74a5")
@@ -454,6 +472,7 @@ class Reports(unittest.TestCase):
         data = json.loads((self.out / "weekly_leaderboard.json").read_text())
         self.assertEqual([r["account"] for r in data["accounts"]], [Q, W])
         self.assertEqual(data["status"]["state"], "PROVISIONAL")
+        self.assertFalse(report.freeze("2026-W46"))                      # an open week cannot be sealed
 
     def test_every_deliverable_is_written_and_rows_match(self):
         self.write()
@@ -473,7 +492,13 @@ class Reports(unittest.TestCase):
     def test_a_closed_week_is_frozen_and_any_change_is_caught(self):
         self.write(closed=True)
         week = self.out / "weeks" / "2026-W46"
+        self.assertFalse(report.freeze("2026-W46"))                      # closed, but not read a second time yet
+        (week / "RECONCILIATION.json").write_text(json.dumps(dict(mismatches=[["e1", "changenow side", 137, TX(1), "MISMATCH: log differs"]])))
+        self.assertFalse(report.freeze("2026-W46"))                      # a mismatch keeps the week open
+        (week / "RECONCILIATION.json").write_text(json.dumps(dict(mismatches=[])))
+        self.assertTrue(report.freeze("2026-W46"))
         self.assertTrue((week / "SHA256SUMS").exists())
+        self.assertIn("FROZEN", (self.out / "WEEKLY_LEADERBOARD.md").read_text())
         self.assertEqual(report.verify(self.out), 0)
         with self.assertRaises(SystemExit):                              # a frozen week is never written again
             self.write(closed=True)
