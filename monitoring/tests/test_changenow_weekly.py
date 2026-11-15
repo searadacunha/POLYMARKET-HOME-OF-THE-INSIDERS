@@ -1,0 +1,491 @@
+"""Offline tests of the weekly ChangeNOW flow collector: windows, pagination, deduplication, attribution bounds,
+tracing with a fake chain, report arithmetic and the freeze. Run from the monitoring folder:
+    python3 -m unittest tests.test_changenow_weekly -v"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from phi_monitor import net                                                                    # noqa: E402
+from changenow_weekly import chainio as io, collect, registry, report, trace                   # noqa: E402
+from changenow_weekly import polymarket as pm                                                  # noqa: E402
+
+FIX = Path(__file__).resolve().parents[1] / "fixtures"
+A, B, C, W, Q = ("0x" + c * 40 for c in "abcde")
+SOURCE = "0xf2020cbfc13fd5d4cb2da0ff8ae2d2c093c1c423"
+SOLVER = "0xf70da97812cb96acdf810712aa562db8dfa3dbef"
+TX = lambda n: "0x" + f"{n:064x}"                                                              # noqa: E731
+
+
+def row(src, dst, raw, block, index=0, token=pm.USDC_E, chain=137, tx=None, ts=None):
+    return dict(chain=chain, block=block, block_hash="0x" + "b" * 64, tx=tx or TX(block * 1000 + index), log_index=index, ts=ts or 1794182400 + block,
+                token=token, src=src, dst=dst, raw=raw)
+
+
+def log(token, src, dst, raw, block, index, tx):
+    return dict(address=token, topics=[io.TRANSFER, io.pad(src), io.pad(dst)], data="0x" + f"{raw:064x}", blockNumber=hex(block), blockHash="0x" + "b" * 64,
+                blockTimestamp=hex(1794182400 + block), transactionHash=tx, logIndex=hex(index), removed=False)
+
+
+def context(payouts=(), ledgers=None, wallets=None):
+    blocks = {137: dict(first=100, last=10_000, head=10_000, head_ts=1794182400 + 10_000, week="2026-W46"), 1: dict(first=100, last=10_000, head=10_000, head_ts=1794182400 + 10_000, week="2026-W46")}
+    ctx = trace.Context(blocks, {137: {SOURCE}, 1: set()}, list(payouts))
+    for (chain, address), rows in (ledgers or {}).items():
+        ctx.ledgers[(chain, address)] = dict(rows=sorted(rows, key=trace.position), first=1, last=10_000, native="logs")
+    ctx.wallets.update(wallets or {})
+    return ctx
+
+
+class Windows(unittest.TestCase):
+    def test_iso_week_is_monday_to_monday_utc(self):
+        start, end = io.week_bounds("2026-W46")
+        self.assertEqual((io.iso(start), io.iso(end)), ("2026-11-09 00:00:00", "2026-11-16 00:00:00"))
+        self.assertEqual(io.week_of(start), "2026-W46")
+        self.assertEqual(io.week_of(end - 1), "2026-W46")
+        self.assertEqual(io.week_of(end), "2026-W47")                    # the end is excluded
+        self.assertEqual(io.next_week("2026-W53"), "2027-W01")           # 2026 has 53 ISO weeks
+
+    def test_first_block_at_is_the_first_block_at_or_after_the_time(self):
+        with mock.patch.object(io, "block_time", lambda chain, n: 1000 + 2 * n):
+            self.assertEqual(io.first_block_at(137, 1100, 500), 50)
+            self.assertEqual(io.first_block_at(137, 1101, 500), 51)
+
+
+class Decoding(unittest.TestCase):
+    def test_transfer_shapes(self):
+        good = io.decode_transfer(log(pm.USDC_E, A, B, 5, 10, 3, TX(1)), 137)
+        self.assertEqual((good["src"], good["dst"], good["raw"], good["block"], good["log_index"], good["ts"]), (A, B, 5, 10, 3, 1794182410))
+        nft = dict(log(pm.USDC_E, A, B, 5, 10, 3, TX(1)), topics=[io.TRANSFER, io.pad(A), io.pad(B), "0x" + "0" * 64], data="0x")
+        self.assertIsNone(io.decode_transfer(nft, 137))                  # ERC-721: four topics, never read as an amount
+        self.assertIsNone(io.decode_transfer(dict(nft, topics=[]), 137))  # anonymous log
+        native = dict(address=io.POL_SYSTEM, topics=[io.POL_LOG_TRANSFER, io.pad(io.POL_SYSTEM), io.pad(A), io.pad(B)], data="0x" + f"{7:064x}" + "0" * 256,
+                      blockNumber="0xa", blockHash="0x" + "b" * 64, transactionHash=TX(2), logIndex="0x1")
+        self.assertEqual((io.decode_transfer(native, 137)["token"], io.decode_transfer(native, 137)["raw"]), ("native", 7))
+
+    def test_multicall_decoding_keeps_call_order_and_empty_answers(self):
+        answers = [(True, bytes(12) + bytes.fromhex(A[2:])), (True, b""), (False, bytes.fromhex("3c10b94e"))]
+        head = (32).to_bytes(32, "big") + len(answers).to_bytes(32, "big")
+        offsets, bodies, cursor = b"", b"", 32 * len(answers)
+        for ok, data in answers:
+            body = int(ok).to_bytes(32, "big") + (64).to_bytes(32, "big") + len(data).to_bytes(32, "big") + data + bytes((32 - len(data) % 32) % 32)
+            offsets += cursor.to_bytes(32, "big")
+            bodies += body
+            cursor += len(body)
+        with mock.patch.object(io, "rpc", lambda *a, **k: "0x" + (head + offsets + bodies).hex()):
+            got = io.aggregate3(137, [(A, "8da5cb5b")] * 3)
+        self.assertEqual(got, [(True, "0" * 24 + A[2:]), (True, ""), (False, "3c10b94e")])
+
+
+class LogWindows(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(io, "PACE", 0)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_window_halves_on_refusal_and_coverage_has_no_hole(self):
+        asked = []
+
+        def node(chain, method, params, state=False):
+            a, b = int(params[0]["fromBlock"], 16), int(params[0]["toBlock"], 16)
+            if b - a + 1 > 3000:
+                raise net.SourceError("query returned more than 10000 results")
+            asked.append((a, b))
+            return [log(pm.USDC_E, A, B, 1, n, 0, TX(n)) for n in range(a, b + 1) if n % 1000 == 0]
+
+        with mock.patch.object(io, "rpc", node):
+            logs, windows = io.get_logs(137, 1, 40_000, [io.TRANSFER])
+        self.assertEqual([int(l["blockNumber"], 16) for l in logs], list(range(1000, 40_001, 1000)))
+        self.assertEqual(windows[0][0], 1)
+        self.assertEqual(windows[-1][1], 40_000)
+        self.assertTrue(all(windows[i][1] + 1 == windows[i + 1][0] for i in range(len(windows) - 1)))
+
+    def test_a_refusal_at_the_smallest_window_is_raised_not_swallowed(self):
+        def node(*a, **k):
+            raise net.SourceError("limit exceeded")
+        with mock.patch.object(io, "rpc", node), self.assertRaises(net.SourceError):
+            io.get_logs(137, 1, 500, [io.TRANSFER])
+
+    def test_a_removed_log_stops_the_read(self):
+        with mock.patch.object(io, "rpc", lambda *a, **k: [dict(log(pm.USDC_E, A, B, 1, 5, 0, TX(5)), removed=True)]), self.assertRaises(net.SourceError):
+            io.get_logs(137, 1, 10, [io.TRANSFER])
+
+
+def etherscan_server(rows, short=996):
+    """The list service as observed on 2026-11-14: 1,000 rows a page, sometimes fewer in the middle of a list."""
+    def serve(chain, **p):
+        hits = [r for r in rows if int(p["startblock"]) <= int(r["blockNumber"]) <= int(p["endblock"])]
+        page = hits[(p["page"] - 1) * 1000:p["page"] * 1000]
+        return page[:short] if p["page"] == 1 and len(hits) > 1000 and len({r["blockNumber"] for r in page}) > 1 else page
+    return serve
+
+
+class EtherscanPaging(unittest.TestCase):
+    def rows(self, counts):
+        out, n = [], 0
+        for block, count in counts:
+            for _ in range(count):
+                n += 1
+                out.append(dict(hash=TX(n), blockNumber=str(block), value="1", to=B, isError="0", timeStamp="1"))
+        for r in out:
+            r["from"] = A
+        return out
+
+    def test_a_short_page_in_the_middle_is_not_the_end(self):
+        rows = self.rows([(b, 7) for b in range(100, 600)])              # 3,500 rows, short pages of 996
+        with mock.patch.object(io, "etherscan", etherscan_server(rows)):
+            got = io.etherscan_rows(1, "txlist", A, 100, 599)
+        self.assertEqual(sorted(r["hash"] for r in got), sorted(r["hash"] for r in rows))
+        self.assertEqual(len(got), len({r["hash"] for r in got}))        # boundary blocks are read twice and kept once
+
+    def test_a_block_that_fills_a_page_is_paged_from_inside(self):
+        rows = self.rows([(100, 40), (101, 2500), (102, 30)])
+        with mock.patch.object(io, "etherscan", etherscan_server(rows)):
+            got = io.etherscan_rows(1, "txlist", A, 100, 102)
+        self.assertEqual(len(got), 2570)
+
+    def test_a_block_too_large_to_prove_complete_raises(self):
+        rows = self.rows([(100, 10_500)])
+        with mock.patch.object(io, "etherscan", etherscan_server(rows)), self.assertRaises(net.SourceError):
+            io.etherscan_rows(1, "txlist", A, 100, 100)
+
+    def test_native_list_must_hold_every_signed_transaction(self):
+        rows = self.rows([(100, 3)])
+        store = collect.Store(tempfile.mkdtemp(), "2026-W46", 1)
+        blocks = dict(first=100, last=100)
+        with mock.patch.object(io, "etherscan_rows", lambda chain, action, a, f, l: rows if action == "txlist" else []):
+            self.assertEqual(collect.native_lists(store, 1, blocks, {A: 3}, say=lambda m: None)["rows"], 3)
+            with self.assertRaises(net.SourceError):                     # the nonce says five were signed: the list is short
+                collect.native_lists(store, 1, blocks, {A: 5}, say=lambda m: None)
+
+
+class Checkpoints(unittest.TestCase):
+    def test_ranges_resume_and_a_hole_is_an_error(self):
+        store = collect.Store(tempfile.mkdtemp(), "2026-W46", 137)
+        self.assertEqual(store.next_block("reg_out", 100), 100)
+        store.write("reg_out", 100, 199, [row(A, B, 1, 150)])
+        store.write("reg_out", 200, 250, [row(A, B, 2, 220)])
+        self.assertEqual(store.next_block("reg_out", 100), 251)
+        self.assertEqual([r["raw"] for r in store.rows("reg_out")], [1, 2])
+        store.write("reg_out", 300, 400, [])
+        with self.assertRaises(RuntimeError):
+            store.next_block("reg_out", 100)
+
+    def test_incremental_stream_reads_only_new_blocks(self):
+        store = collect.Store(tempfile.mkdtemp(), "2026-W46", 137)
+        seen = []
+
+        def logs(chain, first, last, topics, address=None):
+            seen.append((first, last))
+            return [log(pm.USDC_E, A, B, 1, first, 0, TX(first))], [(first, last, 1)]
+
+        with mock.patch.object(io, "get_logs", logs):
+            collect.log_stream(store, 137, "reg_out", 1, 30_000, [io.TRANSFER], say=lambda m: None)
+            first_pass = list(seen)
+            collect.log_stream(store, 137, "reg_out", 1, 45_000, [io.TRANSFER], say=lambda m: None)
+        self.assertEqual(first_pass, [(1, 20_000), (20_001, 30_000)])
+        self.assertEqual(seen[len(first_pass):], [(30_001, 45_000)])
+        self.assertEqual(len(list(store.rows("reg_out"))), 3)
+
+
+class Register(unittest.TestCase):
+    def test_tiers_of_the_committed_register(self):
+        reg = registry.load()
+        self.assertEqual(reg[SOURCE]["tier"], "B_STRUCTURAL")
+        self.assertEqual(reg["0x3f3ee0a9cac2d01db44001eca3e8382fbe40207b"]["tier"], "A_LABELLED")
+        self.assertEqual(reg["0x19f00b3a7b6f55c9da966fe3723251784a797fa7"]["tier"], "X_NOT_SERVICE")   # a deposit address at an exchange
+        self.assertEqual(reg["0x0e2ea4d1ae07cf636e6fdde4ac89891f9dd63e2b"]["tier"], "C_SUSPECTED")      # behaviour only
+        self.assertNotIn("0x0e2ea4d1ae07cf636e6fdde4ac89891f9dd63e2b", registry.usable(reg))
+        self.assertNotIn("0x19f00b3a7b6f55c9da966fe3723251784a797fa7", registry.usable(reg))
+
+    def test_every_structural_tier_rests_on_a_recorded_transaction(self):
+        reg, evidence = registry.load(), json.loads(registry.EVIDENCE.read_text())
+        structural = [a for a, r in reg.items() if r["tier"] == "B_STRUCTURAL"]
+        self.assertTrue(structural)
+        for a in structural:
+            seeds = [r for r in evidence[a]["early_ties"] if r["direction"] == "in" and r["counterparty_tier_a"]]
+            self.assertTrue(seeds, a)
+            self.assertIn(seeds[0]["tx"], reg[a]["basis"])
+            self.assertEqual(reg[seeds[0]["counterparty"]]["tier"], "A_LABELLED")
+
+    def test_roles_follow_the_written_rules(self):
+        reg = {A: {}, B: {}, C: {}}
+        hot = [row(A, "0x" + f"{n:040x}", 10, n) for n in range(1, 121)]
+        gas = [row(B, "0x" + f"{n:040x}", 1, n, token="native") for n in range(1000, 1150)]
+        treasury = [row(C, W, 5, n) for n in range(1, 31)]
+        roles = registry.roles(hot + gas + treasury + [row(A, B, 0, 5)], reg)
+        self.assertEqual((roles[A]["role"], roles[B]["role"], roles[C]["role"]), ("PAYOUT_HOT", "GAS_FUNDER", "CONSOLIDATION"))
+        self.assertEqual(roles[A]["sends"], 120)                         # the zero-value row is not a transfer
+
+
+class Attribution(unittest.TestCase):
+    def bound(self, out_raw, before, payouts, others=()):
+        pays = [row(SOURCE, A, raw, block) for raw, block in payouts]
+        ledger = pays + [row(B, A, raw, block) for raw, block in others]
+        ctx = context(pays, {(137, A): ledger})
+        out = row(A, W, out_raw, 900)
+        with mock.patch.object(trace, "balance_before", lambda *a: before):
+            parts, detail = trace.attribute(ctx, 137, A, out, trace.tracked_inflows(ctx, trace.FUNDING, 137, A, pm.USDC_E, trace.position(out)))
+        return [take for _, take in parts], detail
+
+    def test_clean_address_passes_the_whole_amount(self):
+        self.assertEqual(self.bound(100, 0, [(100, 500)])[0], [100])
+
+    def test_only_what_other_money_cannot_cover_is_attributed(self):
+        self.assertEqual(self.bound(100, 30, [(100, 500)])[0], [70])                       # 30 was already there
+        self.assertEqual(self.bound(100, 0, [(100, 500)], others=[(45, 600)])[0], [55])    # 45 arrived from elsewhere in between
+        self.assertEqual(self.bound(100, 80, [(100, 500)], others=[(20, 600)])[0], [])     # other money covers it all
+
+    def test_first_in_first_out_and_never_more_than_was_paid(self):
+        self.assertEqual(self.bound(150, 0, [(100, 500), (80, 600)])[0], [100, 50])
+        self.assertEqual(self.bound(500, 0, [(100, 500), (80, 600)])[0], [100, 80])
+
+    def test_a_payout_after_the_outflow_is_not_tracked(self):
+        ctx = context([row(SOURCE, A, 100, 950)])
+        self.assertEqual(trace.tracked_inflows(ctx, trace.FUNDING, 137, A, pm.USDC_E, (900, 0)), [])
+
+    def test_a_payout_is_attributed_once_across_walks(self):
+        pay = row(SOURCE, A, 100, 500)
+        ctx = context([pay], {(137, A): [pay]})
+        with mock.patch.object(trace, "balance_before", lambda *a: 0):
+            first = trace.explain(ctx, trace.FUNDING, row(A, W, 100, 600))
+            trace.commit(ctx, first)
+            second = trace.explain(ctx, trace.FUNDING, row(A, W, 100, 700))
+        self.assertEqual(first["status"], "CONFIRMED")
+        self.assertEqual(sum(raw for _, raw, _ in first["parts"]), 100)
+        self.assertEqual(second["status"], "UNRESOLVED")                 # nothing is left of that payout
+
+
+class Walks(unittest.TestCase):
+    def test_payout_straight_into_a_wallet(self):
+        got = trace.explain(context(), trace.FUNDING, row(SOURCE, W, 250, 500))
+        self.assertEqual((got["status"], got["parts"][0][1], got["hops"][0]["kind"]), ("CONFIRMED", 250, "CHANGENOW_PAYOUT"))
+
+    def test_wrap_then_relay_swap_then_payout_all_same_amount(self):
+        """USDC paid to Q, swapped to USDC.e by a Relay order on the same chain, wrapped into pUSD minted to W."""
+        order = "ab" * 32
+        pay = row(SOURCE, Q, 99_681_696, 1000, token=pm.USDC)
+        deposit = row(Q, trace.DEPOSITORY, 99_681_696, 1003, token=pm.USDC)
+        fill = row(SOLVER, Q, 99_681_696, 1004, token=pm.USDC_E, tx=TX(77))
+        wrap_tx = TX(88)
+        receipt = dict(transactionHash=wrap_tx, blockNumber=hex(1006), status="0x1", logs=[
+            log(pm.USDC_E, Q, pm.PUSD, 99_681_696, 1006, 10, wrap_tx), log(pm.PUSD, io.ZERO, W, 99_681_696, 1006, 12, wrap_tx)])
+        ctx = context([pay], {(137, Q): [pay, deposit, fill, row(Q, pm.PUSD, 99_681_696, 1006, 10, tx=wrap_tx)]})
+        ctx.receipts[(137, wrap_tx)] = receipt
+        ctx.txs[(137, TX(77))] = dict(input="0xa9059cbb" + "0" * 128 + order)
+        origin = dict(deposit, log_index=5)
+        mint = row(io.ZERO, W, 99_681_696, 1006, 12, token=pm.PUSD, tx=wrap_tx)
+        with mock.patch.object(trace, "balance_before", lambda *a: 0), mock.patch.object(trace, "relay_origin", lambda c, o, ts: origin if o == order else None):
+            got = trace.explain(ctx, trace.FUNDING, mint)
+        self.assertEqual(got["status"], "CONFIRMED", got["detail"])
+        self.assertEqual([h["kind"] for h in got["hops"]], ["CONVERSION_1_TO_1", "TRANSFER", "RELAY_ORDER", "CHANGENOW_PAYOUT"])
+        self.assertEqual(got["parts"][0][1:], (99_681_696, 99_681_696))
+        self.assertEqual(got["hops"][2]["order"], "0x" + order)
+
+    def test_relay_escrow_log_is_decoded_for_tokens_and_native(self):
+        order = "cd" * 32
+        erc20 = dict(address=trace.DEPOSITORY, topics=["0x" + "1" * 64], blockNumber=hex(5000), transactionHash=TX(9), logIndex="0x4", blockTimestamp=hex(1794182400 + 5000),
+                     data="0x" + "0" * 24 + Q[2:] + "0" * 24 + pm.USDC[2:] + f"{150_000_000:064x}" + order)
+        native = dict(erc20, data="0x" + "0" * 24 + Q[2:] + f"{10 ** 17:064x}" + order)
+        ctx = context()
+        for entry, token, raw in ((erc20, pm.USDC, 150_000_000), (native, "native", 10 ** 17)):
+            with mock.patch.object(io, "get_logs", lambda *a, **k: ([entry], [])):
+                got = trace.relay_origin(ctx, order, 1794182400 + 5000)
+            self.assertEqual((got["src"], got["token"], got["raw"], got["tx"]), (Q, token, raw, TX(9)))
+        with mock.patch.object(io, "get_logs", lambda *a, **k: ([], [])):
+            self.assertIsNone(trace.relay_origin(ctx, order, 1794182400 + 5000))        # not found is said, never guessed
+
+    def test_mixed_funds_stop_the_walk(self):
+        other = row(B, Q, 500, 400)
+        late = row(B, Q, 100, 800)
+        ctx = context([], {(137, Q): [other, late]})
+        with mock.patch.object(trace, "balance_before", lambda *a: 500):               # Q already held five times the inflow
+            got = trace.explain(ctx, trace.FUNDING, row(Q, W, 100, 900))
+        self.assertEqual(got["status"], "UNRESOLVED")
+        self.assertIn("mixed", got["detail"]["reason"])
+
+    def test_a_credit_paid_by_the_exchange_is_not_a_funding(self):
+        exchange = "0xe111180000d2663c0091e4f400237545b87b996b"
+        got = trace.explain(context(), trace.FUNDING, row(exchange, W, 100, 900, token=pm.PUSD))
+        self.assertEqual(got["status"], "NOT_ORIGIN")
+
+    def test_a_wallet_wrapping_its_own_balance_is_not_a_second_funding(self):
+        """Seen on chain on 2026-11-13: a key forwards a payout to its wallet, then the wallet wraps the same USDC.e
+        into pUSD. The first movement is the funding. The wrap is the wallet's own money and must add nothing."""
+        pay = row(SOURCE, A, 9_737_192, 500)
+        forward = row(A, W, 9_810_000, 520)
+        wrap_tx = TX(66)
+        receipt = dict(transactionHash=wrap_tx, blockNumber=hex(540), status="0x1", logs=[log(pm.USDC_E, W, pm.PUSD, 9_810_000, 540, 2, wrap_tx), log(pm.PUSD, io.ZERO, W, 9_810_000, 540, 4, wrap_tx)])
+        ctx = context([pay], {(137, A): [pay, forward], (137, W): [forward]}, wallets={W: dict(type="DEPOSIT_WALLET", owners=[A], evidence=[])})
+        ctx.receipts[(137, wrap_tx)] = receipt
+        with mock.patch.object(trace, "balance_before", lambda *a: 1_167_400):          # the key already held 1.1674 USDC.e
+            first = trace.explain(ctx, trace.FUNDING, forward)
+            trace.commit(ctx, first)
+            again = trace.explain(ctx, trace.FUNDING, forward)
+            second = trace.explain(ctx, trace.FUNDING, row(io.ZERO, W, 9_810_000, 540, 4, token=pm.PUSD, tx=wrap_tx))
+        self.assertEqual(sum(raw for _, raw, _ in first["parts"]), 9_810_000 - 1_167_400)     # the lower bound, 8.6426
+        self.assertEqual(again["status"], "UNRESOLVED")                                   # the bound of that outflow is spent
+        self.assertEqual(second["status"], "NOT_ORIGIN")
+        self.assertIn("own balance", second["detail"]["reason"])
+
+    def test_an_address_that_passes_on_part_of_an_inflow_may_have_passed_the_other_money_first(self):
+        """The key receives 100 from ChangeNOW on top of 30 it held, sends 100 to Q, and Q sends 60 on to the wallet."""
+        pay, to_q, to_w = row(SOURCE, A, 100, 500), row(A, Q, 100, 520), row(Q, W, 60, 540)
+        ctx = context([pay], {(137, A): [pay, to_q], (137, Q): [to_q, to_w]})
+        with mock.patch.object(trace, "balance_before", lambda chain, address, token, block: 30 if address == A else 0):
+            got = trace.explain(ctx, trace.FUNDING, to_w)
+        self.assertEqual(got["status"], "CONFIRMED", got["detail"])
+        self.assertEqual(sum(raw for _, raw, _ in got["parts"]), 30)     # 70 tracked in the 100; 40 left Q elsewhere: max(0, 60 - 30)
+
+    def test_a_relay_order_scales_the_amount_with_its_rate(self):
+        """0.2 ETH paid on Ethereum, deposited whole into the escrow, 400 USDC.e paid out on Polygon and wrapped."""
+        order = "ef" * 32
+        pay = row(SOURCE, Q, 2 * 10 ** 17, 300, token="native", chain=1)
+        fill = row(SOLVER, Q, 400_000_000, 1004, tx=TX(77))
+        wrap_tx = TX(88)
+        receipt = dict(transactionHash=wrap_tx, blockNumber=hex(1006), status="0x1", logs=[log(pm.USDC_E, Q, pm.PUSD, 400_000_000, 1006, 10, wrap_tx), log(pm.PUSD, io.ZERO, W, 400_000_000, 1006, 12, wrap_tx)])
+        ctx = context([pay], {(137, Q): [fill, row(Q, pm.PUSD, 400_000_000, 1006, 10, tx=wrap_tx)], (1, Q): [pay]})
+        ctx.sources[1] = {SOURCE}
+        ctx.receipts[(137, wrap_tx)] = receipt
+        ctx.txs[(137, TX(77))] = dict(input="0xa9059cbb" + "0" * 128 + order)
+        origin = row(Q, trace.DEPOSITORY, 2 * 10 ** 17, 305, 7, token="native", chain=1)
+        with mock.patch.object(trace, "balance_before", lambda *a: 0), mock.patch.object(trace, "relay_origin", lambda c, o, ts: origin):
+            got = trace.explain(ctx, trace.FUNDING, row(io.ZERO, W, 400_000_000, 1006, 12, token=pm.PUSD, tx=wrap_tx))
+        self.assertEqual(got["status"], "CONFIRMED", got["detail"])
+        self.assertEqual(got["parts"][0][1:], (2 * 10 ** 17, 400_000_000))               # ETH wei at the payout, pUSD units at the wallet
+
+    def test_money_paid_by_a_registered_address_is_not_an_outside_origin(self):
+        ctx = context()
+        ctx.service = {B}
+        self.assertEqual(trace.explain(ctx, trace.WITHDRAWAL, row(B, C, 100, 900))["status"], "NOT_ORIGIN")
+
+    def test_only_wallet_shaped_bytecode_reaches_the_classifier(self):
+        ctx = context()
+        ctx.codes.update({(137, A): "0x6080604052348015600f57600080fd5b50", (137, B): "0x", (137, C): "0xef0100" + "1" * 40})
+        with mock.patch.object(pm, "classify", side_effect=AssertionError("classifier called for a non-wallet shape")):
+            self.assertEqual([ctx.wallet(x) for x in (A, B, C)], [None, None, None])
+
+    def test_unwrap_paid_by_the_collateral_reserve_is_walked_to_the_wallet(self):
+        """The wallet burns pUSD and the reserve pays the same amount of USDC.e straight to a ChangeNOW deposit address."""
+        reserve, tx = "0xc417fd8e9661c0d2120b64a04bb3278c17e99db1", TX(55)
+        receipt = dict(transactionHash=tx, blockNumber=hex(700), status="0x1", logs=[log(pm.PUSD, W, pm.PUSD, 1_002_000_000, 700, 3, tx), log(pm.USDC_E, reserve, C, 1_002_000_000, 700, 5, tx)])
+        ctx = context(wallets={W: dict(type="DEPOSIT_WALLET", owners=[A], evidence=[])})
+        ctx.receipts[(137, tx)] = receipt
+        got = trace.explain(ctx, trace.WITHDRAWAL, row(reserve, C, 1_002_000_000, 700, 5, tx=tx))
+        self.assertEqual((got["status"], [h["kind"] for h in got["hops"]]), ("CONFIRMED", ["CONVERSION_1_TO_1", "POLYMARKET_WALLET_DEBIT"]))
+        self.assertEqual(got["parts"][0][0]["src"], W)
+
+    def test_withdrawal_is_walked_back_to_the_wallet_first_in_first_out(self):
+        """The wallet sends 200 then 12 USDC.e to its key, which sends 212 to a ChangeNOW deposit address."""
+        first, second = row(W, A, 200_000_000, 500), row(W, A, 12_000_000, 520)
+        deposit = row(A, C, 212_000_000, 560)
+        ctx = context([], {(137, A): [first, second, deposit]}, wallets={W: dict(type="DEPOSIT_WALLET", owners=[A], evidence=[])})
+        ctx.codes.update({(137, W): "0x363d"})
+        with mock.patch.object(trace, "balance_before", lambda *a: 0):
+            got = trace.explain(ctx, trace.WITHDRAWAL, deposit)
+        self.assertEqual(got["status"], "CONFIRMED", got["detail"])
+        self.assertEqual([(o["raw"], raw) for o, raw, _ in got["parts"]], [(200_000_000, 200_000_000), (12_000_000, 12_000_000)])
+
+
+class Derivation(unittest.TestCase):
+    def test_deposit_wallet_addresses_match_wallets_seen_on_chain(self):
+        self.assertEqual(pm.kk.deposit_wallet("0x08d409aae84f9b7b6a798c97c457a0f41e856c7b", pm.kk.TEMPLATE), "0x5008c44a36c52f03de75d7aa98c15c14397e2302")
+        self.assertEqual(pm.kk.deposit_wallet("0x48ec106cf690edd58fcd6df1e8b6abfc16dab12d"), "0xa8e64a3c08d1e2a4e9f25a2dd33b8ac3458f74a5")
+
+
+def analysis(closed=False):
+    def event(n, direction, account, usd, cn_tx, cn_index, pm_index, ts):
+        cn = dict(chain=137, tx=cn_tx, log_index=cn_index, block=1000 + n, block_hash="0x" + "b" * 64, ts=ts, src=SOURCE if direction == "FUNDING" else A,
+                  dst=A if direction == "FUNDING" else C, token=pm.USDC_E, raw=str(int(usd * 1e6)))
+        money = dict(chain=137, tx=TX(900 + n), log_index=pm_index, block=1001 + n, block_hash="0x" + "b" * 64, ts=ts + 6, src=A, dst=account, token=pm.PUSD, raw=str(int(usd * 1e6)))
+        return dict(event_id=f"e{n}", week="2026-W46", direction=direction, level="CONFIRMED", account=account, cn=cn, cn_address=SOURCE if direction == "FUNDING" else C,
+                    cn_counterparty=A, cn_raw=str(int(usd * 1e6)), pm=money, pm_raw=str(int(usd * 1e6)), hops=[dict(kind="CHANGENOW_PAYOUT", chain=137, tx=cn_tx, log_index=cn_index,
+                    block=1000 + n, ts=ts, src=SOURCE, dst=A, token=pm.USDC_E, raw=str(int(usd * 1e6)))], bound=dict(direct=True), symbol="USDC", decimals=6, amount=usd, price_usd=1.0,
+                    price_ts=ts, usd=usd, cn_role="PAYOUT_HOT", cn_attribution=["B_STRUCTURAL"], cn_service_wallets=[SOURCE])
+    summary = dict(first_trade_ts=1794182500, last_trade_ts=1794182900, week_trades=3, week_trade_usd=40.0, week_complete=True, markets=[], cash_rows=[])
+    account = lambda name: dict(wallet="", type="DEPOSIT_WALLET", owners=[A], evidence=["owner() read on-chain."], profile=dict(name=name, pseudonym=None), summary=summary)   # noqa: E731
+    events = [event(1, "FUNDING", W, 60.0, TX(1), 3, 5, 1794182500), event(2, "FUNDING", W, 40.0, TX(1), 3, 9, 1794182600),    # one payout, two credits
+              event(3, "WITHDRAWAL", W, 25.0, TX(2), 1, 2, 1794182700), event(4, "FUNDING", Q, 500.0, TX(3), 0, 1, 1794182800)]
+    block = dict(first=100, last=10_000, closed=closed, head=10_000, head_ts=1794182400 + 20_000, rule="finalized", week="2026-W46")
+    stats = dict(payouts=10, payout_recipients=8, unrecognised_token_rows=1, deposit_addresses_token=4, deposit_addresses_native=1, native_senders_not_single_use=0, other_senders_into_sources=0)
+    return dict(week="2026-W46", start=1794182400, end=1794787200, generated_ts=1794700000, closed=closed, blocks={"137": block}, active={"137": {SOURCE: 12}},
+                stage1={"137": dict(reg_out=dict(rows=10, windows=2, other_shapes=0), native=None)},
+                population={"137": dict(stats=stats, sources=[SOURCE], funders=[], roles={SOURCE: dict(role="PAYOUT_HOT", sends=10, recipients=8, once_share=0.9, top_share=0.1, receives=5, senders=5)},
+                                        deposits=dict(customer_deposits=5, senders=4, deposit_addresses_without_customer_row=0, native_read=True))},
+                dependent={k: dict(rows=1, addresses=1, heavy=[]) for k in ("rcp_out", "own_in", "snd_in")},
+                linking=dict(counterparties=12, trading_wallets_among_counterparties=1, keys_owning_a_wallet=2), events=events, accounts={W: account("alpha"), Q: account(None)},
+                candidates=[dict(week="2026-W46", direction="FUNDING", level="PROBABLE", account=B, wallet_kind="DEPOSIT_WALLET", owner=C, ownership_proof="owner()", changenow_transfers=2,
+                                 usd_upper_bound=900.0, unpriced_transfers=0, chains=[137], first_ts=1794182400, last_ts=1794182500, transfers=[], missing=["funds are mixed"])],
+                totals={"137:payouts": dict(transfers=10, addresses=8, usd=1000.0, unvalued_transfers=0, by_token={})}, other_chains={},
+                walks=dict(counts={"FUNDING:CONFIRMED": 3}, unresolved=[]), requests=dict(io_counts={"gateway.tenderly.co:200": 5}))
+
+
+class Reports(unittest.TestCase):
+    def setUp(self):
+        self.out = Path(tempfile.mkdtemp())
+        self.raw = Path(tempfile.mkdtemp())
+        for patcher in (mock.patch.object(report, "OUT", self.out), mock.patch("builtins.print")):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def write(self, closed=False):
+        (self.raw / "2026-W46").mkdir(exist_ok=True)
+        (self.raw / "2026-W46" / "analysis.json").write_text(json.dumps(analysis(closed)))
+        return report.write(self.raw, "2026-W46")
+
+    def test_ranking_counts_each_changenow_transfer_once(self):
+        rows = report.leaderboard(analysis())
+        self.assertEqual([r["account"] for r in rows], [Q, W])            # by gross volume, largest first
+        alpha = rows[1]
+        self.assertEqual(alpha["inflow_transactions"], 1)                 # one payout split over two credits is one transaction
+        self.assertEqual((alpha["inflow_usd"], alpha["outflow_usd"], alpha["gross_usd"], alpha["net_usd"]), (100.0, 25.0, 125.0, 75.0))
+        self.assertEqual(sum(r["gross_usd"] for r in rows), sum(e["usd"] for e in analysis()["events"]))
+
+    def test_probable_candidates_never_enter_the_confirmed_table(self):
+        self.write()
+        board = (self.out / "WEEKLY_LEADERBOARD.md").read_text()
+        confirmed, probable = board.split("## Probable flows")
+        self.assertNotIn(B, confirmed)
+        self.assertIn(B, probable)
+        self.assertIn("Provisional", board)
+        data = json.loads((self.out / "weekly_leaderboard.json").read_text())
+        self.assertEqual([r["account"] for r in data["accounts"]], [Q, W])
+        self.assertEqual(data["status"]["state"], "PROVISIONAL")
+
+    def test_every_deliverable_is_written_and_rows_match(self):
+        self.write()
+        week = self.out / "weeks" / "2026-W46"
+        for name in ("WEEKLY_LEADERBOARD.md", "weekly_leaderboard.csv", "weekly_leaderboard.json", "transactions.csv", "transactions.json", "candidates.csv", "COVERAGE.md", "PATTERNS.md", "STATUS.json"):
+            self.assertTrue((week / name).stat().st_size > 0, name)
+        self.assertEqual(len((week / "transactions.csv").read_text().splitlines()), 1 + 4)       # one line per economic event
+        self.assertTrue((self.out / "accounts" / f"{W}.md").exists())
+        self.assertFalse((week / "SHA256SUMS").exists())                  # an open week is not frozen
+
+    def test_the_same_analysis_gives_the_same_bytes(self):
+        self.write()
+        first = {p.name: p.read_bytes() for p in (self.out / "weeks" / "2026-W46").iterdir()}
+        self.write()
+        self.assertEqual(first, {p.name: p.read_bytes() for p in (self.out / "weeks" / "2026-W46").iterdir()})
+
+    def test_a_closed_week_is_frozen_and_any_change_is_caught(self):
+        self.write(closed=True)
+        week = self.out / "weeks" / "2026-W46"
+        self.assertTrue((week / "SHA256SUMS").exists())
+        self.assertEqual(report.verify(self.out), 0)
+        with self.assertRaises(SystemExit):                              # a frozen week is never written again
+            self.write(closed=True)
+        (week / "transactions.csv").write_text((week / "transactions.csv").read_text() + "x\n")
+        self.assertEqual(report.verify(self.out), 1)
+        (week / "extra.txt").write_text("added")
+        self.assertEqual(report.verify(self.out), 1)
+
+    def test_published_frozen_weeks_of_this_repository_are_intact(self):
+        with mock.patch.object(report, "OUT", report.REPO / "reports/changenow"):
+            self.assertEqual(report.verify(), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
