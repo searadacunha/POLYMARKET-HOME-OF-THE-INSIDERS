@@ -19,6 +19,9 @@ from .polymarket import COLLATERAL, PUSD, USDC, USDC_E, ff_flows, ff_wallets
 
 RELAY_SOLVERS = {a for a, v in ff_flows.LABELS.items() if v["name"] == "Relay EVM solver"}
 DEPOSITORY = ff_flows.RELAY_DEPOSITORY
+ERC20_DEPOSIT = ff_flows.DEPOSITORY_EVENT                                             # RelayErc20Deposit(address,address,uint256,bytes32)
+NATIVE_DEPOSIT = "0x" + pm.kk.keccak(b"RelayNativeDeposit(address,uint256,bytes32)").hex()   # seen on Ethereum on 2026-11-15, three data words
+PLAIN_CALLS = {"0xa9059cbb": 2 + 2 * (4 + 64), "0x23b872dd": 2 + 2 * (4 + 96)}       # transfer(), transferFrom(): calldata length without an order id
 RAMPS = {PUSD} | {a for a, v in ff_flows.LABELS.items() if v["name"] in ("Polymarket CollateralOnramp", "Polymarket CollateralOfframp", "Polymarket PermissionedRamp")}
 RELAY_CHAINS = (137, 1, 8453, 42161, 10)       # origin chains searched for a Relay order; others are reported as not read
 BALANCE_OF = "70a08231"
@@ -152,12 +155,24 @@ def hop(kind, row, **extra):
 
 
 def relay_order(ctx, chain, row):
-    """A payment made by Relay's documented solver carries its order id as the last 32 bytes of the calldata."""
+    """A payment made by Relay's documented solver carries its order id as the last 32 bytes of the calldata. That holds
+    for one plain payment: transfer() or transferFrom() called on the token itself, or a native send straight to the
+    recipient, each followed by the 32-byte id (all 37 Relay fills of the week's first pass had this shape). A payment
+    made inside another contract call can settle several orders, so its calldata tail is not tied to this transfer and
+    the walk stops. A plain payment without an id is the solver's own money: None."""
     if row["src"] not in RELAY_SOLVERS:
         return None
-    data = ctx.tx(chain, row["tx"])["input"]
-    order = data[-64:].lower()
-    return order if len(data) >= 74 and int(order, 16) >= 2 ** 128 else None
+    tx = ctx.tx(chain, row["tx"])
+    data, to = tx["input"].lower(), (tx.get("to") or "").lower()
+    if row["token"] == "native":
+        bare = 2 if to == row["dst"] else None                                      # a native send carries no call: "0x", then the id
+    else:
+        bare = PLAIN_CALLS.get(data[:10]) if to == row["token"] else None
+    if bare is not None and len(data) == bare + 64:
+        return data[-64:]
+    if bare is not None and len(data) == bare:
+        return None
+    raise Unresolved(f"Relay fill {row['tx']} is not one plain payment: its calldata does not tie an order id to this transfer")
 
 
 def relay_origin(ctx, order, ts):
@@ -171,18 +186,16 @@ def relay_origin(ctx, order, ts):
         rate = (b["head_ts"] - start) / max(1, b["head"] - b["first"])              # seconds a block, over the week so far
         guess = b["first"] + int((ts - start) / rate)
         lo, hi = max(1, guess - int(4200 / rate)), min(b["head"], guess + int(600 / rate))
-        for log in io.get_logs(chain, lo, hi, [], DEPOSITORY)[0]:
+        for log in io.get_logs(chain, lo, hi, [[ERC20_DEPOSIT, NATIVE_DEPOSIT]], DEPOSITORY)[0]:
             data = log["data"][2:].lower()
-            if order not in data:
-                continue
             words = [data[i:i + 64] for i in range(0, len(data), 64)]
-            at = words.index(order) if order in words else None
-            if at == 2:                                                             # native: depositor, amount, id
+            kind = log["topics"][0].lower() if log.get("topics") else ""
+            if kind == NATIVE_DEPOSIT and len(words) == 3 and words[2] == order:          # depositor, amount, id
                 token, depositor, raw = "native", "0x" + words[0][-40:], int(words[1], 16)
-            elif at == 3:                                                           # ERC-20: depositor, token, amount, id
+            elif kind == ERC20_DEPOSIT and len(words) == 4 and words[3] == order:         # depositor, token, amount, id
                 token, depositor, raw = "0x" + words[1][-40:], "0x" + words[0][-40:], int(words[2], 16)
             else:
-                raise Unresolved(f"Relay escrow log of order 0x{order} has an unknown shape on chain {chain}")
+                continue                                                            # another order, or another event of the escrow
             return dict(chain=chain, block=int(log["blockNumber"], 16), block_hash=log.get("blockHash", ""), tx=log["transactionHash"].lower(), log_index=int(log["logIndex"], 16),
                         ts=int(log["blockTimestamp"], 16) if log.get("blockTimestamp") else None, src=depositor, dst=DEPOSITORY, token=token, raw=raw)
     return None
@@ -250,7 +263,7 @@ def pass_through(ctx, chain, address, out_row, hops):
     if last["raw"] + (held if token == "native" else 0) - spent < out_row["raw"]:
         raise Unresolved(f"the last inflow to {address} does not cover the outflow")
     hops.append(hop("TRANSFER", last, note=f"only inflow that can have paid the next step; balance held before it: {held}"))
-    return last
+    return last, held
 
 
 def explain(ctx, direction, start):
@@ -295,8 +308,8 @@ def explain(ctx, direction, start):
                 for p, take in parts:
                     hops.append(hop(origin_kind, p, attributed_raw=str(take)))
                 return finish(start, hops, steps, parts, key(point), detail)
-            inflow = pass_through(ctx, chain, payer, point, hops)
-            steps.append(("part", inflow["raw"], point["raw"]))
+            inflow, held = pass_through(ctx, chain, payer, point, hops)
+            steps.append(("part", inflow["raw"] + held, point["raw"]))             # the small balance held before is other money too
             point = inflow
         raise Unresolved(f"no origin within {MAX_DEPTH} steps")
     except Unresolved as stop:
@@ -312,7 +325,7 @@ def finish(start, hops, steps, parts, outflow, detail):
     for kind, a, b in reversed(steps):                         # from the origin toward the start
         if kind == "scale":                                    # a: what the solver paid, b: what was deposited
             amount, scale = amount * a / b, scale * a / b
-        else:                                                  # a: inflow of the address, b: the outflow that continues
+        else:                                                  # a: inflow of the address and what it held before, b: the outflow that continues
             amount = max(0.0, b - (a - amount))
     amount = int(min(amount, start["raw"]))
     if amount <= 0:

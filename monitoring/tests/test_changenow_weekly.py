@@ -11,7 +11,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from phi_monitor import net                                                                    # noqa: E402
-from changenow_weekly import chainio as io, collect, registry, report, trace                   # noqa: E402
+from changenow_weekly import analyse, chainio as io, collect, registry, report, trace          # noqa: E402
 from changenow_weekly import polymarket as pm                                                  # noqa: E402
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
@@ -325,7 +325,7 @@ class Walks(unittest.TestCase):
             log(pm.USDC_E, Q, pm.PUSD, 99_681_696, 1006, 10, wrap_tx), log(pm.PUSD, io.ZERO, W, 99_681_696, 1006, 12, wrap_tx)])
         ctx = context([pay], {(137, Q): [pay, deposit, fill, row(Q, pm.PUSD, 99_681_696, 1006, 10, tx=wrap_tx)]})
         ctx.receipts[(137, wrap_tx)] = receipt
-        ctx.txs[(137, TX(77))] = dict(input="0xa9059cbb" + "0" * 128 + order)
+        ctx.txs[(137, TX(77))] = dict(to=pm.USDC_E, input="0xa9059cbb" + "0" * 128 + order)
         origin = dict(deposit, log_index=5)
         mint = row(io.ZERO, W, 99_681_696, 1006, 12, token=pm.PUSD, tx=wrap_tx)
         with mock.patch.object(trace, "balance_before", lambda *a: 0), mock.patch.object(trace, "relay_origin", lambda c, o, ts: origin if o == order else None):
@@ -337,14 +337,18 @@ class Walks(unittest.TestCase):
 
     def test_relay_escrow_log_is_decoded_for_tokens_and_native(self):
         order = "cd" * 32
-        erc20 = dict(address=trace.DEPOSITORY, topics=["0x" + "1" * 64], blockNumber=hex(5000), transactionHash=TX(9), logIndex="0x4", blockTimestamp=hex(1794182400 + 5000),
+        erc20 = dict(address=trace.DEPOSITORY, topics=[trace.ERC20_DEPOSIT], blockNumber=hex(5000), transactionHash=TX(9), logIndex="0x4", blockTimestamp=hex(1794182400 + 5000),
                      data="0x" + "0" * 24 + Q[2:] + "0" * 24 + pm.USDC[2:] + f"{150_000_000:064x}" + order)
-        native = dict(erc20, data="0x" + "0" * 24 + Q[2:] + f"{10 ** 17:064x}" + order)
+        native = dict(erc20, topics=[trace.NATIVE_DEPOSIT], data="0x" + "0" * 24 + Q[2:] + f"{10 ** 17:064x}" + order)
+        call_log = dict(erc20, topics=["0x4be109453ef7e895dc7215c929fff9b76b51483d56a4d04548b4866e9aa7c5ea"], data="0x" + order + "0" * 64 * 6)   # RelayCallExecuted: id first
+        other = dict(erc20, data=erc20["data"][:-64] + "ee" * 32)                                              # a deposit for another order
         ctx = context()
         for entry, token, raw in ((erc20, pm.USDC, 150_000_000), (native, "native", 10 ** 17)):
-            with mock.patch.object(io, "get_logs", lambda *a, **k: ([entry], [])):
+            with mock.patch.object(io, "get_logs", lambda *a, **k: ([call_log, other, entry], [])):        # other events and orders come first
                 got = trace.relay_origin(ctx, order, 1794182400 + 5000)
             self.assertEqual((got["src"], got["token"], got["raw"], got["tx"]), (Q, token, raw, TX(9)))
+        with mock.patch.object(io, "get_logs", lambda *a, **k: ([call_log, other], [])):
+            self.assertIsNone(trace.relay_origin(ctx, order, 1794182400 + 5000))
         with mock.patch.object(io, "get_logs", lambda *a, **k: ([], [])):
             self.assertIsNone(trace.relay_origin(ctx, order, 1794182400 + 5000))        # not found is said, never guessed
 
@@ -390,6 +394,31 @@ class Walks(unittest.TestCase):
         self.assertEqual(got["status"], "CONFIRMED", got["detail"])
         self.assertEqual(sum(raw for _, raw, _ in got["parts"]), 30)     # 70 tracked in the 100; 40 left Q elsewhere: max(0, 60 - 30)
 
+    def test_only_a_plain_solver_payment_ties_its_calldata_tail_to_an_order(self):
+        order = "ab" * 32
+        ctx = context()
+        cases = {TX(71): (dict(to=pm.USDC_E, input="0x23b872dd" + "0" * 192 + order), order),                 # transferFrom on the token, id appended
+                 TX(72): (dict(to=pm.USDC_E, input="0xa9059cbb" + "0" * 128 + order), order),                 # transfer on the token, id appended
+                 TX(73): (dict(to=pm.USDC_E, input="0xa9059cbb" + "0" * 128), None),                          # the solver's own payment, no id
+                 TX(74): (dict(to=Q, input="0x" + order), order)}                                              # native send straight to the recipient
+        for tx, (body, want) in cases.items():
+            ctx.txs[(137, tx)] = body
+            token = "native" if tx == TX(74) else pm.USDC_E
+            self.assertEqual(trace.relay_order(ctx, 137, row(SOLVER, Q, 5, 900, token=token, tx=tx)), want, tx)
+        ctx.txs[(137, TX(75))] = dict(to=B, input="0x12345678" + "0" * 256 + order)                            # a batch contract: several orders possible
+        with self.assertRaises(trace.Unresolved):
+            trace.relay_order(ctx, 137, row(SOLVER, Q, 5, 900, tx=TX(75)))
+        self.assertIsNone(trace.relay_order(ctx, 137, row(A, Q, 5, 900, tx=TX(75))))                            # not a solver: not a Relay fill
+
+    def test_a_balance_held_before_a_pass_through_is_other_money(self):
+        """The key receives 100 from ChangeNOW and sends 100 to Q, which held 1 already, and Q sends 100 to the wallet."""
+        pay, to_q, to_w = row(SOURCE, A, 100, 500), row(A, Q, 100, 520), row(Q, W, 100, 540)
+        ctx = context([pay], {(137, A): [pay, to_q], (137, Q): [to_q, to_w]})
+        with mock.patch.object(trace, "balance_before", lambda chain, address, token, block: 1 if address == Q else 0):
+            got = trace.explain(ctx, trace.FUNDING, to_w)
+        self.assertEqual(got["status"], "CONFIRMED", got["detail"])
+        self.assertEqual(sum(raw for _, raw, _ in got["parts"]), 99)    # the 1 Q held could have been passed on first
+
     def test_a_relay_order_scales_the_amount_with_its_rate(self):
         """0.2 ETH paid on Ethereum, deposited whole into the escrow, 400 USDC.e paid out on Polygon and wrapped."""
         order = "ef" * 32
@@ -400,7 +429,7 @@ class Walks(unittest.TestCase):
         ctx = context([pay], {(137, Q): [fill, row(Q, pm.PUSD, 400_000_000, 1006, 10, tx=wrap_tx)], (1, Q): [pay]})
         ctx.sources[1] = {SOURCE}
         ctx.receipts[(137, wrap_tx)] = receipt
-        ctx.txs[(137, TX(77))] = dict(input="0xa9059cbb" + "0" * 128 + order)
+        ctx.txs[(137, TX(77))] = dict(to=pm.USDC_E, input="0x23b872dd" + "0" * 192 + order)          # transferFrom, as the solver pays on Polygon
         origin = row(Q, trace.DEPOSITORY, 2 * 10 ** 17, 305, 7, token="native", chain=1)
         with mock.patch.object(trace, "balance_before", lambda *a: 0), mock.patch.object(trace, "relay_origin", lambda c, o, ts: origin):
             got = trace.explain(ctx, trace.FUNDING, row(io.ZERO, W, 400_000_000, 1006, 12, token=pm.PUSD, tx=wrap_tx))
@@ -438,6 +467,20 @@ class Walks(unittest.TestCase):
             got = trace.explain(ctx, trace.WITHDRAWAL, deposit)
         self.assertEqual(got["status"], "CONFIRMED", got["detail"])
         self.assertEqual([(o["raw"], raw) for o, raw, _ in got["parts"]], [(200_000_000, 200_000_000), (12_000_000, 12_000_000)])
+
+
+class WithdrawalSenders(unittest.TestCase):
+    def test_a_sender_is_fed_by_its_first_wallet_and_the_search_stops_there(self):
+        wallet = "0x" + "0" * 39 + "7"
+        crowd = ["0x" + f"{n:040x}" for n in range(100, 200)]               # 100 payers of one router: the wallet is among the first 40
+        ctx = context()
+        asked = []
+        ctx.preload_codes = lambda part: asked.append(len(part))
+        ctx.wallet = lambda a: a == wallet or None
+        got = analyse.fed_senders(ctx, {A: set(crowd) | {wallet}, B: {pm.PUSD}, C: set(crowd), Q: {wallet}}, [A, B, C])
+        self.assertEqual(got, {A, B})                                        # B: paid by a collateral ramp; C: no wallet among its payers
+        self.assertEqual(asked, [40, 40, 40, 20])                            # A stops at its first batch; C reads all 100 of its payers; Q is not a sender
+        self.assertEqual(analyse.fed_senders(ctx, {A: {io.ZERO}}, [A]), set())      # a mint from nowhere feeds nobody
 
 
 class SecondReading(unittest.TestCase):

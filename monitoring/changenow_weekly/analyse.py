@@ -106,7 +106,14 @@ def analyse(raw, week, chains=CHAINS, read=True):
     owned = pm.owned_wallets(everyone - set(wallets_self), say)
     owner_of = {w["wallet"]: o for o, ws in owned.items() for w in ws}
 
-    events, walks = [], []
+    events, walks, walked = [], [], set()
+
+    def walk(direction, start_row, wallet=None):
+        """Explain one transfer once, however many starts reach it: a second walk would only find its origin spent."""
+        k = (direction,) + trace.key(start_row)
+        if k not in walked:
+            walked.add(k)
+            record(direction, start_row, trace.explain(ctx, direction, start_row), wallet)
 
     def record(direction, start_row, result, wallet=None):
         walks.append(dict(direction=direction, status=result["status"], start=_ref(start_row), wallet=wallet, hops=result["hops"], detail=result["detail"]))
@@ -124,7 +131,7 @@ def analyse(raw, week, chains=CHAINS, read=True):
     # ---- funding ---------------------------------------------------------------------------------------------
     for p in pops.get(137, {}).get("payouts", []):                       # F1: a payout straight into a trading wallet
         if p["dst"] in wallets_self:
-            record(trace.FUNDING, p, trace.explain(ctx, trace.FUNDING, p), p["dst"])
+            walk(trace.FUNDING, p, p["dst"])
     all_recipients = set().union(*recipients.values()) - set(wallets_self)
     out_stats = collect.dependent_stream(stores[137], 137, "rcp_out", blocks[137], all_recipients, "src", tokens=[pm.USDC_E, pm.USDC, pm.PUSD], say=say)
     starts = {}
@@ -153,28 +160,24 @@ def analyse(raw, week, chains=CHAINS, read=True):
             starts.setdefault((r["tx"], r["log_index"]), r)
     say(f"funding: {len(starts)} wallet credits to explain")
     for _, row in sorted(starts.items(), key=lambda kv: trace.position(kv[1])):
-        record(trace.FUNDING, row, trace.explain(ctx, trace.FUNDING, row), row["dst"])
+        walk(trace.FUNDING, row, row["dst"])
 
     # ---- withdrawals -----------------------------------------------------------------------------------------
     poly_senders = senders.get(137, set()) - set(wallets_self)
     snd_stats = collect.dependent_stream(stores[137], 137, "snd_in", blocks[137], poly_senders, "dst", tokens=[pm.USDC_E, pm.USDC, pm.PUSD], say=say)
-    payers, wallet_paid_key = defaultdict(set), defaultdict(list)
+    payers_of, wallet_paid_key = defaultdict(set), defaultdict(list)
     for r in stores[137].rows("snd_in"):
         if r["raw"] > 0:
-            payers[r["src"]].add(r["dst"])
+            payers_of[r["dst"]].add(r["src"])
             if owner_of.get(r["src"]) == r["dst"]:
                 wallet_paid_key[(r["src"], r["dst"])].append(r["ts"])
-    ctx.preload_codes(payers)
-    fed = set()                                                          # senders that received collateral from a trading wallet or a ramp
-    for payer, targets in payers.items():
-        if (payer != io.ZERO and trace.is_ramp(payer)) or ctx.wallet(payer):
-            fed |= targets
+    fed = fed_senders(ctx, payers_of, {d["src"] for d in deps.get(137, []) if d["token"] in pm.COLLATERAL} - set(wallets_self))
     todo = [d for d in deps.get(137, []) if d["src"] in wallets_self or (d["src"] in fed and d["token"] in pm.COLLATERAL)]
     for c in chains:                                                     # a bridge solver paying a deposit address directly
         todo += [d for d in deps[c] if d["src"] in trace.RELAY_SOLVERS]
     say(f"withdrawals: {len(todo)} deposits into ChangeNOW deposit addresses to explain ({len(fed)} senders fed by a wallet)")
     for d in sorted(todo, key=trace.position):
-        record(trace.WITHDRAWAL, d, trace.explain(ctx, trace.WITHDRAWAL, d))
+        walk(trace.WITHDRAWAL, d)
 
     # ---- value, describe, classify what is not confirmed -------------------------------------------------------
     for e in events:
@@ -218,6 +221,24 @@ def analyse(raw, week, chains=CHAINS, read=True):
     os.replace(tmp, path)
     say(f"analysis written: {len(events)} confirmed events for {len(accounts)} accounts, {len(candidates)} unconfirmed candidates")
     return out
+
+
+def fed_senders(ctx, payers_of, senders):
+    """Senders into ChangeNOW deposit addresses that received collateral during the week from a trading wallet or a
+    collateral ramp. One such payer is enough, so payers are classified a batch at a time and the search stops at the
+    first: a router paid by fifty thousand addresses is not classified fifty thousand times."""
+    fed = set()
+    for target in sorted(set(senders) & set(payers_of)):
+        who = payers_of[target]
+        if any(p != io.ZERO and trace.is_ramp(p) for p in who):
+            fed.add(target)
+            continue
+        for part in io.chunks(sorted(who), 40):
+            ctx.preload_codes(part)
+            if any(ctx.wallet(p) for p in part):
+                fed.add(target)
+                break
+    return fed
 
 
 def unconfirmed(week, pops, deps, owned, events, walks, book, chains, wallet_paid_key):
