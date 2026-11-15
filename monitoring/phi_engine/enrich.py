@@ -69,19 +69,29 @@ def person_like(con, a):
     return bool(r) and r[0] == 0 and r[3] == "ok" and r[2] == "[]" and r[1] < BUSY_NONCE
 
 
-def transfers_in(address, to_block, rpc=net.rpc):
+def transfers_in(address, to_block, rpc=net.rpc, shows=None):
+    """Collateral transfers received by an address in the WINDOW blocks up to to_block. `shows` is a transaction of block
+    to_block that the answer must hold (the deposit itself): a node that is behind answers short without saying so, and
+    its answer would read as "nobody sent money before the deposit"."""
     topic = "0x" + "0" * 24 + address[2:]
     logs = rpc("eth_getLogs", [{"fromBlock": hex(max(1, to_block - WINDOW + 1)), "toBlock": hex(to_block), "address": sorted(chainfund.STABLES),
                                 "topics": [chainfund.TRANSFER, None, topic]}], urls=WIDE_RPC)
     if not isinstance(logs, list):
         raise NotReady("logs not served")
-    return [{"from": "0x" + l["topics"][1][-40:].lower(), "token": l["address"].lower(), "value": int(l["data"], 16), "block": int(l["blockNumber"], 16),
+    rows = [{"from": "0x" + l["topics"][1][-40:].lower(), "token": l["address"].lower(), "value": int(l["data"], 16), "block": int(l["blockNumber"], 16),
              "tx": l["transactionHash"]} for l in logs if not l.get("removed") and int(l["data"], 16) > 0]
+    if shows and not any(r["tx"] == shows for r in rows):
+        raise NotReady("the node that served the logs has not reached the deposit yet")
+    return rows
 
 
-def chain_inflows(wallet, from_ts, t, rpc=net.rpc):
+def chain_inflows(wallet, from_ts, t, rpc=net.rpc, entry=None):
     """Collateral transfers received by the wallet with from_ts <= block time < t: the study's col_41 reading. The range
-    starts at a block whose header is at or before from_ts; every log must carry its block time."""
+    starts at a block whose header is at or before from_ts; every log must carry its block time.
+    `entry` is the (transaction, log index) of the entry fill. The head and the logs can come from two nodes, and a node
+    that is behind answers short without saying so: its answer would read as "no money received". So the same query
+    also asks for the wallet's own fills, and the answer must show the entry: a node that serves it holds every block
+    before it. shortcut: with several slices only the one that holds the entry is proven; the others are hours older."""
     def head(b):
         h = rpc("eth_getBlockByNumber", [hex(b), False])
         if not h or not h.get("timestamp"):
@@ -93,8 +103,8 @@ def chain_inflows(wallet, from_ts, t, rpc=net.rpc):
     fb = max(1, tip - int((tip_ts - from_ts) / 1.5) - 1000)
     while fb > 1 and head(fb) > from_ts:
         fb = max(1, fb - (tip - fb))
-    q = lambda lo, hi: {"fromBlock": hex(lo), "toBlock": hex(hi), "address": sorted(chainfund.STABLES),
-                        "topics": [chainfund.TRANSFER, None, "0x" + "0" * 24 + wallet[2:]]}
+    q = lambda lo, hi: {"fromBlock": hex(lo), "toBlock": hex(hi), "address": sorted(chainfund.STABLES | (set(contracts.EXCHANGES) if entry else set())),
+                        "topics": [[chainfund.TRANSFER, contracts.ORDER_FILLED] if entry else chainfund.TRANSFER, None, "0x" + "0" * 24 + wallet[2:]]}
     if tip - fb <= SHORT_SPAN:          # a day or two: slices that the capped endpoints serve (measured 2026-11-14)
         logs = []
         for lo in range(fb, tip + 1, SLICE):
@@ -106,9 +116,11 @@ def chain_inflows(wallet, from_ts, t, rpc=net.rpc):
         logs = rpc("eth_getLogs", [q(fb, tip)], urls=WIDE_RPC)
         if not isinstance(logs, list):
             raise NotReady("logs not served")
+    if entry and not any(l["topics"][0] == contracts.ORDER_FILLED and l.get("transactionHash") == entry[0] and int(l["logIndex"], 16) == entry[1] for l in logs):
+        raise NotReady("the node that served the logs has not reached the entry yet")
     out = []
     for l in logs:
-        if l.get("removed") or int(l["data"], 16) <= 0:
+        if l["topics"][0] != chainfund.TRANSFER or l.get("removed") or int(l["data"], 16) <= 0:
             continue
         if not l.get("blockTimestamp"):
             raise NotReady("a log without its block time")
@@ -133,7 +145,9 @@ def trace_funding(con, wallet, deposits, rpc=net.rpc, get_json=net.get_json):
             describe(con, [payer], rpc, get_json)
         senders = []
         if payer and con.execute("select is_contract from addresses where address=?", (payer,)).fetchone()[0]:
-            rows = transfers_in(wallet, block, rpc)
+            own = any(len(l.get("topics") or []) == 3 and l["topics"][0] == chainfund.TRANSFER and l.get("address", "").lower() in chainfund.STABLES
+                      and l["topics"][2][-40:].lower() == wallet[2:] and int(l["data"], 16) > 0 for l in rec.get("logs") or [])
+            rows = transfers_in(wallet, block, rpc, shows=tx if own else None)      # the deposit's own credit proves the answer reaches it
             senders = [r for r in rows if r["tx"] != tx and r["from"] != wallet]
             describe(con, [r["from"] for r in senders], rpc, get_json)
             with con:
@@ -192,8 +206,12 @@ def evaluate(con, e, rpc=net.rpc, get_json=net.get_json, now=time.time, rarity=N
     m = con.execute("select * from markets where condition_id=?", (e["condition_id"],)).fetchone()
     token_id = con.execute("select token_id from tokens where condition_id=? and oi=?", (e["condition_id"], e["oi"])).fetchone()[0]
     rows, more = history(e["wallet"], get_json)
-    if not any(r[1] == "T" and r[2] == e["condition_id"] and r[6] == e["oi"] and r[3] == "BUY" and r[0] >= e["t"] - 2 for r in rows):
-        raise NotReady("the wallet's history does not show the entry yet")
+    # the history must show the entry, and every later purchase of this side that the chain feed has stored: an evaluation
+    # on a history that is behind would use up the fills that asked for it, and nothing would ask again
+    last_buy = con.execute("select max(ts) from fills where wallet=? and token_id=? and side='BUY' and ts between ? and ?",
+                           (e["wallet"], token_id, e["t"], e["t"] + asof.WATCH_S)).fetchone()[0] or e["t"]
+    if not any(r[1] == "T" and r[2] == e["condition_id"] and r[6] == e["oi"] and r[3] == "BUY" and r[0] >= last_buy - 2 for r in rows):
+        raise NotReady("the wallet's history does not show its latest purchase yet" if last_buy > e["t"] else "the wallet's history does not show the entry yet")
     floor = asof.THIN_ROWS if more and rows and rows[0][0] < e["t"] else 0
     w = asof.watch(rows, e["t"], e["condition_id"], e["oi"], e["cash"], rows_before_floor=floor)
     v, f = w["view"], w["flags"]
@@ -205,7 +223,7 @@ def evaluate(con, e, rpc=net.rpc, get_json=net.get_json, now=time.time, rarity=N
     need_r1 = ctx["w_fills_before"] <= R1_PRIOR and first_seen is not None and first_seen >= e["t"] - R1_AGE_S
     earliest = None
     if need24 or need_r1:
-        got = chain_inflows(e["wallet"], e["t"] - (R1_LOOKBACK_S if need_r1 else asof.FRESH_S), e["t"], rpc)
+        got = chain_inflows(e["wallet"], e["t"] - (R1_LOOKBACK_S if need_r1 else asof.FRESH_S), e["t"], rpc, entry=(e["tx"], e["log_index"]))
         day = [g for g in got if g["ts"] >= e["t"] - asof.FRESH_S]
         mint_payer = {}
         for g in day:                                                # pUSD minted to the wallet: who paid the wrapped collateral
@@ -266,38 +284,37 @@ def work(con, db_path=None, budget=15, rpc=net.rpc, get_json=net.get_json, now=t
     """Evaluate the entries that are due. An entry is watched for 24 hours: it is read again when its wallet bought more of
     the same side. A source that is not ready postpones the entry; after the last wait it is marked unavailable, visibly."""
     t = now(); alerts = []; counts = {"evaluated": 0, "not_ready": 0, "unavailable": 0, "closed": 0}
+    if db_path and con.execute("select count(*) from alerts").fetchone()[0] != (store.checkpoint(con, "alert_file") or {}).get("alerts"):
+        store.reconcile_alert_file(con, db_path)           # a line that an earlier pass could not write
     due = con.execute("select * from entries where state in ('new','watching') and next_try<=? order by next_try, t limit ?", (t, budget)).fetchall()
+    read_to = (store.checkpoint(con, "chain") or {}).get("block_ts")       # the feed has read the chain up to this time
     for e in due:
-        e = dict(e)
+        # the watch of an entry is over when the feed has read 24 hours of chain after it, not when the clock says so: after an
+        # outage the catch-up still has that window to read, and what it stores must be looked at before the entry is closed
+        e = dict(e); key = (e["wallet"], e["condition_id"], e["oi"]); over = (t if read_to is None else min(t, read_to)) > e["t"] + asof.WATCH_S
         if e["state"] == "watching":
-            if t > e["t"] + asof.WATCH_S:
-                with con:
-                    con.execute("update entries set state='done' where wallet=? and condition_id=? and oi=?", (e["wallet"], e["condition_id"], e["oi"]))
-                counts["closed"] += 1; continue
             tok = con.execute("select token_id from tokens where condition_id=? and oi=?", (e["condition_id"], e["oi"])).fetchone()[0]
-            seen = con.execute("select fetched from views where wallet=? and condition_id=? and oi=?", (e["wallet"], e["condition_id"], e["oi"])).fetchone()
+            seen = con.execute("select fetched from views where wallet=? and condition_id=? and oi=?", key).fetchone()
             more = con.execute("select 1 from fills where wallet=? and token_id=? and side='BUY' and seen>? limit 1", (e["wallet"], tok, seen[0] if seen else 0)).fetchone()
-            if not more:                                   # nothing new from this wallet on this side: look again in ten minutes
+            if not more:                                   # nothing new from this wallet on this side: closed after 24 hours, else looked at in ten minutes
                 with con:
-                    con.execute("update entries set next_try=? where wallet=? and condition_id=? and oi=?", (t + 600, e["wallet"], e["condition_id"], e["oi"]))
-                continue
+                    con.execute("update entries set state=?, next_try=? where wallet=? and condition_id=? and oi=?", ("done" if over else "watching", t + 600, *key))
+                counts["closed"] += over; continue
         try:
             new, _ = evaluate(con, e, rpc, get_json, now, rarity)
-        except (NotReady, net.SourceError) as err:
+        except Exception as err:                           # one entry must never hold back the others, whatever its sources answer
+            expected = isinstance(err, (NotReady, net.SourceError)); why = (str(err) if expected else f"{type(err).__name__}: {err}")[:200]
             tries = e["tries"] + 1; gone = tries > len(RETRY_S)
             with con:
                 con.execute("update entries set tries=?, next_try=?, state=?, note=? where wallet=? and condition_id=? and oi=?",
-                            (tries, t + RETRY_S[min(tries, len(RETRY_S)) - 1], "unavailable" if gone else e["state"], str(err)[:200],
-                             e["wallet"], e["condition_id"], e["oi"]))
-                if gone:
-                    store.journal(con, "entry_unavailable", {"wallet": e["wallet"], "condition_id": e["condition_id"], "oi": e["oi"], "why": str(err)[:200]})
+                            (tries, t + RETRY_S[min(tries, len(RETRY_S)) - 1], "unavailable" if gone else e["state"], why, *key))
+                if gone or not expected:
+                    store.journal(con, "entry_unavailable" if gone else "entry_error", {"wallet": e["wallet"], "condition_id": e["condition_id"], "oi": e["oi"], "why": why})
             counts["unavailable" if gone else "not_ready"] += 1; continue
-        counts["evaluated"] += 1
+        counts["evaluated"] += 1; counts["closed"] += over
         with con:
-            con.execute("update entries set state='watching', tries=0, next_try=?, note=null where wallet=? and condition_id=? and oi=?",
-                        (t + 600, e["wallet"], e["condition_id"], e["oi"]))
-        for body in new:
-            if db_path:
-                store.append_alert_file(db_path, body)
-            alerts.append(body)
+            con.execute("update entries set state=?, tries=0, next_try=?, note=null where wallet=? and condition_id=? and oi=?", ("done" if over else "watching", t + 600, *key))
+        if new and db_path:
+            store.reconcile_alert_file(con, db_path)       # every alert of the store in the file, these and any that a crash left out
+        alerts += new
     return alerts, counts

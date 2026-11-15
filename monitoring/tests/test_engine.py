@@ -6,6 +6,7 @@ import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from phi_monitor import chain, net                                                     # noqa: E402
 from phi_engine import asof, chainfund, contracts, enrich, feed, models, report, store   # noqa: E402
+from phi_engine import __main__ as cli                                                 # noqa: E402
 
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures")
 T0 = 1_800_000_000
@@ -30,10 +31,12 @@ def log(wallet, token, cash, shares, block, index, exchange="0xe111180000d2663c0
 
 
 class FakeChain:
-    """eth_blockNumber, the finalized block (three behind the head unless set) and eth_getLogs over a list of logs; counts
-    calls. `served` is the head of the node that answers the logs: past it, the answer stops without saying so, as drpc does."""
-    def __init__(self, logs, head, final=None, served=None, fail_at=None):
-        self.logs, self.head, self.final, self.served, self.fail_at, self.calls = logs, head, final, served, fail_at, 0
+    """eth_blockNumber, the finalized block (three behind the head unless set), the block headers, and eth_getLogs over a
+    list of logs, by range or by block hash; counts calls. `served` is the head of the node that answers the ranges: past
+    it, the answer stops without saying so, as drpc does. `by_hash` is the head of the node that answers a block asked by
+    its hash (the same node unless set; -1 = no node serves logs by hash): past it, the query is refused."""
+    def __init__(self, logs, head, final=None, served=None, fail_at=None, by_hash=None):
+        self.logs, self.head, self.final, self.served, self.fail_at, self.by_hash, self.calls = logs, head, final, served, fail_at, by_hash, 0
 
     def __call__(self, method, params, urls=None):
         self.calls += 1
@@ -41,11 +44,20 @@ class FakeChain:
             return hex(self.head)
         if method == "eth_getBlockByNumber" and params[0] == "finalized":
             return {"number": hex(self.head - 3 if self.final is None else self.final)}
+        if method == "eth_getBlockByNumber":
+            b = int(params[0], 16)
+            return {"number": hex(b), "hash": "0x" + f"{b:064x}", "timestamp": hex(T0 + b)} if b <= self.head else None
         if method == "eth_getLogs":
             if self.fail_at is not None and self.calls >= self.fail_at:
                 self.fail_at = None; raise net.SourceError("node went away")
-            q = params[0]; lo, hi = int(q["fromBlock"], 16), int(q["toBlock"], 16); addrs = q.get("address")
-            hi = hi if self.served is None else min(hi, self.served)
+            q = params[0]; addrs = q.get("address")
+            if "blockHash" in q:
+                lo = hi = int(q["blockHash"], 16); known = self.served if self.by_hash is None else self.by_hash
+                if known is not None and lo > known:
+                    raise net.SourceError("unknown block")
+            else:
+                lo, hi = int(q["fromBlock"], 16), int(q["toBlock"], 16)
+                hi = hi if self.served is None else min(hi, self.served)
             return [l for l in self.logs if lo <= int(l["blockNumber"], 16) <= hi and (addrs is None or l["address"] in addrs)]
         raise AssertionError(method)
 
@@ -94,6 +106,57 @@ class Journal(unittest.TestCase):
         con.execute("update journal set body='{\"i\": 9}' where seq=4"); self.assertEqual(store.verify_journal(con)[1], 4)
 
 
+class AlertFile(unittest.TestCase):
+    """The alert row commits first and its line is appended afterwards: what a crash leaves is made good at the next start."""
+    def alert(self, con, i, created):
+        body = {"id": f"a{i:02d}", "class": "C1_FRESH_FUNDED_BET", "t_alert": T0 + i}
+        con.execute("insert into alerts values(?,?,?,?,?,?,?,?)", (body["id"], body["class"], T0 + i, created, W1, COND, 0, json.dumps(body, sort_keys=True))); con.commit()
+        return body
+
+    def lines(self, path):
+        with open(path + ".alerts.jsonl", "rb") as f:
+            return f.read().split(b"\n")
+
+    def test_an_alert_committed_before_a_crash_gets_its_line_at_the_next_start_and_only_once(self):
+        con, path = db(self)
+        a = [self.alert(con, i, 100.0 + i) for i in range(3)]
+        store.append_alert_file(path, a[0])                               # one line written, then the process died
+        self.assertEqual(store.reconcile_alert_file(con, path, write=False), {"appended": 2, "torn": False, "orphans": 0})   # what `status` shows, writing nothing
+        self.assertEqual(len(self.lines(path)), 2)
+        self.assertEqual(store.reconcile_alert_file(con, path), {"appended": 2, "torn": False, "orphans": 0})
+        self.assertEqual(store.reconcile_alert_file(con, path), {"appended": 0, "torn": False, "orphans": 0})                # a second start appends nothing
+        self.assertEqual(([json.loads(l)["id"] for l in self.lines(path)[:-1]], store.verify_alert_file(path)), (["a00", "a01", "a02"], (3, None)))
+
+    def test_a_torn_line_stays_and_the_chain_goes_over_it(self):
+        con, path = db(self)
+        a = [self.alert(con, i, 100.0 + i) for i in range(2)]
+        store.append_alert_file(path, a[0])
+        whole = json.dumps(dict(a[1], previous_line_sha256="x"), sort_keys=True).encode()
+        with open(path + ".alerts.jsonl", "ab") as f:
+            f.write(whole[:len(whole) // 2])                              # the process died in the middle of the second line
+        self.assertEqual(store.reconcile_alert_file(con, path), {"appended": 1, "torn": True, "orphans": 0})
+        lines = self.lines(path)
+        self.assertEqual((len(lines), lines[1], json.loads(lines[2])["id"], lines[3]), (4, whole[:len(whole) // 2], "a01", b""))
+        self.assertEqual(store.verify_alert_file(path), (3, None))
+        self.assertEqual(store.reconcile_alert_file(con, path), {"appended": 0, "torn": False, "orphans": 0})
+        con2, path2 = db(self); b = self.alert(con2, 7, 1.0)                # a write cut just before its newline: the alert is whole,
+        with open(path2 + ".alerts.jsonl", "wb") as f:                     # it is closed and not written a second time
+            f.write(json.dumps(dict(b, previous_line_sha256="0" * 64), sort_keys=True).encode())
+        self.assertEqual(store.reconcile_alert_file(con2, path2), {"appended": 0, "torn": True, "orphans": 0})
+        self.assertEqual((len(self.lines(path2)), store.verify_alert_file(path2)), (2, (1, None)))
+
+    def test_a_line_the_store_does_not_hold_is_counted_never_deleted_and_an_edited_line_breaks_the_chain(self):
+        con, path = db(self)
+        store.append_alert_file(path, {"id": "ghost"}); self.alert(con, 1, 5.0)
+        self.assertEqual(store.reconcile_alert_file(con, path), {"appended": 1, "torn": False, "orphans": 1})
+        self.assertEqual([json.loads(l)["id"] for l in self.lines(path)[:-1]], ["ghost", "a01"])
+        with open(path + ".alerts.jsonl", "rb") as f:
+            data = f.read()
+        with open(path + ".alerts.jsonl", "wb") as f:
+            f.write(data.replace(b"ghost", b"guest"))
+        self.assertEqual(store.verify_alert_file(path), (2, 1))
+
+
 class Feed(unittest.TestCase):
     def test_a_long_outage_is_caught_up_without_a_hole(self):
         con, _ = db(self)
@@ -107,8 +170,7 @@ class Feed(unittest.TestCase):
             if out["behind"] == 0:
                 break
         expected = sum(1 for l in logs if 1001 <= int(l["blockNumber"], 16) <= 6000)
-        self.assertEqual((seen, out["to"]), (expected, 5998))           # 5999 and 6000 are near the tip and empty in the answer:
-        rpc.head += feed.LAG_GUARD; feed.watch(con, rpc=rpc)             # they count once the tip has moved on
+        self.assertEqual((seen, out["to"]), (expected, 6000))           # 5999 and 6000 hold no fill: each is read by its hash
         self.assertEqual(con.execute("select sum(fills) from coverage").fetchone()[0], expected + 1)  # every fill is counted (one more: the block read at the start)
         self.assertEqual(con.execute("select count(*) from fills").fetchone()[0], 0)                  # small fills of unwatched wallets are not kept as rows
         self.assertEqual(store.checkpoint(con, "chain")["block"], 6000)
@@ -161,6 +223,103 @@ class Feed(unittest.TestCase):
         rpc.served = None; feed.watch(con, rpc=rpc)
         self.assertEqual((store.checkpoint(con, "chain")["block"], con.execute("select count(*) from fills").fetchone()[0],
                           con.execute("select sum(fills) from coverage").fetchone()[0]), (100, 20, 20))     # no hole, nothing twice
+
+    def test_a_node_far_behind_never_moves_the_checkpoint_past_what_it_served(self):
+        """However far behind the logs node is (the guard of ten blocks let the checkpoint reach 90 here), and whichever node
+        gave the finalized block: with no proof that blocks 86 to 100 were read, the checkpoint stays at 85."""
+        con, _ = db(self)
+        logs = [log(W1, TOK_YES, 2000.0, 10000.0, b, 0) for b in range(81, 101)]
+        rpc = FakeChain(logs, head=103, served=85)                                               # finalized 100, the logs node is at 85
+        store.checkpoint(con, "chain", {"block": 80, "t": 0}); con.commit()
+        out = feed.watch(con, rpc=rpc)
+        self.assertEqual((out["to"], out["behind"], con.execute("select sum(fills) from coverage").fetchone()[0]), (85, 15, 5))
+        self.assertEqual(feed.watch(con, rpc=rpc)["to"], 85)                                     # still behind: nothing moves, nothing is lost
+        rpc.served = 238                                                                         # the node caught up
+        feed.watch(con, rpc=rpc)
+        self.assertEqual((store.checkpoint(con, "chain")["block"], con.execute("select count(*) from fills").fetchone()[0],
+                          con.execute("select sum(fills) from coverage").fetchone()[0]), (100, 20, 20))
+
+    def test_blocks_that_a_lagging_node_does_not_show_are_read_by_their_hash_from_a_node_that_holds_them(self):
+        con, _ = db(self)
+        logs = [log(W1, TOK_YES, 2000.0, 10000.0, b, 0) for b in range(81, 101)]
+        rpc = FakeChain(logs, head=103, served=85, by_hash=103)                                  # ranges from a node at 85, another node is up to date
+        store.checkpoint(con, "chain", {"block": 80, "t": 0}); con.commit()
+        self.assertEqual(feed.watch(con, rpc=rpc)["to"], 100)                                    # 86 to 100, each with its fills, from the other node
+        self.assertEqual((store.checkpoint(con, "chain")["block"], con.execute("select count(*) from fills").fetchone()[0],
+                          con.execute("select sum(fills) from coverage").fetchone()[0]), (100, 20, 20))     # no hole, nothing twice
+
+    def test_a_stretch_without_any_fill_is_crossed_and_no_block_of_it_is_assumed_empty(self):
+        con, _ = db(self)
+        logs = [log(W1, TOK_YES, 2000.0, 10000.0, 101, 0), log(W2, TOK_YES, 3000.0, 10000.0, 260, 0)]      # 158 blocks without any fill
+        rpc = FakeChain(logs, head=303)
+        store.checkpoint(con, "chain", {"block": 100, "t": 0}); con.commit()
+        out = feed.watch(con, rpc=rpc)                       # a wider range shows the fill of block 260: it proves the silence before it
+        self.assertEqual((out["to"], out["behind"], con.execute("select sum(fills) from coverage").fetchone()[0]), (300, 0, 2))
+        self.assertLess(rpc.calls, 100)                      # and the 40 silent blocks after it are read one by one: no burst of requests
+        # the same chain when no node answers a block by its hash: the silence before the fill is still proven by the fill,
+        # the silence after it by nothing, so the checkpoint waits at the fill
+        con2, _ = db(self); quiet = FakeChain(logs, head=303, by_hash=-1)
+        store.checkpoint(con2, "chain", {"block": 100, "t": 0}); con2.commit()
+        for _ in range(3):
+            feed.watch(con2, rpc=quiet)
+        self.assertEqual((store.checkpoint(con2, "chain")["block"], con2.execute("select sum(fills) from coverage").fetchone()[0]), (260, 2))
+        quiet.logs = logs + [log(W1, TOK_YES, 50.0, 100.0, 299, 0)]; feed.watch(con2, rpc=quiet)     # a later fill proves it in turn
+        self.assertEqual((store.checkpoint(con2, "chain")["block"], con2.execute("select sum(fills) from coverage").fetchone()[0]), (299, 3))
+
+    def test_a_long_silence_costs_a_bounded_number_of_requests_a_pass(self):
+        con, _ = db(self)
+        rpc = FakeChain([log(W1, TOK_YES, 2000.0, 10000.0, 101, 0)], head=1003)                   # then 899 blocks without any fill
+        store.checkpoint(con, "chain", {"block": 100, "t": 0}); con.commit()
+        seen = []
+        for _ in range(4):
+            before = rpc.calls; seen.append((feed.watch(con, rpc=rpc)["to"], rpc.calls - before))
+        self.assertEqual([to for to, _ in seen], [141, 181, 221, 261])                             # BY_HASH blocks a pass, each one read
+        self.assertTrue(all(calls <= 2 * feed.BY_HASH + 10 for _, calls in seen), seen)
+
+    def test_a_log_that_cannot_be_decoded_is_kept_whole_and_read_again_once_the_decoder_knows_it(self):
+        con, _ = db(self)
+        odd = log(W2, TOK_YES, 5000.0, 10000.0, 12, 0); odd["data"] = "0x" + "11" * 64          # a shape the decoder does not know
+        rpc = FakeChain([log(W1, TOK_YES, 50.0, 100.0, 11, 0), odd, log(W1, TOK_YES, 50.0, 100.0, 13, 0)], head=16)
+        store.checkpoint(con, "chain", {"block": 10, "t": 0}); con.commit(); feed.watch(con, rpc=rpc)
+        self.assertEqual(store.checkpoint(con, "chain")["block"], 13)                           # the checkpoint is past the log
+        kept = con.execute("select tx, block, raw, replayed from quarantine").fetchall()
+        self.assertEqual([(r[0], r[1], json.loads(r[2]), r[3]) for r in kept], [(odd["transactionHash"], 12, odd, None)])   # nothing of it is lost
+        self.assertEqual(feed.replay_quarantine(con, rpc=rpc), {"replayed": 0, "still_bad": 1})  # today's decoder still refuses it
+        known = feed.decode
+        self.addCleanup(setattr, feed, "decode", known)
+        feed.decode = lambda l: known(dict(l, data=log(W2, TOK_YES, 5000.0, 10000.0, 12, 0)["data"])) if l["data"] == odd["data"] else known(l)
+        boom = store.journal
+        def crash(con_, kind, body, now=None):                                                  # the process dies inside the replay
+            raise RuntimeError("killed") if kind == "quarantine_replayed" else boom(con_, kind, body, now)
+        store.journal = crash
+        with self.assertRaises(RuntimeError):
+            feed.replay_quarantine(con, rpc=rpc)
+        store.journal = boom
+        self.assertEqual((con.execute("select count(*) from fills").fetchone()[0], con.execute("select sum(fills) from coverage").fetchone()[0],
+                          con.execute("select replayed from quarantine").fetchone()[0]), (0, 2, None))     # nothing half done
+        self.assertEqual(feed.replay_quarantine(con, rpc=rpc), {"replayed": 1, "still_bad": 0})
+        self.assertEqual(feed.replay_quarantine(con, rpc=rpc), {"replayed": 0, "still_bad": 0})  # once
+        self.assertEqual((con.execute("select wallet, cash, block from fills").fetchall()[0][:], con.execute("select sum(fills), sum(large) from coverage").fetchone()[:],
+                          con.execute("select count(*) from journal where kind='quarantine_replayed'").fetchone()[0]), ((W2, 5000.0, 12), (3, 1), 1))
+        self.assertEqual(store.verify_journal(con)[1], None)
+
+    def test_a_crash_inside_the_commit_of_a_chunk_leaves_nothing_of_it_and_the_restart_counts_it_once(self):
+        con, _ = db(self)
+        odd = log(W2, TOK_YES, 5000.0, 10000.0, 12, 0); odd["data"] = "0x" + "11" * 64
+        rpc = FakeChain([log(W1, TOK_YES, 5000.0, 10000.0, 11, 0), odd, log(W1, TOK_YES, 50.0, 100.0, 13, 0)], head=16)
+        store.checkpoint(con, "chain", {"block": 10, "t": 0}); con.commit()
+        real = store.checkpoint
+        def dies(con_, key, value=None):                                                        # killed after the rows, before the checkpoint
+            if key == "chain" and value is not None:
+                raise RuntimeError("killed")
+            return real(con_, key, value)
+        store.checkpoint = dies; self.addCleanup(setattr, store, "checkpoint", real)
+        with self.assertRaises(RuntimeError):
+            feed.watch(con, rpc=rpc)
+        store.checkpoint = real
+        self.assertEqual([con.execute(f"select count(*) from {t}").fetchone()[0] for t in ("fills", "coverage", "quarantine")] + [real(con, "chain")["block"]], [0, 0, 0, 10])
+        feed.watch(con, rpc=rpc); store.checkpoint(con, "chain", {"block": 10, "t": 0}); con.commit(); feed.watch(con, rpc=rpc)   # and the same blocks read twice
+        self.assertEqual([con.execute(f"select count(*) from {t}").fetchone()[0] for t in ("fills", "quarantine")], [1, 1])       # the rejected log is kept once
 
     def test_a_removed_log_is_journaled_and_never_stored(self):
         con, _ = db(self)
@@ -309,7 +468,8 @@ CHAIN_T0 = T0 - 1_900              # fake chain: block b is mined at CHAIN_T0 + 
 CHAIN_HEAD = 1_100_000
 
 
-def chain_rpc(receipts, inflow, code=None, nonce=None, head=CHAIN_HEAD):
+def chain_rpc(receipts, inflow, code=None, nonce=None, head=CHAIN_HEAD, served=CHAIN_HEAD):
+    """`served` is the head of the node that answers the logs: past it the answer stops without saying so."""
     pad = lambda a: "0x" + "0" * 24 + a[2:]
     def rpc(method, params, urls=None):
         if method == "eth_getTransactionReceipt":
@@ -322,8 +482,17 @@ def chain_rpc(receipts, inflow, code=None, nonce=None, head=CHAIN_HEAD):
             raise AssertionError("a capped endpoint was asked for more than 10,000 blocks")
         if method == "eth_getLogs":
             to = "0x" + params[0]["topics"][2][-40:]; lo, hi = int(params[0]["fromBlock"], 16), int(params[0]["toBlock"], 16)
-            return [{"topics": [chainfund.TRANSFER, pad(s), pad(to)], "address": chainfund.USDC, "data": hex(v), "blockNumber": hex(b), "transactionHash": tx,
-                     "blockTimestamp": hex(CHAIN_T0 + 2 * b)} for (dst, s, v, b, tx) in inflow if dst == to and lo <= b <= hi]
+            sent = list(inflow)                                 # as a node does, the answer also holds the credit of each deposit receipt
+            for tx, rec in receipts.items():
+                for l in rec["logs"]:
+                    if tx not in {x[4] for x in sent}:
+                        sent.append(("0x" + l["topics"][2][-40:], "0x" + l["topics"][1][-40:], int(l["data"], 16), int(rec["blockNumber"], 16), tx))
+            out = [{"topics": [chainfund.TRANSFER, pad(s), pad(to)], "address": chainfund.USDC, "data": hex(v), "blockNumber": hex(b), "transactionHash": tx,
+                    "blockTimestamp": hex(CHAIN_T0 + 2 * b)} for (dst, s, v, b, tx) in sent if dst == to and lo <= b <= min(hi, served)]
+            if contracts.ORDER_FILLED in params[0]["topics"][0] and 500 <= served:      # the wallet's own entry fill, as Evaluation.setup stores it
+                out.append({"topics": [contracts.ORDER_FILLED, "0x" + "ab" * 32, pad(to), pad(to)], "address": "0xe111180000d2663c0091e4f400237545b87b996b",
+                            "data": "0x", "blockNumber": hex(500), "transactionHash": "0xentry" + to[-2:], "logIndex": "0x1", "blockTimestamp": hex(CHAIN_T0 + 1000)})
+            return out
         if method == "eth_blockNumber":
             return hex(head)
         if method == "eth_getBlockByNumber":
@@ -388,6 +557,9 @@ class Evaluation(unittest.TestCase):
         text = report.render(a)
         for part in ("MARKET", "WALLETS", "ANOMALY", "EVIDENCE", "VALIDATION"):
             self.assertIn(part, text)
+        excluded = dict(a, validation={"status": "EXPLORATORY", "study_verdict": "NOT_SUPPORTED_EFFECT_EXCLUDED", "summary": "x (95 % interval -8.3 to +0.7)"})
+        self.assertIn("not corrected for the 63 comparisons", report.render(excluded))   # the frozen label is never printed without its limit
+        self.assertNotIn("63 comparisons", report.render(dict(a, validation={"status": "EXPLORATORY", "why": "none recorded"})))
         # the same history cut before the third buy: the entry class is there, the heavy one is not yet. Nothing after a moment is used
         con2, _ = db(self); e2 = self.setup(con2, W1, T0)
         early, _ = enrich.evaluate(con2, e2, rpc=rpc, get_json=activity({W1: rows[W1][:3]}), now=lambda: T0 + 100)
@@ -401,7 +573,7 @@ class Evaluation(unittest.TestCase):
         a1, _ = enrich.evaluate(con, e1, rpc=chain_rpc(rec(W1, T0), [(W1, FUNDER, 5_000_000_000, 890, "0xf1")]), get_json=activity({W1: rows(T0)}), now=lambda: T0 + 50)
         self.assertNotIn("C4_COFUNDED_GROUP", {x["class"] for x in a1})                         # the first wallet alone is not a group
         t2 = T0 + 3600
-        con.execute("insert into fills values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ("0xentry2", 2, 600, t2, "0xe111180000d2663c0091e4f400237545b87b996b", W2, "0x0", TOK_YES, "BUY",
+        con.execute("insert into fills values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ("0xentry" + W2[-2:], 1, 600, t2, "0xe111180000d2663c0091e4f400237545b87b996b", W2, "0x0", TOK_YES, "BUY",
                                                                          15000.0, 3000.0, 0.0, 0.2, t2 + 6.0)); con.commit()
         feed.open_entries(con, 1, get_json=gamma())
         e2 = dict(con.execute("select * from entries where wallet=?", (W2,)).fetchone())
@@ -419,6 +591,67 @@ class Evaluation(unittest.TestCase):
         e1 = self.setup(con3, W1, T0, cash=3000.0, price=0.2)
         enrich.evaluate(con3, e1, rpc=chain_rpc(rec(W1, T0), [(W1, FUNDER, 5_000_000_000, 890, "0xf1")], nonce=busy), get_json=activity({W1: rows(T0)}), now=lambda: T0 + 50)
         self.assertEqual(con3.execute("select count(*) from links").fetchone()[0], 0)
+
+    def test_an_alert_whose_line_was_lost_in_a_crash_is_written_by_the_recovery_of_the_next_start(self):
+        con, path = db(self); self.setup(con, W1, T0)
+        rows = {W1: [[T0 - 100, "D", None, None, 40000.0, None, None, "0xdep1"], [T0, "T", COND, "BUY", 2000.0, 0.06, 0, None]]}
+        rpc = chain_rpc({"0xdep1": swap_receipt(W1, 39_991_000_000, 900)}, [(W1, FUNDER, 40_000_000_000, 880, "0xfund1"), (W1, POOL, 39_991_000_000, 900, "0xdep1")])
+        real = store.append_alert_file
+        def dies(db_path, body):                                               # killed after the alert rows were committed, before their lines
+            raise OSError("killed")
+        store.append_alert_file = dies; self.addCleanup(setattr, store, "append_alert_file", real)
+        with self.assertRaises(OSError):
+            enrich.work(con, path, rpc=rpc, get_json=activity(rows), now=lambda: T0 + 400)
+        store.append_alert_file = real
+        n = con.execute("select count(*) from alerts").fetchone()[0]
+        self.assertGreater(n, 0); self.assertFalse(os.path.exists(path + ".alerts.jsonl"))
+        self.assertEqual(enrich.work(con, path, rpc=rpc, get_json=activity(rows), now=lambda: T0 + 500)[0], [])   # the rows are there: no new alert,
+        self.assertEqual(store.verify_alert_file(path), (n, None))                # and that pass writes the lines the failed one could not, without a restart
+        os.remove(path + ".alerts.jsonl")                                         # the same store when the process died instead: the next start writes them
+        self.assertEqual((cli.recover(con, path)[1], store.verify_alert_file(path)), ({"appended": n, "torn": False, "orphans": 0}, (n, None)))
+        self.assertEqual((cli.recover(con, path)[1]["appended"], con.execute("select count(*) from journal where kind='recovered'").fetchone()[0]), (0, 1))
+
+    def test_funding_logs_cut_short_by_a_node_that_is_behind_are_never_read_as_no_money_received(self):
+        pad = lambda a: "0x" + "0" * 24 + a[2:]
+        rows = {W1: [[T0, "T", COND, "BUY", 2000.0, 0.06, 0, None]]}            # no deposit row: only the chain shows the money
+        rec = {"blockNumber": hex(450), "logs": [{"address": chainfund.USDC, "topics": [chainfund.TRANSFER, pad(FUNDER), pad(W1)],
+                                                  "data": hex(5_000_000_000), "logIndex": "0x0"}]}
+        inflow = [(W1, FUNDER, 5_000_000_000, 450, "0xchain1")]
+        con, _ = db(self); e = self.setup(con, W1, T0)
+        for served in (440, 460):                                               # the logs node stops before the transfer; or after it and before the entry
+            with self.assertRaises(enrich.NotReady):
+                enrich.evaluate(con, e, rpc=chain_rpc({"0xchain1": rec}, inflow, served=served), get_json=activity(rows), now=lambda: T0 + 400)
+        self.assertEqual(con.execute("select count(*) from alerts").fetchone()[0], 0)       # nothing was concluded from the short answers
+        alerts, _ = enrich.evaluate(con, e, rpc=chain_rpc({"0xchain1": rec}, inflow), get_json=activity(rows), now=lambda: T0 + 460)
+        self.assertIn("C1_FRESH_FUNDED_BET", {a["class"] for a in alerts})
+        # the window before a deposit paid by a contract: the answer must reach the deposit itself (block 900 here)
+        con2, _ = db(self); e2 = self.setup(con2, W1, T0)
+        dep = {W1: [[T0 - 100, "D", None, None, 40000.0, None, None, "0xdep1"], [T0, "T", COND, "BUY", 2000.0, 0.06, 0, None]]}
+        receipts, sent = {"0xdep1": swap_receipt(W1, 39_991_000_000, 900)}, [(W1, FUNDER, 40_000_000_000, 880, "0xfund1")]
+        with self.assertRaises(enrich.NotReady):
+            enrich.evaluate(con2, e2, rpc=chain_rpc(receipts, sent, served=890), get_json=activity(dep), now=lambda: T0 + 400)
+        self.assertEqual(con2.execute("select count(*) from links").fetchone()[0], 0)
+        enrich.evaluate(con2, e2, rpc=chain_rpc(receipts, sent), get_json=activity(dep), now=lambda: T0 + 460)
+        self.assertEqual([r[0] for r in con2.execute("select root from links")], [FUNDER])
+
+    def test_after_an_outage_longer_than_the_watch_what_the_catch_up_stored_is_read_before_the_entry_is_closed(self):
+        con, _ = db(self); self.setup(con, W1, T0)
+        early = {W1: [[T0 - 100, "D", None, None, 40000.0, None, None, "0xdep1"], [T0, "T", COND, "BUY", 2000.0, 0.06, 0, None]]}
+        rpc = chain_rpc({"0xdep1": swap_receipt(W1, 39_991_000_000, 900)}, [(W1, FUNDER, 40_000_000_000, 880, "0xfund1")])
+        read = lambda ts: (store.checkpoint(con, "chain", {"block": 1, "t": 0, "block_ts": ts}), con.commit())   # how far the feed has read the chain
+        read(T0 + 30); enrich.work(con, rpc=rpc, get_json=activity(early), now=lambda: T0 + 60)            # evaluated once; then the engine stops
+        self.assertEqual(con.execute("select state from entries").fetchone()[0], "watching")
+        # it restarts 25 hours after the entry. The clock says the watch is over, but the catch-up has not read that day yet:
+        counts = enrich.work(con, rpc=rpc, get_json=activity(early), now=lambda: T0 + 25 * 3600)[1]
+        self.assertEqual((counts["closed"], con.execute("select state from entries").fetchone()[0]), (0, "watching"))   # the entry stays open
+        # the catch-up then stores a purchase of 9,000 USD made one hour after the entry, and reads on past the 24 hours
+        con.execute("insert into fills values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", ("0xlate", 1, 700, T0 + 3600, "0xe111180000d2663c0091e4f400237545b87b996b", W1, "0x0",
+                                                                         TOK_YES, "BUY", 30000.0, 9000.0, 0.0, 0.30, T0 + 25 * 3600 + 600.0)); con.commit()
+        late = {W1: early[W1] + [[T0 + 3600, "T", COND, "BUY", 9000.0, 0.30, 0, None]]}
+        read(T0 + 25 * 3600)
+        alerts, counts = enrich.work(con, rpc=rpc, get_json=activity(late), now=lambda: T0 + 25 * 3600 + 1300)
+        self.assertEqual(([(a["class"], a["t_alert"]) for a in alerts], counts["closed"], con.execute("select state from entries").fetchone()[0]),
+                         ([("C7_HEAVY_NEWCOMER", T0 + 3600)], 1, "done"))              # dated at the purchase that reached 10,000 USD, then closed
 
     def test_a_missing_receipt_postpones_the_entry(self):
         con, _ = db(self); e = self.setup(con, W1, T0)

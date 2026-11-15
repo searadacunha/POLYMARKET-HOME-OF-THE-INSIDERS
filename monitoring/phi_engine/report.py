@@ -116,4 +116,7 @@ def render(b):
     out.append("EVIDENCE   " + "; ".join(f"{x['tx']}#{x['log_index']} block {x['block']} {x['usd']:,.0f} USD at {x['price']}" for x in ev["fills"][:3]))
     out.append(f"           history rows read {ev['data_quality']['history_rows_read']} (complete: {ev['data_quality']['history_complete']})")
     out.append(f"VALIDATION {va.get('status')}" + (f": {va.get('summary')}" if va.get("summary") else f": {va.get('why', '')}"))
+    if va.get("study_verdict") == "NOT_SUPPORTED_EFFECT_EXCLUDED":
+        out.append("           (that interval is of this class alone, not corrected for the 63 comparisons of the study: "
+                   "its page STATISTICAL_AUDIT.md gives the simultaneous intervals)")
     return "\n".join(out)

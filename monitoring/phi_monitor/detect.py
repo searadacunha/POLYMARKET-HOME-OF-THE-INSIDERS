@@ -164,10 +164,12 @@ def scan(con, now=None, budget=20):
 def _due(con, budget):
     """Open candidates for this pass: half of the budget to the oldest, half to the newest. Taking only the oldest let twenty
     slow candidates keep a new one waiting for two hours."""
-    q = "select condition_id, side, first_seen from candidates where state in ('new','pending') order by first_seen %s limit ?"
-    old = con.execute(q % "asc", (budget - budget // 2,)).fetchall()
-    new = [r for r in con.execute(q % "desc", (budget // 2,)).fetchall() if tuple(r) not in {tuple(x) for x in old}]
-    return old + new
+    q = "select condition_id, side, first_seen from candidates where state in ('new','pending') order by "
+    # among the oldest, a candidate whose source failed at its last look waits behind the others: such a candidate never
+    # expires, and ten of them would otherwise hold the places of the oldest for ever
+    old = con.execute(q + "note like 'source error%', first_seen limit ?", (budget - budget // 2,)).fetchall()
+    new = [r for r in con.execute(q + "first_seen desc limit ?", (budget,)).fetchall() if tuple(r) not in {tuple(x) for x in old}]
+    return old + new[:budget // 2]                        # when everything fits the budget, everything is looked at
 
 
 def _history(con, wallet, t_first):
@@ -192,7 +194,8 @@ def followup(con, alert, as_of, max_wallets=8):
     for ts, wallet, side, outcome, shares, price in store.tape(con, alert["condition_id"], alert["t_first"], as_of):
         if side == "BUY" and outcome == ("Yes" if alert["side"] == "YES" else "No") and wallet != who:
             p = per.setdefault(wallet, [ts, 0.0]); p[1] += shares * price
-    buyers = sorted(((w, p[0], p[1]) for w, p in per.items() if p[1] >= FOLLOW_MIN_CASH), key=lambda x: (x[1], x[0]))
+    # amounts are whole millionths of a dollar: shares * (cash / shares) can come back one float step under the cash paid
+    buyers = sorted(((w, p[0], p[1]) for w, p in per.items() if round(p[1], 6) >= FOLLOW_MIN_CASH), key=lambda x: (x[1], x[0]))
     read = 0
     for wallet, first_ts, _cash in buyers:
         known = con.execute("select 1 from baselines where wallet=? and as_of=?", (wallet, first_ts)).fetchone()

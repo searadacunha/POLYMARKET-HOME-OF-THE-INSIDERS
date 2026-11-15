@@ -3,6 +3,8 @@
   watch     reads new blocks from the checkpoint to the finalized block, however long the engine was off. Nothing is
             skipped: a long outage is caught up over several passes, and the lag is journaled while it lasts. The query
             names no contract: fills of an emitter the registry does not know are counted and journaled, never kept.
+            The checkpoint moves only over blocks proven read (read_fills), and a log that cannot be decoded is kept
+            whole in the quarantine: replay_quarantine reads it again once the decoder knows its shape.
   sentinel  asks the chain for OrderFilled logs WITHOUT naming a contract, on a few blocks, and journals any emitter the
             registry does not know: a new exchange must never go unseen again.
   resolve   token -> market, outcome index, tags (Gamma). A token Gamma does not know yet is asked again later.
@@ -10,15 +12,18 @@
             before the end of the day that follows its scheduled end date: the first one of a wallet on a side of a
             market is an entry."""
 import datetime as dt, json, time
-from phi_monitor import net
+from phi_monitor import chain, net
 from . import contracts, store
 
 GAMMA = "https://gamma-api.polymarket.com"
 CONFIRMATIONS = 3
 CHUNK = 20                      # blocks per eth_getLogs call
-LAG_GUARD = 10                  # blocks: a chunk ending closer than this to the tip must show its last block in the answer
-# shortcut: a logs node more than LAG_GUARD blocks behind the finalized block would still answer short unseen; upgrade by
-# reading the tip and the logs from one pinned endpoint if the reorg probe ever shows such a lag
+BY_HASH = 2 * CHUNK             # blocks a pass may prove one by one, two requests each: ten times the chain's pace at a pass every
+                                # 8 s, and never a burst of requests when a node is behind or the exchanges are silent
+# shortcut: a silence longer than chain.WIDE blocks is crossed BY_HASH blocks a pass, and when no endpoint answers a block by
+# its hash it holds the checkpoint until a fill is read after it; upgrade with the bloom filter of the headers if a
+# catch-up is ever seen waiting on it (journal: catching_up)
+REJECT = (ValueError, KeyError, IndexError, TypeError, AttributeError)   # what a log of an unexpected shape raises
 RETRY_UNKNOWN_S = 600           # a token unknown to Gamma is asked again after this long
 UNKNOWN_EVERY_S = 3600          # an emitter outside the registry is journaled again after this long
 
@@ -52,92 +57,123 @@ def finalized(rpc=net.rpc):
     return int(b["number"], 16)
 
 
-def _block(log):
-    try:
-        return int(log["blockNumber"], 16)
-    except (KeyError, TypeError, ValueError):
-        return None
+def _fill(log):
+    """The one gate a log passes to become a fill, at the first reading and at a replay."""
+    if log.get("removed"):
+        raise ValueError("removed: the node reports this log as reorganized away")
+    return decode(log)
 
 
-def read_fills(lo, hi, rpc=net.rpc):
-    """(fills, rejected) of every OrderFilled emitter in [lo, hi], in chain order. The query names no contract, so a fill
-    of an exchange outside the registry is read too (its `exchange` is not in contracts.EXCHANGES): the caller counts it."""
-    logs = rpc("eth_getLogs", [{"fromBlock": hex(lo), "toBlock": hex(hi), "topics": [contracts.ORDER_FILLED]}])
-    if not isinstance(logs, list):
-        raise net.SourceError("eth_getLogs did not return a list")
+def _block_ts(block, rpc, times):
+    if block not in times:
+        b = rpc("eth_getBlockByNumber", [hex(block), False])
+        if not b or not b.get("timestamp"):
+            raise net.SourceError(f"block {block} not served")
+        times[block] = int(b["timestamp"], 16)
+    return times[block]
+
+
+def read_fills(lo, hi, rpc=net.rpc, tip=None, by_hash=0):
+    """(fills, rejected, proven, hashed) of every OrderFilled emitter in [lo, proven], in chain order. proven is the last
+    block proven read (it can be past hi; lo - 1 when none is) and hashed the number of blocks proven one by one: an empty
+    answer proves nothing, see phi_monitor.chain.proven_logs. The query names no contract, so a fill of an exchange outside
+    the registry is read too (its `exchange` is not in contracts.EXCHANGES): the caller counts it."""
+    logs, proven, hashed = chain.proven_logs(lo, hi, {"topics": [contracts.ORDER_FILLED]}, tip, by_hash, rpc)
     fills, bad, times = [], [], {}
     for log in logs:
         try:
-            if log.get("removed"):
-                raise ValueError("removed: the node reports this log as reorganized away")
-            f = decode(log)
-        except (ValueError, KeyError, IndexError) as e:                # one strange log must not stop the feed: it is journaled
-            bad.append({"tx": log.get("transactionHash"), "log_index": log.get("logIndex"), "block": _block(log), "why": str(e)[:120]}); continue
+            f = _fill(log)
+        except REJECT as e:                                            # one strange log must not stop the feed: it is kept whole
+            get = log.get if isinstance(log, dict) else (lambda k: None)
+            bad.append({"tx": get("transactionHash"), "log_index": get("logIndex"), "block": chain.block_of(log), "why": f"{type(e).__name__}: {e}"[:120], "raw": log}); continue
         if f["ts"] is None:
-            if f["block"] not in times:
-                b = rpc("eth_getBlockByNumber", [hex(f["block"]), False])
-                if not b:
-                    raise net.SourceError(f"block {f['block']} not served")
-                times[f["block"]] = int(b["timestamp"], 16)
-            f["ts"] = times[f["block"]]
+            f["ts"] = _block_ts(f["block"], rpc, times)
         fills.append(f)
-    return sorted(fills, key=lambda f: (f["block"], f["log_index"])), bad
+    return sorted(fills, key=lambda f: (f["block"], f["log_index"])), bad, proven, hashed
+
+
+def _keep(con, fills, now):
+    """Inside the caller's transaction: count every fill by hour and exchange, and keep a row for the fills of the
+    registered exchanges that the engine needs (1,000 USD or more, or a wallet under watch). Returns the rows added."""
+    watched = {r[0] for r in con.execute("select distinct wallet from entries where state in ('new','watching')")}
+    keep = [f for f in fills if f["exchange"] in contracts.EXCHANGES and (f["cash"] >= contracts.MIN_ENTRY_USD or f["wallet"] in watched)]
+    before = con.total_changes
+    con.executemany("insert or ignore into fills values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [(f["tx"], f["log_index"], f["block"], f["ts"], f["exchange"], f["wallet"], f["counterparty"], f["token_id"], f["side"],
+                      f["shares"], f["cash"], f["fee"], f["price"], now()) for f in keep])
+    added = con.total_changes - before
+    cover = {}
+    for f in fills:                                                    # every fill is counted, whether its row is kept or not
+        c = cover.setdefault((f["ts"] // 3600 * 3600, f["exchange"]), [0, 0, 0.0])
+        c[0] += 1; c[1] += f["cash"] >= contracts.MIN_ENTRY_USD; c[2] += f["cash"]
+    for (hour, exchange), (n, large, cash) in cover.items():
+        con.execute("insert into coverage values(?,?,?,?,?) on conflict(hour, exchange) do update set fills=fills+excluded.fills, "
+                    "large=large+excluded.large, cash=cash+excluded.cash", (hour, exchange, n, large, cash))
+    return added
+
+
+def replay_quarantine(con, rpc=net.rpc, now=time.time):
+    """Read again, with today's decoder, every quarantined log not replayed yet. A log that decodes now is counted and kept
+    as a fresh fill would be: its row, its count, its mark and its journal entry commit together, so a crash in the middle
+    counts it once. Returns {"replayed", "still_bad"}.
+    shortcut: an entry stays the first fill the engine saw of a wallet on a side; a replayed fill older than an entry
+    already opened does not move that entry back. Upgrade if a replay ever concerns a wallet under alert."""
+    out, times = {"replayed": 0, "still_bad": 0}, {}
+    for qid, raw in con.execute("select id, raw from quarantine where replayed is null order by block, id").fetchall():
+        try:
+            f = _fill(json.loads(raw))
+        except REJECT:
+            out["still_bad"] += 1; continue
+        if f["ts"] is None:
+            f["ts"] = _block_ts(f["block"], rpc, times)
+        with con:
+            _keep(con, [f], now)
+            con.execute("update quarantine set replayed=? where id=?", (now(), qid))
+            store.journal(con, "quarantine_replayed", {"id": qid, "tx": f["tx"], "log_index": f["log_index"], "block": f["block"]})
+        out["replayed"] += 1
+    return out
 
 
 def watch(con, max_chunks=30, rpc=net.rpc, now=time.time):
     """Advance the chain checkpoint by at most max_chunks chunks, up to the finalized block. Returns counts; never skips
-    a block. Fills of an emitter outside the registry are counted (coverage, journal) and never kept as rows."""
+    a block: the checkpoint stops at the last block proven read. Fills of an emitter outside the registry are counted
+    (coverage, journal) and never kept as rows; a log that cannot be decoded is kept whole in the quarantine."""
     tip = finalized(rpc)
-    last = (store.checkpoint(con, "chain") or {}).get("block")
+    cp = store.checkpoint(con, "chain") or {}; last, read_ts = cp.get("block"), cp.get("block_ts")
     if last is None:
         last = tip - 1                                                 # first start: history before it is not claimed
         with con:
             store.journal(con, "start", {"first_block": tip})
     out = {"fills": 0, "stored": 0, "big_buys": 0, "unknown": 0, "from": last + 1, "to": last, "behind": max(0, tip - last)}
-    strangers = {}
     for _ in range(max_chunks):
         if last >= tip:
             break
-        hi = min(tip, last + CHUNK)
-        fills, bad = read_fills(last + 1, hi, rpc)
-        top = max([f["block"] for f in fills] + [b["block"] for b in bad if b["block"] is not None], default=last)
-        if top < hi:                                # a node behind the others answers up to its own head without saying so (drpc,
-            hi = max(top, min(hi, tip - LAG_GUARD))  # measured 2026-11-14): a block near the tip counts once the answer shows it
-            if hi <= last:
-                break
-        other = [f for f in fills if f["exchange"] not in contracts.EXCHANGES]
-        fills = [f for f in fills if f["exchange"] in contracts.EXCHANGES]
-        for f in other:
-            strangers[f["exchange"]] = strangers.get(f["exchange"], 0) + 1
-        watched = {r[0] for r in con.execute("select distinct wallet from entries where state in ('new','watching')")}
-        keep = [f for f in fills if f["cash"] >= contracts.MIN_ENTRY_USD or f["wallet"] in watched]
-        cover = {}
-        for f in fills + other:                                        # every fill is counted, whether its row is kept or not
-            c = cover.setdefault((f["ts"] // 3600 * 3600, f["exchange"]), [0, 0, 0.0])
-            c[0] += 1; c[1] += f["cash"] >= contracts.MIN_ENTRY_USD; c[2] += f["cash"]
-        with con:                                                      # rows, counts, journal and checkpoint commit together
-            before = con.total_changes
-            con.executemany("insert or ignore into fills values(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                            [(f["tx"], f["log_index"], f["block"], f["ts"], f["exchange"], f["wallet"], f["counterparty"], f["token_id"], f["side"],
-                              f["shares"], f["cash"], f["fee"], f["price"], now()) for f in keep])
-            out["stored"] += con.total_changes - before
-            for (hour, exchange), (n, large, cash) in cover.items():
-                con.execute("insert into coverage values(?,?,?,?,?) on conflict(hour, exchange) do update set fills=fills+excluded.fills, "
-                            "large=large+excluded.large, cash=cash+excluded.cash", (hour, exchange, n, large, cash))
+        every, bad, proven, hashed = read_fills(last + 1, min(tip, last + CHUNK), rpc, tip, BY_HASH)
+        if proven <= last:
+            break                                                      # nothing proven read: the next pass asks again
+        other = [f for f in every if f["exchange"] not in contracts.EXCHANGES]
+        fills = [f for f in every if f["exchange"] in contracts.EXCHANGES]
+        with con:                                                      # rows, counts, quarantine, journal and checkpoint commit together
+            out["stored"] += _keep(con, every, now)
             for b in bad:
-                store.journal(con, "removed_log" if b["why"].startswith("removed") else "undecodable_log", b)
-            store.checkpoint(con, "chain", {"block": hi, "t": now(), "block_ts": fills[-1]["ts"] if fills else None})
+                qid = store.quarantine(con, b, now())
+                store.journal(con, "removed_log" if b["why"].startswith("ValueError: removed") else "undecodable_log",
+                              {"tx": b["tx"], "log_index": b["log_index"], "block": b["block"], "why": b["why"], "quarantine": qid})
+            said = store.checkpoint(con, "unknown_journaled") or {}; new = {}
+            for f in other:                                            # each emitter journaled once an hour while it lasts
+                if f["exchange"] not in said or now() - said[f["exchange"]] > UNKNOWN_EVERY_S:
+                    new[f["exchange"]] = new.get(f["exchange"], 0) + 1
+            if new:
+                store.journal(con, "unknown_exchange", {"blocks": [last + 1, proven], "emitters": new})
+                store.checkpoint(con, "unknown_journaled", dict(said, **{a: now() for a in new}))
+            read_ts = every[-1]["ts"] if every else read_ts           # time of the last fill read: how far the feed has seen the chain
+            store.checkpoint(con, "chain", {"block": proven, "t": now(), "block_ts": read_ts})
         out["fills"] += len(fills); out["unknown"] += len(other)
         out["big_buys"] += sum(1 for f in fills if f["side"] == "BUY" and f["cash"] >= contracts.MIN_ENTRY_USD and f["price"] <= contracts.PRICE_MAX)
-        last = out["to"] = hi
+        last = out["to"] = proven
+        if hashed:
+            break                                                      # no range showed a fill: one such step a pass
     out["behind"] = max(0, tip - last)
-    if strangers:                                                      # each emitter journaled once an hour while it lasts
-        said = store.checkpoint(con, "unknown_journaled") or {}
-        new = {a: n for a, n in strangers.items() if a not in said or now() - said[a] > UNKNOWN_EVERY_S}
-        if new:
-            with con:
-                store.journal(con, "unknown_exchange", {"blocks": [out["from"], last], "emitters": new})
-                store.checkpoint(con, "unknown_journaled", dict(said, **{a: now() for a in new}))
     if out["behind"] > 4 * CHUNK * max_chunks:                         # far behind: said once an hour while it lasts
         seen = store.checkpoint(con, "lag_journaled") or {}
         if now() - seen.get("t", 0) > 3600:
@@ -198,6 +234,10 @@ def resolve(con, token_id, get_json=net.get_json, now=time.time, exchange=None):
 GIVE_UP_UNKNOWN_S = 2 * 3600    # a token still unknown to the catalogue after this long is journaled and left
 
 
+def _catalogue_down(url):
+    raise net.SourceError("the catalogue failed earlier in this pass", 503)
+
+
 def open_entries(con, since_rowid=0, get_json=net.get_json, limit=400, now=time.time):
     """Turn the large BUY fills stored after `since_rowid` into entries. A fill whose token the catalogue does not know yet
     is put aside and looked at again at the next passes: it never holds back the fills behind it.
@@ -211,7 +251,14 @@ def open_entries(con, since_rowid=0, get_json=net.get_json, limit=400, now=time.
     for f in rows:
         fresh = f["rowid"] not in waiting
         c["large_buys"] += fresh; last = max(last, f["rowid"])
-        tok = resolve(con, f["token_id"], get_json, now, exchange=f["exchange"])
+        try:
+            tok = resolve(con, f["token_id"], get_json, now, exchange=f["exchange"])
+        except net.SourceError as err:                     # this fill waits (asked again later); the fills behind it go on
+            if err.status is None or err.status == 429 or not 400 <= err.status < 500:
+                get_json = _catalogue_down                 # the catalogue itself is failing: one failed request a pass, not one per fill
+            with con:
+                con.execute("insert or replace into tokens values(?,?,?,?,?)", (f["token_id"], None, None, "unknown", now()))
+            tok = con.execute("select * from tokens where token_id=?", (f["token_id"],)).fetchone()
         if tok["status"] == "combo":
             c["combo"] += 1; continue
         if tok["status"] == "unknown":

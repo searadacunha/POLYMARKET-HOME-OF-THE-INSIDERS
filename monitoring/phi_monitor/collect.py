@@ -39,15 +39,19 @@ def watch_chain(con, max_chunks=30, head=None):
     for _ in range(max_chunks):
         if last >= head:
             break
-        hi = min(head, last + CHUNK); bad = []
-        fills = chain.fills(last + 1, hi, bad=bad)
+        bad = []; proof = {"tip": head, "by_hash": 2 * CHUNK}
+        fills = chain.fills(last + 1, min(head, last + CHUNK), bad=bad, proof=proof)
+        if proof["proven"] <= last:
+            break                                        # nothing proven read (a node that is behind): the next pass asks again
         with con:                                        # rows, triggers and checkpoint commit together
             out["fills"] += store.add_fills(con, fills, "chain")
             out["triggers"] += sum(_trigger(con, f) for f in fills)
             for b in bad:
-                store.journal(con, "undecodable_log", b)
-            store.checkpoint(con, "chain", {"block": hi, "t": time.time()})
-        last = out["to"] = hi
+                store.journal(con, "undecodable_log", b)  # the whole log is in the entry: it can be decoded by hand later
+            store.checkpoint(con, "chain", {"block": proof["proven"], "t": time.time()})
+        last = out["to"] = proof["proven"]
+        if proof["hashed"]:
+            break                                        # no range showed a fill: one such step a pass
     out["behind"] = max(0, head - last)
     return out
 

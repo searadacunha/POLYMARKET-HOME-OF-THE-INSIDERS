@@ -58,19 +58,77 @@ def block_ts(number):
     return int(net.rpc("eth_getBlockByNumber", [hex(number), False])["timestamp"], 16)
 
 
-def fills(from_block, to_block, bad=None):
+WIDE = 600                 # blocks: widest range asked when a chunk shows no log (the next log proves every block before it)
+
+
+def block_of(log):
+    try:
+        return int(log["blockNumber"], 16)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def proven_logs(lo, hi, query, tip=None, by_hash=0, rpc=None):
+    """(logs, proven, hashed): the logs that match `query` (address, topics) in [lo, proven]. proven is the last block
+    proven read (it can be past hi, see below; lo - 1 when none is) and hashed the number of blocks proven one by one.
+
+    A node that is behind answers a range up to its own head without saying so, and the head and the logs can come from
+    two nodes at different heights (1rpc was 238 blocks behind the three others on 2026-11-14). An empty answer therefore
+    proves nothing, and a block counts as read on evidence only:
+      - the answer shows a log of that block or of a later one: a node holds every block under one that it serves. When
+        the chunk shows no log at all, wider ranges are asked, up to `tip`: the next log proves the silence before it;
+      - or the logs of that very block were asked by its hash, which a node that does not hold the block refuses (measured
+        on the four endpoints on 2026-11-14: "unknown block", or a refusal of the method; never an empty list). At most
+        `by_hash` blocks are read that way, and only when no range showed anything."""
+    rpc = rpc or net.rpc
+
+    def ask(a, b):
+        logs = rpc("eth_getLogs", [dict(query, fromBlock=hex(a), toBlock=hex(b))])
+        if not isinstance(logs, list):
+            raise net.SourceError("eth_getLogs did not return a list")
+        return logs, max((n for n in map(block_of, logs) if n is not None and a <= n <= b), default=a - 1)
+    logs, proven = ask(lo, hi); span = hi - lo + 1
+    while proven < lo and tip is not None and hi < tip and span < WIDE:
+        span *= 2; hi = min(tip, lo + span - 1)
+        try:
+            logs, proven = ask(lo, hi)
+        except net.SourceError:                           # a range the nodes refuse: the blocks are read one by one
+            logs = []; break
+    hashed = 0
+    if proven < lo:                                       # no range shows a log: silence, or a node that is behind
+        for b in range(lo, min(hi, lo + by_hash - 1) + 1):
+            try:
+                header = rpc("eth_getBlockByNumber", [hex(b), False])
+                more = rpc("eth_getLogs", [dict(query, blockHash=header["hash"])]) if header and header.get("hash") else None
+            except net.SourceError:
+                more = None
+            if not isinstance(more, list) or any(block_of(l) not in (b, None) for l in more):
+                break                                     # not proven now: the checkpoint waits under this block
+            logs += more; proven = b; hashed += 1
+    return [l for l in logs if block_of(l) is None or lo <= block_of(l) <= proven], proven, hashed
+
+
+def fills(from_block, to_block, bad=None, proof=None):
     """All fills of the exchanges in [from_block, to_block], in chain order. Block times are filled in when the node omits them.
-    With a list as `bad`, a log that cannot be decoded is appended to it instead of raising: the caller journals it, and one
-    strange log no longer stops the feed at the same block on every restart."""
-    logs = net.rpc("eth_getLogs", [{"fromBlock": hex(from_block), "toBlock": hex(to_block), "address": EXCHANGES, "topics": [ORDER_FILLED]}])
+    With a list as `bad`, a log that cannot be decoded is appended to it whole instead of raising: the caller journals it, and
+    one strange log no longer stops the feed at the same block on every restart.
+    With a dict as `proof` ({"tip": last block that may be read, "by_hash": blocks}), only the fills of blocks proven read are
+    returned, and proof["proven"] and proof["hashed"] say how far the proof goes (proven_logs): a live feed moves its
+    checkpoint there and no further. Without it the range is trusted, which suits old blocks that every node holds."""
+    query = {"address": EXCHANGES, "topics": [ORDER_FILLED]}
+    if proof is None:
+        logs = net.rpc("eth_getLogs", [dict(query, fromBlock=hex(from_block), toBlock=hex(to_block))])
+    else:
+        logs, proof["proven"], proof["hashed"] = proven_logs(from_block, to_block, query, proof.get("tip"), proof.get("by_hash", 0))
     out, times = [], {}
     for log in logs:
         try:
             f = decode_fill(log)
-        except ValueError as e:
+        except (ValueError, KeyError, TypeError, IndexError) as e:
             if bad is None:
                 raise
-            bad.append({"tx": log.get("transactionHash"), "log_index": log.get("logIndex"), "why": str(e)[:120]}); continue
+            get = log.get if isinstance(log, dict) else (lambda k: None)
+            bad.append({"tx": get("transactionHash"), "log_index": get("logIndex"), "block": block_of(log), "why": f"{type(e).__name__}: {e}"[:120], "raw": log}); continue
         if f is None:
             continue
         if f["ts"] is None:

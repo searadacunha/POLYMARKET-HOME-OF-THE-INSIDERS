@@ -62,6 +62,8 @@ def run(a):
             with con:
                 store.journal(con, "pass_error", {"type": type(e).__name__, "detail": str(e)[:300]})
             print(time.strftime("%H:%M:%S"), "error:", type(e).__name__, str(e)[:200], flush=True)
+            if a.once:
+                return 1                                  # a single pass that failed says so to its caller
         if a.once or (end and time.time() >= end):
             return 0
         time.sleep(a.interval)

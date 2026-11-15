@@ -174,8 +174,8 @@ class ChainWatch(unittest.TestCase):
         self.con = db(self); self.real = (chain.fills, chain.head)
         self.asked = []
 
-        def fills(a, b, bad=None):
-            self.asked.append((a, b))
+        def fills(a, b, bad=None, proof=None):
+            self.asked.append((a, b)); proof.update(proven=b, hashed=0)         # a node that serves every block asked
             return [{"tx": f"0x{n:x}", "log_index": 0, "block": n, "ts": 1000 + 2 * n, "wallet": "0xw", "counterparty": "0xe", "token_id": "9",
                      "side": "BUY", "shares": 100.0, "cash": 2.0, "price": 0.02} for n in range(a, b + 1)]
         chain.fills = fills

@@ -5,6 +5,9 @@
   python3 -m phi_engine status --db FILE            position, lag, counts, entries by state, journal integrity
   python3 -m phi_engine alerts --db FILE [--json] [--class NAME] [--last N]
   python3 -m phi_engine journal --db FILE [--kind K]  gaps, unknown exchanges, entries left without an answer
+  python3 -m phi_engine quarantine --db FILE [--replay]
+                                                    logs that could not be decoded, kept whole; --replay reads them again
+                                                    with today's decoder (run does it at every start)
   python3 -m phi_engine replay --db FILE            re-read the stored view of each alert and check that it still fires
   python3 -m phi_engine priority --db FILE --out FILE [--hours N]
                                                     markets with entries in the last hours, in the format the order-book
@@ -36,7 +39,7 @@ def doctor(_):
             ok = False; print(f"FAIL  {name}: {type(e).__name__} {e}")
     check("polygon head block", feed.head)
     def decoder():
-        tip = feed.head() - 5; fills, bad = feed.read_fills(tip - 2, tip)
+        tip = feed.head() - 5; fills, bad = feed.read_fills(tip - 2, tip)[:2]
         by = {}
         for f in fills:
             name = contracts.EXCHANGES.get(f["exchange"], f["exchange"]); by[name] = by.get(name, 0) + 1
@@ -56,13 +59,36 @@ def doctor(_):
     return 0 if ok else 1
 
 
-def run(a):
-    lock = open(a.db + ".lock", "w")
+def locked(db):
+    """The lock file of the database, held, or None when an engine already runs on it."""
+    lock = open(db + ".lock", "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
+        return None
+    return lock
+
+
+def recover(con, db):
+    """What a crash or an old decoder left behind: quarantined logs are read again, the alert file is brought in step."""
+    q = feed.replay_quarantine(con); r = store.reconcile_alert_file(con, db)
+    if q["replayed"] or r["appended"] or r["torn"] or r["orphans"]:
+        with con:
+            store.journal(con, "recovered", {"quarantine": q, "alert_file": r})
+    return q, r
+
+
+def run(a):
+    lock = locked(a.db)
+    if lock is None:
         print("another engine is already running on this database"); return 2
     con = store.connect(a.db); end = time.time() + 60 * a.minutes if a.minutes else None; rarity = load_rarity(); n = 0
+    try:
+        q, r = recover(con, a.db)
+        print(time.strftime("%H:%M:%S"), f"start: quarantine replayed {q['replayed']}, still undecodable {q['still_bad']} | alert file: "
+              f"{r['appended']} missing lines appended, torn line {r['torn']}, lines of unknown id {r['orphans']}", flush=True)
+    except net.SourceError as e:                         # a block time was not served: tried again at the next start
+        print(time.strftime("%H:%M:%S"), "start: recovery postponed, source error:", str(e)[:200], flush=True)
     while True:
         n += 1; line = time.strftime("%H:%M:%S")
         try:
@@ -96,7 +122,7 @@ def run(a):
 def status(a):
     con = store.connect(a.db); cp = store.checkpoint(con, "chain")
     print("chain checkpoint:", cp, "| seconds since last block stored:", None if not cp else int(time.time() - cp["t"]))
-    for t in ("fills", "tokens", "markets", "entries", "deposits", "addresses", "links", "alerts", "journal"):
+    for t in ("fills", "tokens", "markets", "entries", "deposits", "addresses", "links", "alerts", "journal", "quarantine"):
         print(f"{t:10}", con.execute(f"select count(*) from {t}").fetchone()[0])
     print("entries by state:", dict(con.execute("select state, count(*) from entries group by state").fetchall()))
     print("alerts by class:", dict(con.execute("select cls, count(*) from alerts group by cls").fetchall()))
@@ -108,7 +134,12 @@ def status(a):
     print("journal kinds:", dict(con.execute("select kind, count(*) from journal group by kind").fetchall()))
     n, broken = store.verify_journal(con)
     print("journal:", n, "entries,", "intact" if broken is None else f"BROKEN at seq {broken}")
-    return 0 if broken is None else 1
+    waiting = con.execute("select count(*) from quarantine where replayed is null").fetchone()[0]
+    print("quarantine:", waiting, "logs kept whole and not decoded yet")
+    lines, cut = store.verify_alert_file(a.db); r = store.reconcile_alert_file(con, a.db, write=False)
+    print("alert file:", lines, "lines,", "chain intact" if cut is None else f"CHAIN BROKEN at line {cut}",
+          f"| alerts of the store missing from it: {r['appended']} | torn last line: {r['torn']} | lines of unknown id: {r['orphans']}")
+    return 0 if broken is None and cut is None and not r["appended"] else 1
 
 
 def alerts(a):
@@ -129,6 +160,18 @@ def journal(a):
         q += " where kind=?"; p.append(a.kind)
     for seq, t, kind, body in con.execute(q + " order by seq", p):
         print(seq, report.utc(t), kind, body)
+    return 0
+
+
+def quarantine(a):
+    con = store.connect(a.db)
+    if a.replay:
+        lock = locked(a.db)
+        if lock is None:
+            print("an engine is running on this database: it replays the quarantine at every start"); return 2
+        print(json.dumps(feed.replay_quarantine(con)))
+    for r in con.execute("select seen, block, tx, log_index, why, replayed, id from quarantine order by seen, id"):
+        print(report.utc(r[0]), "block", r[1], r[2], r[3], "|", r[4], "|", f"replayed {report.utc(r[5])}" if r[5] else "not decoded yet", "| id", r[6][:16])
     return 0
 
 
@@ -169,6 +212,7 @@ def main(argv=None):
     q = sp.add_parser("alerts"); q.add_argument("--db", required=True); q.add_argument("--json", action="store_true"); q.add_argument("--class", dest="cls")
     q.add_argument("--last", type=int); q.set_defaults(fn=alerts)
     q = sp.add_parser("journal"); q.add_argument("--db", required=True); q.add_argument("--kind"); q.set_defaults(fn=journal)
+    q = sp.add_parser("quarantine"); q.add_argument("--db", required=True); q.add_argument("--replay", action="store_true"); q.set_defaults(fn=quarantine)
     q = sp.add_parser("priority"); q.add_argument("--db", required=True); q.add_argument("--out", required=True); q.add_argument("--hours", type=float, default=6.0)
     q.add_argument("--limit", type=int, default=20); q.set_defaults(fn=priority)
     a = p.parse_args(argv)
