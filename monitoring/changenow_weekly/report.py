@@ -276,10 +276,12 @@ def coverage_md(a, rows):
                   f"- Gas funders measured: {', '.join('`' + x + '`' for x in pop['funders']) or 'none'}.",
                   f"- Payouts to outside addresses: {s['payouts']} to {s['payout_recipients']} recipients. Set aside and counted: {s.get('payout_side_internal_to_registry', 0)} transfers between registered addresses, "
                   f"{s.get('payout_side_to_own_deposit_address', 0)} to the service's own deposit addresses, {s['unrecognised_token_rows']} rows in tokens without a trusted price (look-alike tokens included).",
-                  f"- One-time deposit addresses found: {s['deposit_addresses_token']} funded with gas and swept (tokens), {s['deposit_addresses_native']} single-use native ones. "
-                  f"Senders of native coin that were not single-use: {s['native_senders_not_single_use']}. Other senders into the sources (treasury, exchanges, unknown): {s['other_senders_into_sources']}.",
+                  f"- One-time deposit addresses found: {s['deposit_addresses_gas_funded']} funded with gas by the service and swept into it, {s['deposit_addresses_single_use']} plain keys that signed one or two transactions in their life. "
+                  f"Other senders into the sources, not treated as deposit addresses (treasury, exchanges, unknown): {s['other_senders_into_sources']}.",
                   f"- Customer deposits read into those addresses: {pop['deposits']['customer_deposits']} from {pop['deposits']['senders']} senders. Deposit addresses with no customer transfer read: {pop['deposits']['deposit_addresses_without_customer_row']}. "
-                  f"Native deposits {'read from logs' if pop['deposits']['native_read'] else 'NOT read on this network: the senders of native coin into deposit addresses are unknown'}.", ""]
+                  f"Native deposits {'read from logs' if pop['deposits']['native_read'] else 'NOT read on this network: the senders of native coin into deposit addresses are unknown'}."
+                  + (f" Transfers into deposit addresses were read for the {pop['deposits']['token_filter']} tokens these addresses swept into the service during the week: the node that serves a whole week of this network needs the token contracts named."
+                     if pop["deposits"].get("token_filter") is not None else ""), ""]
     link = a["linking"]
     dep = a["dependent"]
     lines += ["## Polymarket accounts examined", "",

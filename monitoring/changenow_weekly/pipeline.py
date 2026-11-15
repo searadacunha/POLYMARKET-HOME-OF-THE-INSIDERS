@@ -10,9 +10,9 @@ from collections import Counter, defaultdict
 from phi_monitor import net
 
 from . import chainio as io
-from . import collect, registry
+from . import collect, prices, registry
 
-SINGLE_USE_NONCE = 2        # a native deposit address signs its sweep, and at most one more transaction, in its life
+SINGLE_USE_NONCE = 2        # a deposit address signs its sweep, and at most one more transaction, in its life
 EIP7702 = "0xef0100"
 
 
@@ -44,6 +44,21 @@ def nonces(chain, addresses):
     return out
 
 
+def frequent_counterparties(chain, store, reg, book, paid=3, most_paid=300):
+    """Outside addresses worth a label check, from the rows on disk and the tokens already recognised: those that paid a
+    registered address at least `paid` times in the week (a one-time deposit address pays once), and the recipients a
+    registered address paid most often."""
+    into, out = Counter(), Counter()
+    for r in unique_rows(store):
+        if r["raw"] <= 0 or not book.data["tokens"].get(prices.coin(chain, r["token"])):
+            continue
+        if r["dst"] in reg and r["src"] not in reg:
+            into[r["src"]] += 1
+        if r["src"] in reg and r["dst"] not in reg:
+            out[r["dst"]] += 1
+    return sorted(({a for a, n in into.items() if n >= paid} | {a for a, _ in out.most_common(most_paid)}) - {io.ZERO})
+
+
 def population(chain, store, reg, book, say=print):
     """Roles, deposit addresses, payouts and the counts of everything set aside, from the registry streams on disk."""
     rows = unique_rows(store)
@@ -55,18 +70,15 @@ def population(chain, store, reg, book, say=print):
     funders = sorted(a for a, v in roles.items() if v["role"] == "GAS_FUNDER")
     gas_paid = {r["dst"] for r in good if r["src"] in funders and r["token"] == "native"}
     into = defaultdict(set)                                  # outside sender -> sources it paid
-    native_into = set()
     for r in good:
         if r["dst"] in sources and r["src"] not in reg:
             into[r["src"]].add(r["dst"])
-            if r["token"] == "native":
-                native_into.add(r["src"])
-    token_deposits = set(into) & gas_paid
-    maybe_native = sorted(native_into - gas_paid)
+    token_deposits = set(into) & gas_paid                    # funded with gas by the service, then swept into it
+    maybe_single = sorted(set(into) - gas_paid)              # others: kept only when a plain key that signed one or two transactions in its life
     native_deposits = set()
-    if maybe_native:
-        codes = io.get_codes(chain, maybe_native)
-        count = nonces(chain, [a for a in maybe_native if codes[a] in ("0x", "0x0")])
+    if maybe_single:
+        codes = io.get_codes(chain, maybe_single)
+        count = nonces(chain, [a for a in maybe_single if codes[a] in ("0x", "0x0")])
         native_deposits = {a for a, n in count.items() if 1 <= n <= SINGLE_USE_NONCE}
     deposits = token_deposits | native_deposits
     other_senders = sorted(set(into) - deposits)
@@ -84,8 +96,8 @@ def population(chain, store, reg, book, say=print):
         else:
             payouts.append(r)
     stats.update(rows=len(rows), recognised_rows=len(good), unrecognised_token_rows=len(rows) - len(good), payouts=len(payouts),
-                 payout_recipients=len({r["dst"] for r in payouts}), deposit_addresses_token=len(token_deposits), deposit_addresses_native=len(native_deposits),
-                 gas_funded_addresses=len(gas_paid), native_senders_not_single_use=len(maybe_native) - len(native_deposits), other_senders_into_sources=len(other_senders))
+                 payout_recipients=len({r["dst"] for r in payouts}), deposit_addresses_gas_funded=len(token_deposits), deposit_addresses_single_use=len(native_deposits),
+                 gas_funded_addresses=len(gas_paid), other_senders_into_sources=len(other_senders))
     say(f"  {io.CHAINS[chain]['name']}: sources {sources}, gas funders {funders}, " + ", ".join(f"{k}={v}" for k, v in sorted(stats.items())))
     return dict(chain=chain, tokens=tokens, roles=roles, sources=sources, funders=funders, deposits=deposits, token_deposits=token_deposits,
                 native_deposits=native_deposits, gas_paid=gas_paid, other_senders=other_senders, payouts=payouts, good=good, stats=dict(stats), swept={a: sorted(v) for a, v in into.items() if a in deposits})
@@ -96,7 +108,17 @@ def customer_deposits(chain, store, pop, reg, blocks, book, say=print):
     Native deposits are read on Polygon only, where they leave a log; elsewhere they are counted as not read."""
     deposits = pop["deposits"]
     stats = dict(deposit_addresses=len(deposits))
-    stats["tokens"] = collect.dependent_stream(store, chain, "dep_in", blocks, deposits, "dst", say=say)
+    swept = None
+    if io.CHAINS[chain].get("by_contract"):
+        # this chain's own node serves too few blocks a call for a whole week of every token: the read names the tokens
+        # the deposit addresses swept into the service, which a node that serves wide ranges accepts
+        swept = sorted({r["token"] for r in pop["good"] if r["src"] in deposits and r["dst"] in pop["sources"] and r["token"] != "native"})
+    if swept is None or swept:
+        stats["tokens"] = collect.dependent_stream(store, chain, "dep_in", blocks, deposits, "dst", tokens=swept, say=say)
+    else:                                                    # no token was swept: nothing to read, and no row of an earlier run is kept
+        store.drop("dep_in")
+        stats["tokens"] = dict(read=None, rows=0, addresses=len(deposits), windows=0, heavy=[])
+    stats["token_filter"] = None if swept is None else len(swept)
     rows = list(store.rows("dep_in"))
     if chain == 137:
         stats["native"] = collect.dependent_stream(store, chain, "dep_nat_in", blocks, deposits, "dst", native=True, say=say)

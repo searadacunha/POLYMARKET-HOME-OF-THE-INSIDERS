@@ -109,6 +109,23 @@ class LogWindows(unittest.TestCase):
         with mock.patch.object(io, "rpc", node), self.assertRaises(net.SourceError):
             io.get_logs(137, 1, 500, [io.TRANSFER])
 
+    def test_a_filter_naming_few_token_contracts_is_read_from_the_node_that_serves_wide_ranges(self):
+        asked = []
+
+        def node(chain, method, params, state=False, urls=None):
+            asked.append((int(params[0]["toBlock"], 16) - int(params[0]["fromBlock"], 16) + 1, urls))
+            return []
+
+        wide = io.CHAINS[8453]["by_contract"]
+        with mock.patch.object(io, "rpc", node):
+            io.get_logs(8453, 1, 120_000, [io.TRANSFER], [pm.USDC])                          # one contract named: wide windows, the other node
+            io.get_logs(8453, 1, 2_000, [io.TRANSFER])                                       # no contract named: the chain's own node and window
+            io.get_logs(8453, 1, 2_000, [io.TRANSFER], ["0x" + f"{n:040x}" for n in range(wide["contracts"] + 1)])   # too many contracts for that node
+            io.get_logs(137, 1, 60_000, [io.TRANSFER], [pm.USDC])                            # a chain without such a node is not affected
+        self.assertEqual(asked[:3], [(50_000, [wide["url"]]), (50_000, [wide["url"]]), (20_000, [wide["url"]])])
+        self.assertEqual(asked[3:7], [(1_000, None)] * 4)
+        self.assertEqual(asked[7:], [(50_000, None), (10_000, None)])
+
     def test_a_removed_log_stops_the_read(self):
         with mock.patch.object(io, "rpc", lambda *a, **k: [dict(log(pm.USDC_E, A, B, 1, 5, 0, TX(5)), removed=True)]), self.assertRaises(net.SourceError):
             io.get_logs(137, 1, 10, [io.TRANSFER])
@@ -190,6 +207,36 @@ class Checkpoints(unittest.TestCase):
         self.assertEqual(seen[len(first_pass):], [(30_001, 45_000)])
         self.assertEqual(len(list(store.rows("reg_out"))), 3)
 
+    def test_on_a_narrow_chain_the_token_list_is_cut_into_groups_and_rows_are_merged_in_chain_order(self):
+        store = collect.Store(tempfile.mkdtemp(), "2026-W46", 8453)
+        tokens = ["0x" + f"{n:040x}" for n in range(1, 13)]                                  # twelve tokens: two groups of at most ten
+        asked = []
+
+        def logs(chain, first, last, topics, address=None):
+            asked.append((len(address), len(topics[-1])))
+            return [log(address[0], A, B, 1, 500 if len(address) == 10 else 400, 0, TX(len(address)))], [(first, last, 1)]
+
+        with mock.patch.object(io, "get_logs", logs):
+            stats = collect.dependent_stream(store, 8453, "dep_in", dict(first=1, last=1000), ["0x" + f"{n:040x}" for n in range(100, 2100)], "dst", tokens=tokens, say=lambda m: None)
+        self.assertEqual(sorted(asked), [(2, 500), (2, 1500), (10, 500), (10, 1500)])        # 2,000 addresses: lists of 1,500 at most, for each token group
+        self.assertEqual([r["block"] for r in store.rows("dep_in")], [400, 400, 500, 500])
+        self.assertEqual((stats["rows"], stats["heavy"]), (4, []))
+
+    def test_a_changed_register_reads_the_week_again_from_its_first_block(self):
+        store = collect.Store(tempfile.mkdtemp(), "2026-W46", 1)
+        seen = []
+
+        def logs(chain, first, last, topics, address=None):
+            seen.append((first, last, len(topics[-1])))
+            return [], [(first, last, 0)]
+
+        with mock.patch.object(io, "get_logs", logs):
+            collect.registry_streams(store, 1, dict(first=1, last=15_000), [A], say=lambda m: None)
+            collect.registry_streams(store, 1, dict(first=1, last=18_000), [A], say=lambda m: None)        # same register: only the new blocks
+            collect.registry_streams(store, 1, dict(first=1, last=18_000), [A, B], say=lambda m: None)     # one address more: the whole week again
+        self.assertEqual(seen[4:6], [(15_001, 18_000, 1)] * 2)
+        self.assertEqual(seen[6:], [(1, 10_000, 2), (10_001, 18_000, 2)] * 2)                              # an added address must not miss its earlier transfers
+
 
 class Register(unittest.TestCase):
     def test_tiers_of_the_committed_register(self):
@@ -212,12 +259,15 @@ class Register(unittest.TestCase):
             self.assertEqual(reg[seeds[0]["counterparty"]]["tier"], "A_LABELLED")
 
     def test_roles_follow_the_written_rules(self):
-        reg = {A: {}, B: {}, C: {}}
+        reg = {A: {}, B: {}, C: {}, Q: {}}
         hot = [row(A, "0x" + f"{n:040x}", 10, n) for n in range(1, 121)]
         gas = [row(B, "0x" + f"{n:040x}", 1, n, token="native") for n in range(1000, 1150)]
+        sweeps = [row("0x" + f"{n:040x}", A, 50, n + 5) for n in range(1000, 1150)]         # the gas recipients sweep a token into the service
+        dust = [row("0x" + f"{n:040x}", B, 1, n + 9, token="native") for n in range(1000, 1150)]   # and send their leftover gas back
+        native_payer = [row(Q, "0x" + f"{n:040x}", 7, n, token="native") for n in range(5000, 5150)]   # pays native coin to customers, who sweep nothing
         treasury = [row(C, W, 5, n) for n in range(1, 31)]
-        roles = registry.roles(hot + gas + treasury + [row(A, B, 0, 5)], reg)
-        self.assertEqual((roles[A]["role"], roles[B]["role"], roles[C]["role"]), ("PAYOUT_HOT", "GAS_FUNDER", "CONSOLIDATION"))
+        roles = registry.roles(hot + gas + sweeps + dust + native_payer + treasury + [row(A, B, 0, 5)], reg)
+        self.assertEqual((roles[A]["role"], roles[B]["role"], roles[C]["role"], roles[Q]["role"]), ("PAYOUT_HOT", "GAS_FUNDER", "CONSOLIDATION", "PAYOUT_HOT"))
         self.assertEqual(roles[A]["sends"], 120)                         # the zero-value row is not a transfer
 
 
@@ -428,7 +478,7 @@ def analysis(closed=False):
     events = [event(1, "FUNDING", W, 60.0, TX(1), 3, 5, 1794182500), event(2, "FUNDING", W, 40.0, TX(1), 3, 9, 1794182600),    # one payout, two credits
               event(3, "WITHDRAWAL", W, 25.0, TX(2), 1, 2, 1794182700), event(4, "FUNDING", Q, 500.0, TX(3), 0, 1, 1794182800)]
     block = dict(first=100, last=10_000, closed=closed, head=10_000, head_ts=1794182400 + 20_000, rule="finalized", week="2026-W46")
-    stats = dict(payouts=10, payout_recipients=8, unrecognised_token_rows=1, deposit_addresses_token=4, deposit_addresses_native=1, native_senders_not_single_use=0, other_senders_into_sources=0)
+    stats = dict(payouts=10, payout_recipients=8, unrecognised_token_rows=1, deposit_addresses_gas_funded=4, deposit_addresses_single_use=1, other_senders_into_sources=0)
     return dict(week="2026-W46", start=1794182400, end=1794787200, generated_ts=1794700000, closed=closed, blocks={"137": block}, active={"137": {SOURCE: 12}},
                 stage1={"137": dict(reg_out=dict(rows=10, windows=2, other_shapes=0), native=None)},
                 population={"137": dict(stats=stats, sources=[SOURCE], funders=[], roles={SOURCE: dict(role="PAYOUT_HOT", sends=10, recipients=8, once_share=0.9, top_share=0.1, receives=5, senders=5)},

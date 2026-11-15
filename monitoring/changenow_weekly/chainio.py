@@ -21,6 +21,8 @@ ETHERSCAN = "https://api.etherscan.io/v2/api"
 
 # window = widest log range the first endpoint accepted without a key (measured 2026-11-14); depth = blocks held back
 # when the node has no `finalized` tag. etherscan_free: the free plan serves this chain (measured the same day).
+# by_contract = a node that serves `window` blocks a call when the filter names at most `contracts` token contracts
+# (measured 2026-11-15 with 1,500 addresses in the filter). It is used for such filters only.
 CHAINS = {
     1: dict(name="ethereum", native="ETH", llama="ethereum", window=50000, depth=96, etherscan_free=True, explorer="https://etherscan.io",
             rpc=["https://gateway.tenderly.co/public/mainnet"], state=["https://ethereum-rpc.publicnode.com", "https://gateway.tenderly.co/public/mainnet"]),
@@ -28,7 +30,8 @@ CHAINS = {
               rpc=["https://gateway.tenderly.co/public/polygon", "https://rpc-mainnet.matic.quiknode.pro"],
               state=["https://polygon-bor-rpc.publicnode.com", "https://gateway.tenderly.co/public/polygon"]),
     8453: dict(name="base", native="ETH", llama="base", window=1000, depth=7200, etherscan_free=False, explorer="https://basescan.org",
-               rpc=["https://gateway.tenderly.co/public/base"], state=["https://base-rpc.publicnode.com", "https://gateway.tenderly.co/public/base"]),
+               rpc=["https://gateway.tenderly.co/public/base"], state=["https://base-rpc.publicnode.com", "https://gateway.tenderly.co/public/base"],
+               by_contract=dict(url="https://base-rpc.publicnode.com", window=50000, contracts=10, addresses=1500)),
     42161: dict(name="arbitrum", native="ETH", llama="arbitrum", window=10000, depth=20000, etherscan_free=True, explorer="https://arbiscan.io",
                 rpc=["https://gateway.tenderly.co/public/arbitrum", "https://arb1.arbitrum.io/rpc"], state=["https://gateway.tenderly.co/public/arbitrum"]),
     10: dict(name="optimism", native="ETH", llama="optimism", window=10000, depth=7200, etherscan_free=False, explorer="https://optimistic.etherscan.io",
@@ -49,10 +52,10 @@ def _pace():
     _last[0] = time.time()
 
 
-def rpc(chain, method, params, state=False):
+def rpc(chain, method, params, state=False, urls=None):
     """One JSON-RPC read. `state=True` uses the endpoints kept for latest-state calls, which accept more load."""
     _pace()
-    return net.rpc(method, params, urls=CHAINS[chain]["state" if state else "rpc"])
+    return net.rpc(method, params, urls=urls or CHAINS[chain]["state" if state else "rpc"])
 
 
 def pad(address):
@@ -124,17 +127,27 @@ def week_blocks(chain, week, now=None):
     return dict(first=first, last=last, closed=closed, head=head, head_ts=head_ts, rule=rule)
 
 
+def wide_node(chain, address):
+    """The chain's `by_contract` entry when the filter names token contracts it accepts, else None."""
+    wide = CHAINS[chain].get("by_contract")
+    named = [address] if isinstance(address, str) else list(address or [])
+    return wide if wide and 0 < len(named) <= wide["contracts"] else None
+
+
 def get_logs(chain, first, last, topics, address=None, min_window=20):
     """Every log of [first, last] matching the filter, in chain order, with the list of windows actually read.
-    The window halves when the node refuses the range or the answer size; below `min_window` the refusal is raised."""
-    logs, windows, cursor, step = [], [], first, CHAINS[chain]["window"]
+    The window halves when the node refuses the range or the answer size; below `min_window` the refusal is raised.
+    A filter that names few enough token contracts is sent to the chain's `by_contract` node, which serves wider ranges."""
+    wide = wide_node(chain, address)
+    widest = wide["window"] if wide else CHAINS[chain]["window"]
+    logs, windows, cursor, step = [], [], first, widest
     while cursor <= last:
         end = min(cursor + step - 1, last)
         query = dict(fromBlock=hex(cursor), toBlock=hex(end), topics=topics)
         if address:
             query["address"] = address
         try:
-            got = rpc(chain, "eth_getLogs", [query])
+            got = rpc(chain, "eth_getLogs", [query], urls=[wide["url"]]) if wide else rpc(chain, "eth_getLogs", [query])
         except net.SourceError:
             if step <= min_window:
                 raise
@@ -145,8 +158,8 @@ def get_logs(chain, first, last, topics, address=None, min_window=20):
         logs += got
         windows.append((cursor, end, len(got)))
         cursor = end + 1
-        if step < CHAINS[chain]["window"] and len(got) < 2000:
-            step = min(CHAINS[chain]["window"], step * 2)
+        if step < widest and len(got) < 2000:
+            step = min(widest, step * 2)
     return logs, windows
 
 

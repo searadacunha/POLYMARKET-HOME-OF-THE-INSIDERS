@@ -5,6 +5,7 @@ last range on disk. Dependent streams (transfers into the deposit addresses foun
 depend on a set that grows between runs, so they are read again over the whole week for the current set.
 """
 import gzip
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -93,9 +94,19 @@ def log_stream(store, chain, stream, first, last, topics, address=None, say=prin
 
 
 def registry_streams(store, chain, blocks, addresses, say=print):
-    """Every ERC-20 transfer from or to a registered address, and on Polygon every native move, for the week so far."""
+    """Every ERC-20 transfer from or to a registered address, and on Polygon every native move, for the week so far.
+    Ranges on disk hold the transfers of one set of addresses. When the register changes they are dropped and the week
+    is read again from its first block: an address added later would otherwise miss its transfers in the blocks already read."""
     topics = [io.pad(a) for a in sorted(addresses)]
     first, last = blocks["first"], blocks["last"]
+    names = ("reg_out", "reg_in", "reg_nat_out", "reg_nat_in") if chain == 137 else ("reg_out", "reg_in")
+    mark = hashlib.sha256("".join(topics).encode()).hexdigest()
+    if (store.meta("register") or {}).get("sha256") != mark:
+        if any(store.ranges(name) for name in names):
+            say(f"  {io.CHAINS[chain]['name']}: the register is not the one the ranges on disk were read for; reading the week again from its first block")
+        for name in names:
+            store.drop(name)
+        store.meta("register", dict(sha256=mark, addresses=len(topics)))
     out = dict(reg_out=log_stream(store, chain, "reg_out", first, last, [io.TRANSFER, topics], say=say),
                reg_in=log_stream(store, chain, "reg_in", first, last, [io.TRANSFER, None, topics], say=say))
     if chain == 137:
@@ -150,26 +161,31 @@ def native_lists(store, chain, blocks, active, say=print):
 
 def dependent_stream(store, chain, stream, blocks, addresses, side, tokens=None, native=False, say=print, size=150):
     """Transfers from (`side='src'`) or to (`side='dst'`) a derived address set, over the whole week, replacing the last read.
-    An address whose transfers alone exceed what a node serves is set aside and returned in `heavy`, never silently dropped."""
+    An address whose transfers alone exceed what a node serves is set aside and returned in `heavy`, never silently dropped.
+    On a chain with a `by_contract` node the token list is cut into the groups that node accepts, each read with larger
+    address lists; the rows of every group are merged in chain order."""
     first, last = blocks["first"], blocks["last"]
     rows, heavy, calls = [], [], 0
-    pending = [list(part) for part in io.chunks(sorted(addresses), size)]
+    wide = io.CHAINS[chain].get("by_contract") if tokens and not native else None
+    groups = [list(g) for g in io.chunks(sorted(tokens), wide["contracts"])] if wide else [tokens]
+    pending = [(group, list(part)) for group in groups for part in io.chunks(sorted(addresses), wide["addresses"] if wide else size)]
     while pending:
-        part = pending.pop()
+        group, part = pending.pop()
         topics = [io.pad(a) for a in part]
         if native:
             flt = [io.POL_LOG_TRANSFER, None, topics] if side == "src" else [io.POL_LOG_TRANSFER, None, None, topics]
             address = io.POL_SYSTEM
         else:
             flt = [io.TRANSFER, topics] if side == "src" else [io.TRANSFER, None, topics]
-            address = tokens
+            address = group
         try:
             logs, read = io.get_logs(chain, first, last, flt, address)
         except net.SourceError:
             if len(part) == 1:
-                heavy.append(part[0])
+                if part[0] not in heavy:
+                    heavy.append(part[0])
                 continue
-            pending += [part[:len(part) // 2], part[len(part) // 2:]]
+            pending += [(group, part[:len(part) // 2]), (group, part[len(part) // 2:])]
             continue
         calls += len(read)
         got, _ = _rows(chain, logs)

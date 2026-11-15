@@ -5,7 +5,7 @@
     python3 -m changenow_weekly report --raw <folder> --week 2026-W46        # rebuild the files from the analysis, offline
     python3 -m changenow_weekly reconcile --week 2026-W46                    # read every published transaction again, by hash
     python3 -m changenow_weekly verify                                      # checksums of every frozen week, offline
-    python3 -m changenow_weekly registry                                    # rebuild registry.csv from the label snapshot
+    python3 -m changenow_weekly registry [--raw <folder>]                   # rebuild registry.csv; with --raw, read today's public tags first
 
 ETHERSCAN_API_KEY, when set, adds native transfers on the chains its free plan serves. Without it those are counted
 as not read. No other secret is used.
@@ -14,6 +14,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 from . import analyse, chainio, registry
 
@@ -29,6 +30,10 @@ def main(argv=None):
     week = args.week or chainio.week_of(time.time())
     chains = tuple(int(c) for c in args.chains.split(","))
     if args.command == "registry":
+        if args.raw:                                   # read today's tags first, for the register and the week's frequent counterparties
+            from . import collect, pipeline, prices
+            reg, book = registry.load(), prices.Book(Path(args.raw) / "prices.json")
+            registry.refresh({c: pipeline.frequent_counterparties(c, collect.Store(args.raw, week, c), reg, book) for c in chains})
         print(registry.build())
         return 0
     from . import reconcile, report

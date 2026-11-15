@@ -32,14 +32,14 @@ A label says who, never what for. The function of each registered address is mea
 | Measured role | Rule over the week |
 |---|---|
 | `PAYOUT_HOT` | At least 100 value transfers to at least 50 recipients, at least half of them served once |
-| `GAS_FUNDER` | Same shape, at least 90 % native transfers, and almost nothing received |
+| `GAS_FUNDER` | Same shape, at least 90 % native transfers, and at least half of its recipients then paid a token into a registered address |
 | `CONSOLIDATION` | At least 20 transfers to at most 20 recipients, or one recipient with half of them |
 | `COLLECTOR` | Receives at least 20 transfers and sends none |
 | `LOW_ACTIVITY` | Anything else |
 
 Only `PAYOUT_HOT` addresses of tier A or B are payout sources. A consolidation or treasury wallet is internal plumbing: its transfers are counted and set aside.
 
-**One-time deposit addresses** are never labelled one by one. An address is treated as a ChangeNOW deposit address of the week when it paid into a payout source during the week and either received its gas from the measured gas funder (token deposits), or is a plain key that signed at most two transactions in its life (native deposits). The transaction by which it swept into the service is part of the evidence of every withdrawal.
+**One-time deposit addresses** are never labelled one by one. An address is treated as a ChangeNOW deposit address of the week when it paid into a payout source during the week and either received its gas from the measured gas funder, or is a plain key that signed at most two transactions in its life. The transaction by which it swept into the service is part of the evidence of every withdrawal.
 
 ## 4. Collection
 

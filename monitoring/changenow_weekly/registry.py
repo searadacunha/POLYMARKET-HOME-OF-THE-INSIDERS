@@ -23,6 +23,8 @@ REPO = HERE.parents[1]
 LABELS = REPO / "investigations/changenow-outflows/sources/data/attribution_sources.csv"   # label snapshot of 2026-11-02
 REGISTRY = HERE / "registry.csv"
 EVIDENCE = HERE / "registry_evidence.json"
+REFRESH = HERE / "registry_labels_refresh.json"                                               # tags read again after the snapshot
+TAGS = "https://metadata.services.blockscout.com/api/v1/metadata"
 STRONG_LINEAGES = ("etherscan_tag", "blockscout_name", "oli_hildobby")
 NOT_SERVICE = ("upbit hacker", "now token", "(now)", "binance deposit", "htx deposit", "okx deposit")
 SERVICE_ROLES = ("PAYOUT_HOT", "GAS_FUNDER", "COLLECTOR")
@@ -80,6 +82,54 @@ def probe(first_rows=40):
     return out
 
 
+def refresh(counterparties=None, say=print):
+    """Read today's public tags from Blockscout's metadata service: on Ethereum for every registered address, and for
+    `counterparties` ({chain: addresses}, outside addresses that dealt with the service often during a week) on Ethereum
+    and on the chain where they were seen. Writes registry_labels_refresh.json. build() then adds any address that
+    carries a ChangeNOW name tag today and is missing from the snapshot.
+
+    The service's own list is not walked: it holds more than 20,000 Ethereum addresses under the ChangeNOW protocol
+    tag (400 pages of 50 did not reach its end on 2026-11-15), nearly all one-time deposit addresses, which are found
+    each week by what they do rather than by a label."""
+    import time
+    from phi_monitor import net
+
+    def tags(chain, addresses):
+        out = {}
+        for part in chainio.chunks(sorted(addresses), 80):
+            body = net.get_json(f"{TAGS}?chainId={chain}&addresses=" + ",".join(part), timeout=60)
+            for address, entry in (body.get("addresses") or {}).items():
+                out[address.lower()] = sorted({(t.get("tagType") or "", t.get("name") or "") for t in entry.get("tags", []) if t.get("tagType") in ("name", "protocol", "generic")})
+            time.sleep(0.25)
+        return out
+
+    def named(found):
+        return sorted({name for kind, name in found if kind == "name" and "changenow" in name.lower()})
+
+    known, reg = labels(), load()
+    today = tags(1, reg)
+    still = sorted(a for a in reg if named(today.get(a, [])))
+    say(f"  {len(still)} of {len(reg)} registered addresses carry a ChangeNOW name tag on Ethereum today")
+    fresh, checked = {}, {}
+    for chain, addresses in sorted((counterparties or {}).items()):
+        outside = sorted(set(addresses) - set(reg) - set(known))
+        checked[str(chain)] = len(outside)
+        for tagged_on in sorted({1, int(chain)}):
+            for address, found in tags(tagged_on, outside).items():
+                if named(found):
+                    entry = fresh.setdefault(address, dict(names=[], seen_on=[], tagged_on=[]))
+                    entry["names"] = sorted(set(entry["names"]) | set(named(found)))
+                    entry["seen_on"] = sorted(set(entry["seen_on"]) | {int(chain)})
+                    entry["tagged_on"] = sorted(set(entry["tagged_on"]) | {tagged_on})
+    say(f"  {sum(checked.values())} frequent counterparties checked, {len(fresh)} carry a ChangeNOW name tag and were not in the snapshot")
+    out = dict(read_utc=chainio.iso(time.time()), source=TAGS, registered=len(reg), registered_named_changenow_today=len(still),
+               tier_a_without_changenow_name_on_ethereum_today={a: dict(labels=reg[a]["labels"], lineages=reg[a]["lineages"], labelled_chains=reg[a]["labelled_chains"])
+                                                                for a in sorted(reg) if reg[a]["tier"] == "A_LABELLED" and a not in still and a not in fresh},
+               candidate_tags={a: [list(t) for t in today.get(a, [])] for a in sorted(CANDIDATES)}, counterparties_checked=checked, new_labelled=fresh)
+    REFRESH.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    return out
+
+
 def criteria(address, evidence):
     """Structural facts one candidate meets, from the probed rows. Returns (codes, sentences)."""
     spec, ev = CANDIDATES[address], evidence.get(address) or {}
@@ -117,6 +167,12 @@ def build():
             tier = "C_SUSPECTED"
         rows.append(dict(address=address, tier=tier, labels=" | ".join(names), lineages="|".join(sorted(v["lineages"])), independent_lineages=len(strong),
                          labelled_chains="|".join(sorted({c for c, _, _ in v["labels"]})), basis="public label snapshot of 2026-11-02"))
+    fresh = json.loads(REFRESH.read_text()) if REFRESH.exists() else dict(new_labelled={}, read_utc="")
+    for address, found in sorted(fresh["new_labelled"].items()):
+        if address not in known and address not in CANDIDATES:                  # named since the snapshot: one lineage, the Blockscout name tag
+            tier = "X_NOT_SERVICE" if any(w in " ".join(found["names"]).lower() for w in NOT_SERVICE) else "A_LABELLED"
+            rows.append(dict(address=address, tier=tier, labels=" | ".join(found["names"]), lineages="blockscout_name", independent_lineages=1,
+                             labelled_chains="|".join(str(c) for c in found["tagged_on"]), basis=f"Blockscout name tag read on {fresh['read_utc'][:10]}"))
     for address in CANDIDATES:
         met, why = criteria(address, evidence)
         tier = "B_STRUCTURAL" if "S1" in met else "C_SUSPECTED"
@@ -145,7 +201,7 @@ def roles(transfers, reg):
     """Function of each registry address on one chain over the transfers read, by the rules of the 2026-11-02 plan.
     transfers: rows with src, dst, token, raw. Returns {address: dict(role, sends, recipients, once_share, top_share, receives, senders)}."""
     sends, recv = defaultdict(Counter), defaultdict(Counter)
-    native_sends = Counter()
+    native_sends, sweepers = Counter(), set()
     for t in transfers:
         if t["raw"] <= 0:
             continue
@@ -154,13 +210,16 @@ def roles(transfers, reg):
             native_sends[t["src"]] += t["token"] == "native"
         if t["dst"] in reg:
             recv[t["dst"]][t["src"]] += 1
+            if t["token"] != "native":
+                sweepers.add(t["src"])                # an outside address that paid a token into a registered one
     out = {}
     for a in set(sends) | set(recv):
         s, n = sends[a], sum(sends[a].values())
         once = sum(1 for c in s.values() if c == 1)
         top = max(s.values()) / n if n else 0
         if n >= 100 and len(s) >= 50 and once / len(s) >= 0.5:
-            role = "GAS_FUNDER" if native_sends[a] / n >= 0.9 and sum(recv[a].values()) * 100 <= n else "PAYOUT_HOT"
+            # a gas funder pays native coin to addresses that then sweep a token into the service; a payout wallet pays customers
+            role = "GAS_FUNDER" if native_sends[a] / n >= 0.9 and len(set(s) & sweepers) * 2 >= len(s) else "PAYOUT_HOT"
         elif n >= 20 and (len(s) <= 20 or top >= 0.5):
             role = "CONSOLIDATION"
         elif n == 0 and sum(recv[a].values()) >= 20:
