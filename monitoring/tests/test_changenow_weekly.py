@@ -474,7 +474,10 @@ def analysis(closed=False):
                     block=1000 + n, ts=ts, src=SOURCE, dst=A, token=pm.USDC_E, raw=str(int(usd * 1e6)))], bound=dict(direct=True), symbol="USDC", decimals=6, amount=usd, price_usd=1.0,
                     price_ts=ts, usd=usd, cn_role="PAYOUT_HOT", cn_attribution=["B_STRUCTURAL"], cn_service_wallets=[SOURCE])
     summary = dict(first_trade_ts=1794182500, last_trade_ts=1794182900, week_trades=3, week_trade_usd=40.0, week_complete=True, markets=[], cash_rows=[])
-    account = lambda name: dict(wallet="", type="DEPOSIT_WALLET", owners=[A], evidence=["owner() read on-chain."], profile=dict(name=name, pseudonym=None), summary=summary)   # noqa: E731
+    near = dict(after_funding=[dict(ts=1794182506, day_over=True, trades=2, usd=30.0, first_trade_ts=1794182806, largest_market="Will it rain?", largest_market_usd=20.0)],
+                before_withdrawal=[dict(ts=1794182706, redemptions=1, usd=80.0, largest_market="Did it rain?", largest_market_usd=80.0)], complete=True)
+    account = lambda name: dict(wallet="", type="DEPOSIT_WALLET", owners=[A], evidence=["owner() read on-chain."], profile=dict(name=name, pseudonym=None), summary=summary,   # noqa: E731
+                                around=near if name else dict(after_funding=[], before_withdrawal=[], complete=True))
     events = [event(1, "FUNDING", W, 60.0, TX(1), 3, 5, 1794182500), event(2, "FUNDING", W, 40.0, TX(1), 3, 9, 1794182600),    # one payout, two credits
               event(3, "WITHDRAWAL", W, 25.0, TX(2), 1, 2, 1794182700), event(4, "FUNDING", Q, 500.0, TX(3), 0, 1, 1794182800)]
     block = dict(first=100, last=10_000, closed=closed, head=10_000, head_ts=1794182400 + 20_000, rule="finalized", week="2026-W46")
@@ -532,6 +535,36 @@ class Reports(unittest.TestCase):
         self.assertEqual(len((week / "transactions.csv").read_text().splitlines()), 1 + 4)       # one line per economic event
         self.assertTrue((self.out / "accounts" / f"{W}.md").exists())
         self.assertFalse((week / "SHA256SUMS").exists())                  # an open week is not frozen
+
+    def test_patterns_show_trading_after_a_funding_and_redemptions_before_a_withdrawal(self):
+        self.write()
+        text = (self.out / "PATTERNS.md").read_text()
+        after = text.split("## Trading in the day after a confirmed funding")[1].split("##")[0]
+        self.assertIn("| 60.00 | 5 | 2 | 30.00 | Will it rain? (20.00 USD) | yes |", after)      # the credit of 60 USD, first trade five minutes later
+        self.assertIn("1 of 1 fundings were followed by at least one trade", after)
+        before = text.split("## Redemptions in the day before a confirmed withdrawal")[1].split("##")[0]
+        self.assertIn("| 25.00 | 1 | 80.00 | Did it rain? (80.00 USD) |", before)
+        old = analysis()
+        for account in old["accounts"].values():
+            del account["around"]                                        # an analysis file written before this measure existed
+        (self.raw / "2026-W46" / "analysis.json").write_text(json.dumps(old))
+        report.write(self.raw, "2026-W46")
+        self.assertIn("Not measured for this analysis file.", (self.out / "PATTERNS.md").read_text())
+
+    def test_the_day_after_a_funding_and_the_day_before_a_withdrawal_are_read_from_the_feed(self):
+        asked = []
+
+        def feed(wallet, kind=None, start=None, end=None, **k):
+            asked.append((kind, start, end))
+            rows = dict(TRADE=[dict(timestamp=1000 + 60, usdc_size=5, title="M1"), dict(timestamp=1000 + 7200, usdc_size=9, title="M2"), dict(timestamp=1000 + 90000, usdc_size=50, title="M3")],
+                        REDEEM=[dict(timestamp=200_000 - 100, usdc_size=70, title="R1"), dict(timestamp=200_000 - 90_000, usdc_size=999, title="R0")])[kind]
+            return [r for r in rows if start <= r["timestamp"] <= end], True
+
+        with mock.patch.object(pm, "activity", feed):
+            got = pm.around(W, [("FUNDING", 1000), ("WITHDRAWAL", 200_000)], horizon=50_000)
+        self.assertEqual(asked, [("TRADE", 1000, 50_000), ("REDEEM", 200_000 - 86400, 200_000)])
+        self.assertEqual(got["after_funding"], [dict(ts=1000, day_over=False, trades=2, usd=14.0, first_trade_ts=1060, largest_market="M2", largest_market_usd=9.0)])
+        self.assertEqual(got["before_withdrawal"], [dict(ts=200_000, redemptions=1, usd=70.0, largest_market="R1", largest_market_usd=70.0)])
 
     def test_the_same_analysis_gives_the_same_bytes(self):
         self.write()

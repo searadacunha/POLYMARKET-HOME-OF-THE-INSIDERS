@@ -189,9 +189,15 @@ def analyse(raw, week, chains=CHAINS, read=True):
         e.update(symbol=symbol, decimals=info["decimals"], amount=amount, price_usd=price, price_ts=price_ts, usd=round(amount * price, 2),
                  cn_role="PAYOUT_HOT" if e["direction"] == trace.FUNDING else "DEPOSIT_ADDRESS", cn_attribution=tiers, cn_service_wallets=swept)
     accounts = {}
+    horizon = end if all(blocks[c]["closed"] for c in chains) else min(blocks[c]["head_ts"] for c in chains)     # where the chain data stop
+    moments = defaultdict(set)                                           # when each confirmed movement touched the wallet itself
+    for e in events:
+        if e["pm"].get("ts"):
+            moments[e["account"]].add((e["direction"], e["pm"]["ts"]))
     for wallet in sorted({e["account"] for e in events}):
         c = ctx.wallet(wallet)
-        accounts[wallet] = dict(wallet=wallet, type=c["type"], owners=c["owners"], evidence=c["evidence"], profile=pm.profile(wallet), summary=pm.account_summary(wallet, start, end))
+        accounts[wallet] = dict(wallet=wallet, type=c["type"], owners=c["owners"], evidence=c["evidence"], profile=pm.profile(wallet), summary=pm.account_summary(wallet, start, end),
+                                around=pm.around(wallet, sorted(moments[wallet]), horizon))
     candidates = unconfirmed(week, pops, deps, owned, events, walks, book, chains, wallet_paid_key)
     totals = population_totals(pops, deps, book, start, end, chains)
     probes = probe_other_chains(week, reg) if read else (json.loads((Path(raw) / week / "probes.json").read_text()) if (Path(raw) / week / "probes.json").exists() else {})

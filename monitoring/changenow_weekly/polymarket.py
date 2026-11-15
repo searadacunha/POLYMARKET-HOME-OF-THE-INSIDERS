@@ -138,6 +138,41 @@ def activity(wallet, kind=None, start=None, end=None, ascending=True, limit=500,
     return rows, False
 
 
+def around(wallet, moments, horizon, span=86400):
+    """Public activity next to each confirmed movement of one wallet: trades in the day after a funding reached it,
+    and redemptions (payouts of resolved markets) in the day before a withdrawal left it. Descriptive only.
+    moments: [(direction, timestamp)]. `horizon` is the time the chain data stop: a day that runs past it is marked
+    as not over. Returns dict(after_funding, before_withdrawal, complete)."""
+    credits = sorted({ts for kind, ts in moments if kind == "FUNDING"})
+    debits = sorted({ts for kind, ts in moments if kind == "WITHDRAWAL"})
+    out, complete = dict(after_funding=[], before_withdrawal=[]), True
+
+    def largest(rows):
+        by = {}
+        for r in rows:
+            name = r.get("title") or r.get("slug") or r.get("condition_id") or ""
+            by[name] = by.get(name, 0.0) + float(r.get("usdc_size") or 0)
+        name = max(sorted(by), key=by.get) if by else ""
+        return name, round(by.get(name, 0.0), 2)
+
+    if credits:
+        trades, ok = activity(wallet, "TRADE", credits[0], min(credits[-1] + span, horizon))
+        complete = complete and ok
+        for ts in credits:
+            rows = [t for t in trades if ts <= t["timestamp"] <= ts + span]
+            name, usd = largest(rows)
+            out["after_funding"].append(dict(ts=ts, day_over=ts + span <= horizon, trades=len(rows), usd=round(sum(float(t.get("usdc_size") or 0) for t in rows) + 0.0, 2),
+                                             first_trade_ts=min((t["timestamp"] for t in rows), default=None), largest_market=name, largest_market_usd=usd))
+    if debits:
+        paid, ok = activity(wallet, "REDEEM", debits[0] - span, debits[-1])
+        complete = complete and ok
+        for ts in debits:
+            rows = [r for r in paid if ts - span <= r["timestamp"] <= ts]
+            name, usd = largest(rows)
+            out["before_withdrawal"].append(dict(ts=ts, redemptions=len(rows), usd=round(sum(float(r.get("usdc_size") or 0) for r in rows) + 0.0, 2), largest_market=name, largest_market_usd=usd))
+    return dict(out, complete=complete)
+
+
 def account_summary(wallet, start, end):
     """What the API shows of one account: first and last trade ever, trades and cash movements inside the week."""
     first, _ = activity(wallet, "TRADE", ascending=True, limit=1)

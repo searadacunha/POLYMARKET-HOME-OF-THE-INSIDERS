@@ -39,6 +39,8 @@ A label says who, never what for. The function of each registered address is mea
 
 Only `PAYOUT_HOT` addresses of tier A or B are payout sources. A consolidation or treasury wallet is internal plumbing: its transfers are counted and set aside.
 
+**Labels are read again.** `python3 -m changenow_weekly registry --raw <folder>` reads today's public tags from Blockscout's metadata service for every registered address, and for the outside addresses that dealt with the service often during the week (several payments into its wallets, or among its most paid recipients). What it found is kept in [`registry_labels_refresh.json`](../../monitoring/changenow_weekly/registry_labels_refresh.json). An address that carries a ChangeNOW name tag there and is absent from the snapshot is added with tier A and that single lineage. The service's own list is not walked: more than 20,000 Ethereum addresses carry its ChangeNOW protocol tag, nearly all of them one-time deposit addresses. When the register changes, the week is read again from its first block, because an address added later would otherwise miss its transfers in the blocks already read.
+
 **One-time deposit addresses** are never labelled one by one. An address is treated as a ChangeNOW deposit address of the week when it paid into a payout source during the week and either received its gas from the measured gas funder, or is a plain key that signed at most two transactions in its life. The transaction by which it swept into the service is part of the evidence of every withdrawal.
 
 ## 4. Collection
@@ -46,6 +48,8 @@ Only `PAYOUT_HOT` addresses of tier A or B are payout sources. A consolidation o
 Everything is read by block window from public JSON-RPC nodes, with no key: every ERC-20 `Transfer` from or to a registered address, and on Polygon every native move, which leaves a log there. A window halves when a node refuses its size, and the list of windows actually read is kept, so the block coverage in `COVERAGE.md` is measured. Ranges on disk must be contiguous: a hole is an error.
 
 Native transfers on Ethereum leave no log. They come from Etherscan lists when `ETHERSCAN_API_KEY` is set, with two guards added after real failures. A page is never taken as the last one because it is short: on 2026-11-14 the service returned 996 rows in the middle of a list, and one block held more than 1,000 rows for one address, so the reader restarts at the last block seen until a page comes back empty and pages inside a block when it must. And the number of transactions signed by each address in the list must equal the movement of its account nonce over the same blocks, or the run stops.
+
+On Base the keyless node used for the block scan serves 1,000 blocks a call, and a week there is about 2.8 million blocks. Transfers into the deposit addresses are therefore read from a second public node, which serves 50,000 blocks a call when the filter names at most ten token contracts: the read names the tokens these addresses swept into the service during the week. On 2026-11-15 both reads were made over the same 2,777,080 blocks for the same 1,241 addresses and gave the same 1,276 rows in recognised tokens.
 
 A refusal by a node or an API raises. It is never turned into an empty result. Raw rows and checkpoints stay outside the repository.
 
@@ -98,6 +102,8 @@ Each event is valued at its ChangeNOW-side transaction: the attributed quantity,
 
 One event is one attributed part of one ChangeNOW-side transfer. Intermediate hops are references of the event, not events, so the same funds are not counted at each hop. The transaction count of an account is the number of distinct ChangeNOW-side transfers. Gross volume is inflows plus outflows; a funding and a later withdrawal of the same account are two events. Net flow is inflows minus outflows and is not a profit or a loss. Accounts are ranked by gross volume, then by address.
 
+`PATTERNS.md` is descriptive and separate from the ranking. Besides counts made on the confirmed events themselves, it shows two readings of Polymarket's public activity feed: the trades of an account in the 24 hours after a funding reached its wallet, and its redemptions (payouts of resolved markets) in the 24 hours before a withdrawal left it. Resolution times are not read.
+
 ## 11. Automation
 
 `python3 -m changenow_weekly run` is incremental and can be stopped and restarted. The workflow [`changenow-weekly.yml`](../../.github/workflows/changenow-weekly.yml) runs it every six hours and on demand, runs the tests, and pushes the regenerated report to the branch `data/changenow-weekly`, with a pull request to `main`. It never pushes to `main`. A local equivalent is in [`monitoring/changenow_weekly/local/`](../../monitoring/changenow_weekly/local/).
@@ -109,6 +115,7 @@ cd monitoring
 python3 -m unittest tests.test_changenow_weekly -v                 # offline
 export ETHERSCAN_API_KEY=...                                       # optional, free plan: adds Ethereum native transfers
 python3 -m changenow_weekly run --raw ~/changenow-raw --week 2026-W46
+python3 -m changenow_weekly reconcile --week 2026-W46              # read every published transaction again, by hash
 python3 -m changenow_weekly verify                                 # checksums of frozen weeks, offline
 ```
 

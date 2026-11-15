@@ -375,6 +375,38 @@ def patterns_md(a, rows):
     lines += ["## Accounts whose first trade ever comes after their first confirmed funding of the week, or less than a day before", "",
               table(["Account", "First confirmed funding UTC", "First trade ever UTC", "Inflows USD", "Trades in the week", "Traded USD"], fresh, "lllrrr") if fresh else "None.", "",
               f"{len(fresh)} of {len(funded)} funded accounts. A new account funded through a swap service is the ordinary way to arrive with assets held elsewhere, so this is a description, not a signal by itself.", ""]
+    # what the public feed shows next to each movement: trading after a funding, redemptions before a withdrawal
+    after, before, measured = [], [], all("around" in a["accounts"][r["account"]] for r in rows)
+    for r in rows:
+        near = a["accounts"][r["account"]].get("around") or {}
+        mine = [e for e in ev if e["account"] == r["account"]]
+        for m in near.get("after_funding", []):
+            paid = sum(e["usd"] for e in mine if e["direction"] == "FUNDING" and e["pm"].get("ts") == m["ts"])
+            wait = "" if m["first_trade_ts"] is None else round((m["first_trade_ts"] - m["ts"]) / 60)
+            after.append((-m["usd"], [label(r), utc(m["ts"]), money(paid), wait if wait != "" else "no trade", m["trades"], money(m["usd"]),
+                                      (m["largest_market"] + f" ({money(m['largest_market_usd'])} USD)") if m["trades"] else "", "yes" if m["day_over"] else "no"]))
+        for m in near.get("before_withdrawal", []):
+            left = sum(e["usd"] for e in mine if e["direction"] == "WITHDRAWAL" and e["pm"].get("ts") == m["ts"])
+            before.append((-m["usd"], [label(r), utc(m["ts"]), money(left), m["redemptions"], money(m["usd"]), (m["largest_market"] + f" ({money(m['largest_market_usd'])} USD)") if m["redemptions"] else ""]))
+    traded = sum(1 for _, row in after if row[4])
+    redeemed = sum(1 for _, row in before if row[3])
+    lines += ["## Trading in the day after a confirmed funding", ""]
+    if not measured:
+        lines += ["Not measured for this analysis file.", ""]
+    else:
+        lines += [(table(["Account", "Funding reached the wallet UTC", "Funding USD", "Minutes to the first trade", "Trades in the next 24 h", "Traded USD in the next 24 h", "Largest market of that day", "Day over"],
+                         [row for _, row in sorted(after, key=lambda x: (x[0], x[1][0], x[1][1]))[:40]], "llrrrrll") if after else "No confirmed funding."), "",
+                  f"{traded} of {len(after)} fundings were followed by at least one trade within a day. Trades come from the public activity feed, from the second the credit reached the wallet. "
+                  "Funding an account and then trading is what a funding is for. A row deserves a look when one market takes most of the money within minutes and the account had not traded before; "
+                  "even then it shows a decision made quickly, not what the trader knew.", ""]
+    lines += ["## Redemptions in the day before a confirmed withdrawal", ""]
+    if not measured:
+        lines += ["Not measured for this analysis file.", ""]
+    else:
+        lines += [(table(["Account", "Withdrawal left the wallet UTC", "Withdrawal USD", "Redemptions in the 24 h before", "Redeemed USD", "Largest redeemed market"],
+                         [row for _, row in sorted(before, key=lambda x: (x[0], x[1][0], x[1][1]))[:40]], "llrrrl") if before else "No confirmed withdrawal."), "",
+                  f"{redeemed} of {len(before)} withdrawals came within a day after at least one redemption. A redemption is the payout of a resolved market, so this is the closest public trace of cashing out after a resolution. "
+                  "Withdrawing winnings is ordinary. Resolution times themselves are not read.", ""]
     # round trips
     both = [r for r in rows if r["inflow_usd"] and r["outflow_usd"]]
     lines += ["## Accounts with both a funding and a withdrawal through ChangeNOW in the week", "",
@@ -410,7 +442,7 @@ def patterns_md(a, rows):
               table(["Measure", "Value"], [["Confirmed events", len(ev)], ["Largest event USD", money(max(med, default=0))], ["Median event USD", money(med[len(med) // 2]) if med else "0.00"],
                                            ["Events under 100 USD", sum(1 for x in med if x < 100)], ["Events of 1,000 USD or more", sum(1 for x in med if x >= 1000)]], "lr"), "",
               "## Not measured here", "",
-              "- Withdrawals after a market resolved: resolution times were not read this week.",
+              "- Resolution times of the markets. Redemptions before a withdrawal are shown above instead.",
               "- Size of positions relative to each market's volume.",
               "- A control group of Polymarket accounts funded by other routes. The base rates above come from the ChangeNOW population only, so they describe the service's rhythm, not Polymarket's.", "",
               "## Accounts to read first", ""]

@@ -16,7 +16,8 @@ python3 -m changenow_weekly run --raw ~/changenow-raw --week 2026-W46  # read, a
 python3 -m changenow_weekly update --raw ~/changenow-raw               # current week, and last week until it is frozen
 python3 -m changenow_weekly report --raw ~/changenow-raw --week 2026-W46   # rebuild the files from the analysis, offline
 python3 -m changenow_weekly verify                                     # SHA-256 of every frozen week, offline
-python3 -m changenow_weekly registry                                   # rebuild registry.csv from the label snapshot
+python3 -m changenow_weekly reconcile --week 2026-W46                  # read every published transaction again, by hash
+python3 -m changenow_weekly registry --raw ~/changenow-raw             # read today's public tags, then rebuild registry.csv
 ```
 
 `--raw` is a folder outside the repository. It holds the raw transfers by block range, which are the checkpoints: a run that stops loses at most one file, and the next run reads only blocks after the last range on disk.
@@ -33,13 +34,14 @@ Without `ETHERSCAN_API_KEY`, native transfers on Ethereum are not read and `COVE
 | File | Role |
 |---|---|
 | `chainio.py` | Block-window reads over public JSON-RPC, Multicall3, Etherscan lists with their two guards |
-| `registry.py`, `registry.csv`, `registry_evidence.json` | Addresses associated with ChangeNOW, their tier and its basis, the role rules |
+| `registry.py`, `registry.csv`, `registry_evidence.json`, `registry_labels_refresh.json` | Addresses associated with ChangeNOW, their tier and its basis, the role rules, the last reading of public tags |
 | `collect.py` | Resumable streams of raw transfers |
 | `pipeline.py` | Recognised tokens, measured roles, deposit addresses, payouts and customer deposits |
 | `polymarket.py` | Wallet types, key ownership read on-chain, public profile and activity |
 | `trace.py` | The backward walker, the Relay order match, the lower bound for mixed funds |
 | `analyse.py` | One week end to end, written to one analysis file |
 | `prices.py` | USD value at transaction time |
+| `reconcile.py` | Second reading of every published transaction, by hash, before a week is sealed |
 | `report.py` | Every published file, the freeze and its check |
 
 The wallet classifier, the contract names and the Keccak and Deposit Wallet formulas are imported from the archived investigations of this repository (`investigations/polysentinel`, `investigations/changenow-outflows`), which are not modified.
