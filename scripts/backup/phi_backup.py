@@ -395,7 +395,7 @@ def walk_root(root):
     keep_git = not is_git_with_commits(base)
     only = set(root["only"]) if root.get("only") else None
     for top in tops:
-        for dirpath, dirnames, filenames in os.walk(top):
+        for dirpath, dirnames, filenames in os.walk(top, onerror=root.setdefault("walk_errors", []).append):
             dirnames[:] = [d for d in dirnames if (d != ".git" or keep_git) and not (root.get("skip_known") and d in DISK_SYSTEM_DIRS)]
             # os.walk lists a link to a folder among the folders and does not enter it: it is still an entry to keep.
             for name in filenames + [d for d in dirnames if os.path.islink(os.path.join(dirpath, d))]:
@@ -468,6 +468,12 @@ def scan_root(cfg, db, root, disk=None):
         db.execute("BEGIN")
         db.executemany("UPDATE files SET last_seen=?, gone_at=NULL WHERE root=? AND rel=?", [(now(), name, rel) for rel in seen])
         db.execute("COMMIT")
+    # os.walk lists nothing, silently, for a folder it cannot read: a volume lost during the walk looked like every file
+    # deleted (2026-11-17 19:18 to 19:35 UTC, 76,000 files of 13 roots). An incomplete walk marks nothing as gone.
+    errors = root.pop("walk_errors", [])
+    if errors or (root.get("path") and not os.path.isdir(root["path"])):
+        log("scan_incomplete", root=name, errors=len(errors), first=str(errors[0])[:160] if errors else "root not readable")
+        return hashed
     db.execute("UPDATE files SET gone_at=? WHERE root=? AND last_seen<? AND gone_at IS NULL", (now(), name, started - 1))
     kv_set(db, f"scan:{name}", {"at": now(), "files": n, "hashed": hashed, "unstable": unstable})
     return hashed
@@ -756,18 +762,25 @@ def snapshot_due_dbs(cfg, db, disk, roots=None):
         if row["root"] not in roots:  # moved or not mounted: looked up by name, it used to stop the whole pass
             continue
         last = kv_get(db, f"dbmtime:{row['root']}:{row['rel']}")
-        if now() - (row["last_hashed"] or 0) >= every and last != row["mtime_ns"]:
-            if not disk:
-                # Disk away or quarantined: no daily image, but the weekly encrypted one still goes to GitHub through
-                # the outbox, or a live database would have no second copy at all (2026-11-10 to 18). The image is
-                # never larger than the file, so the file's size is the room it needs above the floor.
-                if now() - kv_get(db, f"dbgh:{row['root']}:{row['rel']}", 0) < gh_every:
-                    continue
-                if free_bytes(STATE) - (row["size"] or 0) < cfg.get("internal_floor_bytes", 13_500_000_000):
-                    log("queue_local", root=row["root"], rel=row["rel"], reason="no disk and no internal room for a database image")
-                    continue
-            if snapshot_live_db(cfg, db, disk, roots[row["root"]], row):
-                kv_set(db, f"dbmtime:{row['root']}:{row['rel']}", row["mtime_ns"])
+        if disk:
+            if now() - (row["last_hashed"] or 0) < every or last == row["mtime_ns"]:
+                continue
+        else:
+            # Disk away or quarantined: no daily image, but the weekly encrypted one still goes to GitHub through the
+            # outbox, or a live database would have no second copy at all (2026-11-10 to 18). A database that stopped
+            # changing still needs one when its last image went to the disk only. The image is never larger than
+            # the file, so the file's size is the room it needs above the floor.
+            gh_pack = kv_get(db, f"dbghpack:{row['root']}:{row['rel']}")
+            on_github = last == row["mtime_ns"] and gh_pack and db.execute(
+                "SELECT 1 FROM blobs b JOIN packs p ON p.name=b.pack WHERE b.pack=? AND b.sha=? AND p.gh_state IN ('pending','uploaded','verified')",
+                (gh_pack, row["sha"])).fetchone()
+            if on_github or now() - kv_get(db, f"dbgh:{row['root']}:{row['rel']}", 0) < gh_every:
+                continue
+            if free_bytes(STATE) - (row["size"] or 0) < cfg.get("internal_floor_bytes", 13_500_000_000):
+                log("queue_local", root=row["root"], rel=row["rel"], reason="no disk and no internal room for a database image")
+                continue
+        if snapshot_live_db(cfg, db, disk, roots[row["root"]], row):
+            kv_set(db, f"dbmtime:{row['root']}:{row['rel']}", row["mtime_ns"])
 
 
 def sync_git_bundles(cfg, disk):

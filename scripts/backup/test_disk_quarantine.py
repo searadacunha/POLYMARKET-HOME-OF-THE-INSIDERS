@@ -70,8 +70,24 @@ assert copy.execute("PRAGMA quick_check").fetchone()[0] == "ok"
 assert copy.execute("SELECT COUNT(*), SUM(x) FROM t").fetchone() == (5000, sum(range(5000)))
 copy.close()
 
+def db_packs():
+    return db.execute("SELECT COUNT(*) FROM packs WHERE kind='db'").fetchone()[0]
+
+
+# A week later, a database that has not changed and whose image is on GitHub gets no new image.
+week_ago = time.time() - 8 * 86400
+core.kv_set(db, "dbgh:src:tapes.sqlite", week_ago)
+packs = db_packs()
+core.pass_backup(cfg)
+assert db_packs() == packs, "unchanged database copied again"
+# The same unchanged database whose last image went to the disk only (as on 2026-11-16) gets one for GitHub.
+core.kv_set(db, "dbghpack:src:tapes.sqlite", "20261116-000000-db-src-on-the-disk-only")
+core.pass_backup(cfg)
+assert db_packs() == packs + 1, "a database whose only image is on the disk got no GitHub image"
+core.pass_upload(cfg)
+
 # A second pass inside the week makes no new image: the outbox does not fill up with copies of the same database.
-packs = db.execute("SELECT COUNT(*) FROM packs WHERE kind='db'").fetchone()[0]
+packs = db_packs()
 live.execute("INSERT INTO t VALUES(-1)")
 live.commit()
 db.execute("UPDATE files SET last_hashed=0 WHERE rel='tapes.sqlite'")
