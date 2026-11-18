@@ -34,16 +34,6 @@
   {
    "investigation": "ballon-dor-census",
    "origin": "~/Projects/PolySentinel-ballon-dor-2026",
-   "path": "derived/cn_sends.jsonl.gz",
-   "size": 71201,
-   "mtime_utc": "2026-11-02T15:15:24Z",
-   "status": "local_only",
-   "reason": "unreadable by the scan: EOFError",
-   "sha256": "b7b512fdc678e65f96ab4fab03fbba34cb95228aa05946c1b2af47b303f258ae"
-  },
-  {
-   "investigation": "ballon-dor-census",
-   "origin": "~/Projects/PolySentinel-ballon-dor-2026",
    "path": "raw/",
    "status": "local_only",
    "reason": "raw captures and third-party pages",
@@ -57,8 +47,8 @@
    "path": "raw/http/",
    "status": "local_only",
    "reason": "raw HTTP cache: may hold profile fields",
-   "files": 7388,
-   "size": 191545751,
+   "files": 20798,
+   "size": 252480198,
    "sha256_list": "local_only_hashes.sha256.gz"
   },
   {
@@ -77,8 +67,8 @@
    "path": "state/throttle/",
    "status": "local_only",
    "reason": "raw captures and third-party pages",
-   "files": 13,
-   "size": 221,
+   "files": 22,
+   "size": 377,
    "sha256_list": "local_only_hashes.sha256.gz"
   },
   {
@@ -115,11 +105,11 @@
    "investigation": "ballon-dor-wallets",
    "origin": "~/Projects/PolySentinel-investigation",
    "path": "JOURNAL_AGENTS.md",
-   "size": 9879,
-   "mtime_utc": "2026-11-02T14:15:31Z",
+   "size": 11295,
+   "mtime_utc": "2026-11-02T15:46:21Z",
    "status": "local_only",
    "reason": "agent working file, not for publication",
-   "sha256": "2acea291a797a1f43bc83d747d16f1ba1ccc6111d2e1579920650541edb05ef7"
+   "sha256": "e188e3dbeed00fca96d7999101a500dc7c0dcfd81d0e52e7dba7ae4da3c2785c"
   },
   {
    "investigation": "ballon-dor-wallets",
@@ -164,12 +154,52 @@
   {
    "investigation": "changenow-outflows",
    "origin": "~/Projects/PolySentinel-ChangeNOW-outflows",
+   "path": "data/outgoing_transactions.csv.gz",
+   "size": 66301586,
+   "mtime_utc": "2026-11-02T16:52:08Z",
+   "status": "local_only",
+   "reason": "larger than 25 MB",
+   "sha256": "49a1b87000ad1ec4d7aa277102aafc1404ec5d56d85ed1d736e82945ca9d0c57"
+  },
+  {
+   "investigation": "changenow-outflows",
+   "origin": "~/Projects/PolySentinel-ChangeNOW-outflows",
    "path": "state/http_cache/",
    "status": "local_only",
    "reason": "raw HTTP cache: may hold profile fields",
-   "files": 2687,
-   "size": 8554276,
+   "files": 2902,
+   "size": 8889647,
    "sha256_list": "local_only_hashes.sha256.gz"
+  },
+  {
+   "investigation": "changenow-outflows",
+   "origin": "~/Projects/PolySentinel-ChangeNOW-outflows",
+   "path": "state/out_full/1_0x300773969b499b9768267e0c5a049f7751de79e7_txlist.csv.gz",
+   "size": 40741160,
+   "mtime_utc": "2026-11-02T15:52:38Z",
+   "status": "local_only",
+   "reason": "larger than 25 MB",
+   "sha256": "3643c3da86964658a72dac0cafe5eb66aebc7115699da3480c2ee1fe8c0227c6"
+  },
+  {
+   "investigation": "changenow-outflows",
+   "origin": "~/Projects/PolySentinel-ChangeNOW-outflows",
+   "path": "state/out_full/1_0x64cdaa89629fe003eaa31b480d8b63372d109a53_tokentx.csv.gz",
+   "size": 47407399,
+   "mtime_utc": "2026-11-02T16:36:02Z",
+   "status": "local_only",
+   "reason": "larger than 25 MB",
+   "sha256": "c9d697fe2cfc85e6eac7e2fd5ea880f52d74abc8df16b5d57081872cdbccb803"
+  },
+  {
+   "investigation": "changenow-outflows",
+   "origin": "~/Projects/PolySentinel-ChangeNOW-outflows",
+   "path": "state/recipients.csv",
+   "size": 118537217,
+   "mtime_utc": "2026-11-02T16:52:16Z",
+   "status": "local_only",
+   "reason": "larger than 25 MB",
+   "sha256": "dff4f9ca08907e741c04948acb76c546d78df36e62aa67eee4b69f1d5c53f6ad"
   },
   {
    "investigation": "changenow-polymarket",
@@ -525,11 +555,11 @@
    "investigation": "changenow-proof",
    "origin": "~/Projects/PolySentinel-ChangeNOW-proof",
    "path": "JOURNAL_AGENTS.md",
-   "size": 3243,
-   "mtime_utc": "2026-11-02T14:33:03Z",
+   "size": 6076,
+   "mtime_utc": "2026-11-02T15:51:53Z",
    "status": "local_only",
    "reason": "agent working file, not for publication",
-   "sha256": "a5b7ef46d41621b5e874832252982f959560271255443bdaab9556e9dc42d7b3"
+   "sha256": "06741c5ec16157d1cbebe1324619717bb0560ca88656c19cf82ce7bc2c51180a"
   },
   {
    "investigation": "changenow-proof",
@@ -570,6 +600,33 @@
    "files": 620,
    "size": 12196781,
    "sha256_list": "local_only_hashes.sha256.gz"
+  },
+  {
+   "investigation": "collective-exposure-shifts",
+   "origin": "/Volumes/VERBATIM HD/phi-x",
+   "path": "feb28_v2.sqlite",
+   "status": "local_only",
+   "role": "complete v2 tape of the Iran 28 February market (217,997 fills)",
+   "size": 104607744,
+   "sha256": "1f636371b6573416770ada4cdbfc5f5e8f29b21819791a9c0ca315290c6f1015"
+  },
+  {
+   "investigation": "collective-exposure-shifts",
+   "origin": "/Volumes/VERBATIM HD/phi-x",
+   "path": "tapes.sqlite",
+   "status": "local_only",
+   "role": "complete v2 tapes for the 763-market primary sample (1,518,268 fills)",
+   "size": 719400960,
+   "sha256": "63c85df4d3bce9f9afe77b713d10036f4fff426b021172fc763cbfe50eb915b3"
+  },
+  {
+   "investigation": "collective-exposure-shifts",
+   "origin": "/Volumes/VERBATIM HD/phi-x",
+   "path": "tapes2.sqlite",
+   "status": "local_only",
+   "role": "complete v2 tapes for the expanded replication sample",
+   "size": 438779904,
+   "sha256": "45209773002bac12a6428b3bd76a4dc370ed7636d2d5cc10b2e4a0d9e4be34fc"
   },
   {
    "investigation": "corpus-historique",
@@ -1797,8 +1854,8 @@
    "path": "state/http_cache/",
    "status": "local_only",
    "reason": "raw HTTP cache: may hold profile fields",
-   "files": 3594,
-   "size": 87882788,
+   "files": 5920,
+   "size": 89347663,
    "sha256_list": "local_only_hashes.sha256.gz"
   },
   {
@@ -1975,11 +2032,11 @@
    "investigation": "polysentinel",
    "origin": "~/Projects/PolySentinel",
    "path": "JOURNAL_AGENTS.md",
-   "size": 96247,
-   "mtime_utc": "2026-11-01T22:13:33Z",
+   "size": 101088,
+   "mtime_utc": "2026-11-03T07:57:59Z",
    "status": "local_only",
    "reason": "agent working file, not for publication",
-   "sha256": "941214af12f8fb895c2731af40d415a7f2d0f5f95b26eaac4ca49179e1e39932"
+   "sha256": "cf02fc23f9fd008583a60c4099ae885346ccdb03e6093d86560b6f8a67e29d58"
   },
   {
    "investigation": "polysentinel",
@@ -1990,26 +2047,6 @@
    "status": "local_only",
    "reason": "collector operations, raw data or third-party content",
    "sha256": "12c34efe4977b9cc9d338eeede1df020d7397511c225929c20779f515f698056"
-  },
-  {
-   "investigation": "polysentinel",
-   "origin": "~/Projects/PolySentinel",
-   "path": "data/instance.lock",
-   "size": 5,
-   "mtime_utc": "2026-11-01T09:20:06Z",
-   "status": "local_only",
-   "reason": "live file, written continuously: no stable hash",
-   "sha256": null
-  },
-  {
-   "investigation": "polysentinel",
-   "origin": "~/Projects/PolySentinel",
-   "path": "data/polysentinel.sqlite3",
-   "size": 3897479168,
-   "mtime_utc": "2026-11-02T15:04:58Z",
-   "status": "local_only",
-   "reason": "live file, written continuously: no stable hash",
-   "sha256": null
   },
   {
    "investigation": "polysentinel",
@@ -2137,8 +2174,8 @@
    "path": "evidence/prospective_v2/",
    "status": "local_only",
    "reason": "collector operations, raw data or third-party content",
-   "files": 7449,
-   "size": 842242594,
+   "files": 10195,
+   "size": 1082792309,
    "sha256_list": "local_only_hashes.sha256.gz"
   },
   {
@@ -2255,8 +2292,8 @@
    "investigation": "polysentinel",
    "origin": "~/Projects/PolySentinel",
    "path": "logs/polysentinel.log",
-   "size": 2962120,
-   "mtime_utc": "2026-11-02T15:07:35Z",
+   "size": 4010268,
+   "mtime_utc": "2026-11-04T02:51:31Z",
    "status": "local_only",
    "reason": "live file, written continuously: no stable hash",
    "sha256": null
@@ -2265,6 +2302,26 @@
    "investigation": "polysentinel",
    "origin": "~/Projects/PolySentinel",
    "path": "logs/polysentinel.log.1",
+   "size": 4985957,
+   "mtime_utc": "2026-11-03T11:47:27Z",
+   "status": "local_only",
+   "reason": "live file, written continuously: no stable hash",
+   "sha256": null
+  },
+  {
+   "investigation": "polysentinel",
+   "origin": "~/Projects/PolySentinel",
+   "path": "logs/polysentinel.log.2",
+   "size": 4978744,
+   "mtime_utc": "2026-11-03T00:11:06Z",
+   "status": "local_only",
+   "reason": "live file, written continuously: no stable hash",
+   "sha256": null
+  },
+  {
+   "investigation": "polysentinel",
+   "origin": "~/Projects/PolySentinel",
+   "path": "logs/polysentinel.log.3",
    "size": 4992525,
    "mtime_utc": "2026-11-02T08:54:40Z",
    "status": "local_only",
@@ -2274,7 +2331,7 @@
   {
    "investigation": "polysentinel",
    "origin": "~/Projects/PolySentinel",
-   "path": "logs/polysentinel.log.2",
+   "path": "logs/polysentinel.log.4",
    "size": 4982984,
    "mtime_utc": "2026-11-01T18:34:00Z",
    "status": "local_only",
@@ -2284,29 +2341,9 @@
   {
    "investigation": "polysentinel",
    "origin": "~/Projects/PolySentinel",
-   "path": "logs/polysentinel.log.3",
-   "size": 4984746,
-   "mtime_utc": "2026-11-01T13:48:33Z",
-   "status": "local_only",
-   "reason": "live file, written continuously: no stable hash",
-   "sha256": null
-  },
-  {
-   "investigation": "polysentinel",
-   "origin": "~/Projects/PolySentinel",
-   "path": "logs/polysentinel.log.4",
-   "size": 4989724,
-   "mtime_utc": "2026-11-01T00:22:36Z",
-   "status": "local_only",
-   "reason": "live file, written continuously: no stable hash",
-   "sha256": null
-  },
-  {
-   "investigation": "polysentinel",
-   "origin": "~/Projects/PolySentinel",
    "path": "metrics/heartbeat.json",
-   "size": 296,
-   "mtime_utc": "2026-11-02T15:09:33Z",
+   "size": 295,
+   "mtime_utc": "2026-11-03T21:03:15Z",
    "status": "local_only",
    "reason": "live file, written continuously: no stable hash",
    "sha256": null
@@ -2315,8 +2352,8 @@
    "investigation": "polysentinel",
    "origin": "~/Projects/PolySentinel",
    "path": "metrics/runtime.jsonl",
-   "size": 2612350,
-   "mtime_utc": "2026-11-02T15:03:33Z",
+   "size": 1153089,
+   "mtime_utc": "2026-11-04T08:44:48Z",
    "status": "local_only",
    "reason": "live file, written continuously: no stable hash",
    "sha256": null
@@ -2325,8 +2362,8 @@
    "investigation": "polysentinel",
    "origin": "~/Projects/PolySentinel",
    "path": "metrics/runtime.jsonl.1",
-   "size": 4984746,
-   "mtime_utc": "2026-11-01T20:44:28Z",
+   "size": 4973039,
+   "mtime_utc": "2026-11-03T18:05:13Z",
    "status": "local_only",
    "reason": "live file, written continuously: no stable hash",
    "sha256": null
@@ -2347,8 +2384,8 @@
    "path": "reports/",
    "status": "local_only",
    "reason": "collector operations, raw data or third-party content",
-   "files": 26747,
-   "size": 152591929,
+   "files": 40827,
+   "size": 209842465,
    "sha256_list": "local_only_hashes.sha256.gz"
   },
   {

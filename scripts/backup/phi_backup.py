@@ -29,6 +29,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import urllib.parse
 import time
@@ -655,20 +656,26 @@ def check_members(stream, name, expected, gz):
         for chunk in iter(lambda: source.read(CHUNK), b""):
             digest.update(chunk)
         return 0 if digest.hexdigest() == expected["<sqlite pages>"] else 1
-    bad, seen = 0, 0
+    bad, seen = 0, set()
     with tarfile.open(fileobj=source, mode="r|") as tar:
         for member in tar:
             if member.name not in expected:
                 continue  # a member dropped because its source changed during the pack
+            if member.name in seen:
+                bad += 1
+                continue
+            seen.add(member.name)
+            if not member.isfile():
+                bad += 1
+                continue
             digest = hashlib.sha256()
             fh = tar.extractfile(member)
             for chunk in iter(lambda: fh.read(CHUNK), b""):
                 digest.update(chunk)
-            seen += 1
             if digest.hexdigest() != expected[member.name]:
                 bad += 1
             beat()
-    return bad + (len(expected) - seen)
+    return bad + len(set(expected) - seen)
 
 
 def verify_disk_pack(cfg, db, disk, name):
@@ -1212,17 +1219,28 @@ def restore(args, cfg=None):
                     for member in tar:
                         rows = left.pop(member.name, None)
                         if rows:
+                            if not member.isfile():
+                                print(f"NOT A FILE {name}/{member.name}")
+                                bad += len(rows)
+                                continue
                             done_here, bad_here = restore_stream(tar.extractfile(member), rows, dest)
                             done, bad = done + done_here, bad + bad_here
         except (OSError, EOFError, tarfile.TarError, zlib.error) as exc:  # a damaged pack must not stop the others
             print(f"UNREADABLE {name}: {type(exc).__name__}")
-        missing = sum(len(v) for v in left.values())
-        if missing:
-            print(f"INCOMPLETE {name}: {missing} files not restored")
-            bad += missing
-        cleanup()
+        finally:
+            cleanup()
+        for member_name, rows in left.items():
+            print(f"MISSING {name}/{member_name}")
+            bad += len(rows)
+        if left:
+            print(f"INCOMPLETE {name}: {sum(len(v) for v in left.values())} files not restored")
     for row in links:
-        target = dest / row["root"] / row["rel"]
+        try:
+            target = restore_target(dest, row["root"], row["rel"])
+        except ValueError:
+            print(f"PATH ESCAPE {row.get('root')}/{row.get('rel')}")
+            bad += 1
+            continue
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.is_symlink() and not target.exists():
             os.symlink(row["link"], target)
@@ -1230,23 +1248,44 @@ def restore(args, cfg=None):
     return bad
 
 
+def restore_target(dest, root, rel):
+    """Refuse index paths that resolve outside the restore destination."""
+    dest = Path(dest).resolve()
+    root_path, rel_path = Path(root), Path(rel)
+    if root_path.is_absolute() or rel_path.is_absolute() or ".." in root_path.parts or ".." in rel_path.parts:
+        raise ValueError("restore path escapes the destination")
+    target = (dest / root_path / rel_path).resolve()
+    if target != dest and dest not in target.parents:
+        raise ValueError("restore path escapes the destination")
+    return target
+
+
 def restore_stream(stream, rows, dest):
-    first = dest / rows[0]["root"] / rows[0]["rel"]
+    try:
+        first = restore_target(dest, rows[0]["root"], rows[0]["rel"])
+        copies = [restore_target(dest, row["root"], row["rel"]) for row in rows[1:]]
+    except ValueError:
+        print(f"PATH ESCAPE {rows[0].get('root')}/{rows[0].get('rel')}")
+        return 0, len(rows)
     first.parent.mkdir(parents=True, exist_ok=True)
     digest = hashlib.sha256()
-    with open(first, "wb") as out:
-        for chunk in iter(lambda: stream.read(CHUNK), b""):
-            digest.update(chunk)
-            out.write(chunk)
-    if digest.hexdigest() != rows[0]["sha"]:
-        print(f"HASH MISMATCH {rows[0]['root']}/{rows[0]['rel']}")
-        return 0, len(rows)
-    for row in rows[1:]:
-        target = dest / row["root"] / row["rel"]
+    fd, staged_name = tempfile.mkstemp(prefix=".restore-", dir=first.parent)
+    staged = Path(staged_name)
+    try:
+        with os.fdopen(fd, "wb") as out:
+            for chunk in iter(lambda: stream.read(CHUNK), b""):
+                digest.update(chunk)
+                out.write(chunk)
+        if digest.hexdigest() != rows[0]["sha"]:
+            print(f"HASH MISMATCH {rows[0]['root']}/{rows[0]['rel']}")
+            return 0, len(rows)
+        os.replace(staged, first)
+    finally:
+        staged.unlink(missing_ok=True)
+    for target in copies:
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(first, target)
-    for row in rows:
-        target = dest / row["root"] / row["rel"]
+    for target, row in zip([first, *copies], rows):
         os.chmod(target, stat.S_IMODE(row["mode"]) | 0o600)
         os.utime(target, ns=(row["mtime_ns"], row["mtime_ns"]))
     return len(rows), 0

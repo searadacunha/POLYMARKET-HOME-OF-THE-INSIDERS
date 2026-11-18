@@ -13,8 +13,10 @@ import argparse
 import fnmatch
 import gzip
 import hashlib
+import zlib
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -130,16 +132,25 @@ def scan_file(path, suffix, known):
         return [], "gzip too large for the scan"
     try:
         return lib.scan_bytes(lib.read_for_scan(path), known), ""
-    except (OSError, EOFError, ValueError) as exc:
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
         return [], f"unreadable by the scan: {type(exc).__name__}"
 
 
 def import_investigation(inv_id, origin, rules, known, repo=lib.REPO, dedupe_index=None, log=print):
-    origin = Path(origin).expanduser()
+    # An invalid id could otherwise escape investigations/ and delete an
+    # unrelated sources/ directory at the start of a replacement import.
+    if not isinstance(inv_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", inv_id):
+        raise SystemExit("invalid investigation id (use lowercase letters, digits and hyphens)")
+    origin = Path(origin).expanduser().resolve()
     if not origin.is_dir():
         raise SystemExit(f"origin not found: {origin}")
-    inv_dir = Path(repo) / "investigations" / inv_id
+    inv_dir = Path(repo).resolve() / "investigations" / inv_id
     sources = inv_dir / "sources"
+    # Never remove the input tree, or any of its ancestors, while replacing
+    # sources/. Resolve symlinks before checking this relationship.
+    destination = sources.resolve()
+    if origin == destination or origin in destination.parents or destination in origin.parents:
+        raise SystemExit("origin and sources destination must not overlap")
     if sources.exists():
         shutil.rmtree(sources)
     files, entries = walk(origin, set(rules["only"]) if "only" in rules else None)
@@ -179,13 +190,27 @@ def import_investigation(inv_id, origin, rules, known, repo=lib.REPO, dedupe_ind
                     target = sources / rel
                     digest = copy_with_hash(full, target)
                     entry["sha256"] = digest
-                    entry["repo_path"] = f"investigations/{inv_id}/sources/{rel}"
-                    previous = dedupe_index.get(digest) if dedupe_index is not None else None
-                    if previous and st.st_size > 0:
+                    copied_size = target.stat().st_size
+                    entry["size"] = copied_size
+                    # The source can change between the first scan and the
+                    # copy, especially while another session is collecting.
+                    # Validate the exact bytes whose digest we publish.
+                    copied_hits, copied_skip = scan_file(target, suffix, known)
+                    if copied_hits or copied_skip:
                         target.unlink()
-                        entry.update(status="duplicate", repo_path=previous, reason="same content already imported")
+                        entry.update(status="refused" if copied_hits else "local_only",
+                                     reason=("scan: " + ", ".join(sorted(set(copied_hits)))) if copied_hits else copied_skip)
+                    elif copied_size > lib.MAX_FILE_BYTES or imported_bytes + copied_size > budget:
+                        target.unlink()
+                        entry.update(status="local_only", reason="copied file exceeds the size or investigation budget")
                     else:
-                        imported_bytes += st.st_size
+                        entry["repo_path"] = f"investigations/{inv_id}/sources/{rel}"
+                        previous = dedupe_index.get(digest) if dedupe_index is not None else None
+                        if previous and copied_size > 0:
+                            target.unlink()
+                            entry.update(status="duplicate", repo_path=previous, reason="same content already imported")
+                        else:
+                            imported_bytes += copied_size
             elif hashable:
                 entry["sha256"] = lib.sha256_file(full)
             else:
