@@ -30,6 +30,7 @@ import subprocess
 import sys
 import tarfile
 import threading
+import urllib.parse
 import time
 import zlib
 from pathlib import Path
@@ -40,6 +41,9 @@ PACK_BYTES = 1300 * 1024 * 1024
 HOME = Path.home()
 STATE = Path(os.environ.get("PHI_STATE", HOME / ".local/state/phi-backup"))
 CONFIG = Path(os.environ.get("PHI_CONFIG", HOME / ".config/phi-backup/config.json"))
+# A failing disk is declared by this file (its text says why). While it exists the disk is neither read nor written,
+# even if macOS mounts it again: every pack goes to GitHub through the outbox. Only a person removes it.
+QUARANTINE = Path(os.environ.get("PHI_DISK_QUARANTINE", CONFIG.parent / "DISK_QUARANTINE"))
 SUBDIRS = ("projects", "investigations", "raw-data", "git-backups", "archives", "manifests", "sync-logs", "recovery")
 DISK_SYSTEM_DIRS = {".Spotlight-V100", ".fseventsd", ".Trashes"}
 SECRET_NAME = re.compile(r"^(\.env(\..*)?|.*\.(pem|key|p12|pfx|keystore)|id_(rsa|ed25519|ecdsa).*|.*credentials.*|.*cookies?(\.txt|\.json|\.sqlite)?)$", re.I)
@@ -98,6 +102,8 @@ def open_db():
             time.sleep(2)
     db.execute("PRAGMA synchronous=NORMAL")
     db.executescript(SCHEMA)
+    if "gh_repo" not in {r[1] for r in db.execute("PRAGMA table_info(packs)")}:
+        db.execute("ALTER TABLE packs ADD COLUMN gh_repo TEXT")  # NULL: uploaded before backup_repo existed, so to cfg["repo"]
     return db
 
 
@@ -125,8 +131,18 @@ def beat():
 
 # ---------------------------------------------------------------- destinations
 
+def disk_quarantined():
+    """The reason the disk is set aside, or None."""
+    try:
+        return QUARANTINE.read_text(errors="replace").strip() or "declared failing"
+    except FileNotFoundError:
+        return None
+
+
 def disk_root(cfg):
     """The configured disk only, recognised by UUID. Any other volume at the same path is refused."""
+    if disk_quarantined():
+        return None
     if cfg.get("disk_test_root"):
         root = Path(cfg["disk_test_root"])
     else:
@@ -294,6 +310,32 @@ def discover_roots(cfg):
             seen.add(spec["name"])
             roots.append({**spec, "path": os.path.expanduser(spec.get("path", ""))})
     return roots
+
+
+def available_roots(cfg, disk):
+    """Roots whose source can be read now, by name. A root absent here (folder moved off a glob, volume not mounted)
+    keeps its rows and its packs: it is waited for, never taken as deleted, and nothing is read or packed for it."""
+    out = {}
+    for root in discover_roots(cfg):
+        if root.get("skip_known"):
+            if not disk:
+                continue
+            root["path"] = str(disk)
+        elif root.get("path") and not os.path.exists(root["path"]):
+            continue
+        out[root["name"]] = root
+    return out
+
+
+def report_unavailable(db, roots):
+    """Log each root that has current rows but no readable source, once when it becomes unavailable."""
+    known = {r[0] for r in db.execute("SELECT DISTINCT root FROM files WHERE gone_at IS NULL")}
+    waiting = sorted(known - set(roots))
+    before = set(kv_get(db, "unavailable_roots", []) or [])
+    for name in waiting:
+        if name not in before:
+            log("root_unavailable", root=name)
+    kv_set(db, "unavailable_roots", waiting)
 
 
 def is_git_with_commits(path):
@@ -540,16 +582,21 @@ def source_path(root, rel, disk):
     return os.path.join(root["path"], rel)
 
 
-def snapshot_live_db(cfg, db, disk, root, row):
+def snapshot_live_db(cfg, db, disk, base, row):
     """A consistent image of a database in use, read page by page inside one read transaction, so nothing blocks the writer."""
-    base = {r["name"]: r for r in discover_roots(cfg)}[root]
+    root = base["name"]
     full = os.path.join(base["path"], row["rel"])
     gh_every = cfg.get("db_github_hours", 168) * 3600
     gh_due = now() - kv_get(db, f"dbgh:{root}:{row['rel']}", 0) >= gh_every
     name = f"{stamp()}-db-{safe_name(root)}-{os.getpid()}-{kv_next(db)}"
     clear, enc = sinks_for(cfg, disk, "raw", root, name, ".sqlite3.gz", encrypt=gh_due)
     out = gzip.GzipFile(fileobj=Tee([s for s in (clear, enc) if s]), mode="wb", compresslevel=3, mtime=0, filename="")
-    proc = subprocess.Popen(["/usr/bin/sqlite3", "-readonly", "-batch", full, "SELECT hex(data) FROM sqlite_dbpage ORDER BY pgno;"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1 << 16)
+    # A WAL database that every writer has closed has no -wal and no -shm left, and a read-only open cannot create the
+    # -shm it asks for: error 14 on every pass (348 databases on 2026-11-17). With no -wal the file is whole: read it as it is.
+    quiet = not os.path.exists(full + "-wal")
+    before = os.stat(full).st_mtime_ns
+    target = "file:" + urllib.parse.quote(full) + "?immutable=1" if quiet else full
+    proc = subprocess.Popen(["/usr/bin/sqlite3", "-readonly", "-batch", target, "SELECT hex(data) FROM sqlite_dbpage ORDER BY pgno;"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1 << 16)
     digest, size, count = hashlib.sha256(), 0, 0
     for line in proc.stdout:
         page = bytes.fromhex(line.strip())
@@ -561,6 +608,8 @@ def snapshot_live_db(cfg, db, disk, root, row):
             beat()
     err = proc.stderr.read()
     rc = proc.wait()
+    if quiet and rc == 0 and (os.path.exists(full + "-wal") or os.stat(full).st_mtime_ns != before):
+        rc, err = 1, "written while it was read without a lock: not a usable image, the next pass reads it again"
     out.close()
     for sink in (clear, enc):
         if sink:
@@ -662,13 +711,16 @@ def pending_groups(db):
     return groups
 
 
-def build_due_packs(cfg, db, disk):
+def build_due_packs(cfg, db, disk, roots=None):
+    roots = available_roots(cfg, disk) if roots is None else roots
     min_bytes, max_wait = cfg.get("pack_min_bytes", 200_000_000), cfg.get("pack_max_wait_s", 3600)
-    order = {r["name"]: i for i, r in enumerate(discover_roots(cfg))}
+    order = {name: i for i, name in enumerate(roots)}
     groups = sorted(pending_groups(db).items(), key=lambda kv: order.get(kv[0][0], 999))
     for (root, kind), rows in groups:
         if on_low_battery():
             return
+        if root not in roots:  # source unreadable now: an empty pack would be recorded on every pass
+            continue
         total = sum(r["size"] for r in rows)
         oldest = min((r["last_hashed"] or 0) for r in rows)
         if total < min_bytes and now() - oldest < max_wait:
@@ -689,14 +741,25 @@ def build_due_packs(cfg, db, disk):
             build_pack(cfg, db, disk, root, kind, batch)
 
 
-def snapshot_due_dbs(cfg, db, disk):
-    if not disk:
-        return  # shortcut: a database image is too large for the internal disk, it waits for the external one
+def snapshot_due_dbs(cfg, db, disk, roots=None):
+    roots = available_roots(cfg, disk) if roots is None else roots
     every = cfg.get("db_snapshot_hours", 24) * 3600
+    gh_every = cfg.get("db_github_hours", 168) * 3600
     for row in db.execute("SELECT * FROM files WHERE klass='live' AND gone_at IS NULL").fetchall():
+        if row["root"] not in roots:  # moved or not mounted: looked up by name, it used to stop the whole pass
+            continue
         last = kv_get(db, f"dbmtime:{row['root']}:{row['rel']}")
         if now() - (row["last_hashed"] or 0) >= every and last != row["mtime_ns"]:
-            if snapshot_live_db(cfg, db, disk, row["root"], row):
+            if not disk:
+                # Disk away or quarantined: no daily image, but the weekly encrypted one still goes to GitHub through
+                # the outbox, or a live database would have no second copy at all (2026-11-10 to 18). The image is
+                # never larger than the file, so the file's size is the room it needs above the floor.
+                if now() - kv_get(db, f"dbgh:{row['root']}:{row['rel']}", 0) < gh_every:
+                    continue
+                if free_bytes(STATE) - (row["size"] or 0) < cfg.get("internal_floor_bytes", 13_500_000_000):
+                    log("queue_local", root=row["root"], rel=row["rel"], reason="no disk and no internal room for a database image")
+                    continue
+            if snapshot_live_db(cfg, db, disk, roots[row["root"]], row):
                 kv_set(db, f"dbmtime:{row['root']}:{row['rel']}", row["mtime_ns"])
 
 
@@ -800,8 +863,8 @@ def feed(reader, sink):
 class GitHub:
     """Releases over the REST API. The token never appears in a command line or in a log."""
 
-    def __init__(self, cfg):
-        self.cfg, self.repo = cfg, cfg["repo"]
+    def __init__(self, cfg, repo=None):
+        self.cfg, self.repo = cfg, repo or backup_repo(cfg)
 
     def token(self):
         return subprocess.run([self.cfg["gh_bin"], "auth", "token"], capture_output=True, text=True, timeout=30, check=True).stdout.strip()
@@ -907,9 +970,26 @@ class DirBackend:
     def open_asset(self, asset_id):
         return subprocess.Popen(["/bin/cat", asset_id], stdout=subprocess.PIPE)
 
+    repo = None
 
-def backend(cfg):
-    return DirBackend(cfg) if cfg.get("github_test_dir") else GitHub(cfg)
+
+def backup_repo(cfg):
+    """Where new encrypted packs go. Kept apart from cfg["repo"], the research repository that phi_repo.py publishes."""
+    return cfg.get("backup_repo") or cfg["repo"]
+
+
+def pack_repo(cfg, pack):
+    """The repository that holds a pack's assets. Packs uploaded before backup_repo existed went to cfg["repo"]."""
+    repo = pack["gh_repo"] if "gh_repo" in pack.keys() else None
+    return repo or cfg["repo"]
+
+
+def gh_repos(cfg):
+    return list(dict.fromkeys([cfg["repo"], backup_repo(cfg)]))
+
+
+def backend(cfg, repo=None):
+    return DirBackend(cfg) if cfg.get("github_test_dir") else GitHub(cfg, repo)
 
 
 def verify_github_pack(cfg, db, gh, row, assets):
@@ -955,7 +1035,9 @@ def upload_pending(cfg, db, disk):
             local = {v["name"]: p for p, v in pack_row_volumes(row, disk, "enc")}
             if any(p is None or not p.exists() for p in local.values()):
                 continue  # on the disk, which is away: try again when it returns
-            release = gh.release_for(db) if not row["gh_tag"] else gh.api("GET", f"/releases/tags/{row['gh_tag']}")
+            # A pack started on another repository (the public one, before backup_repo) is sent again in full here.
+            same = row["gh_tag"] and getattr(gh, "repo", None) in (None, pack_repo(cfg, row))
+            release = gh.api("GET", f"/releases/tags/{row['gh_tag']}") if same else gh.release_for(db)
             assets = {a["name"]: a for a in gh.assets(release["id"])}
             for volume in json.loads(row["enc_volumes"]):
                 asset = assets.get(volume["name"])
@@ -965,7 +1047,7 @@ def upload_pending(cfg, db, disk):
                 if not asset:
                     assets[volume["name"]] = gh.upload(release["id"], local[volume["name"]], volume["name"])
                     beat()
-            db.execute("UPDATE packs SET gh_state='uploaded', gh_tag=?, gh_assets=? WHERE name=?", (release.get("tag_name"), json.dumps({v["name"]: assets[v["name"]]["id"] for v in json.loads(row["enc_volumes"])}), row["name"]))
+            db.execute("UPDATE packs SET gh_state='uploaded', gh_tag=?, gh_assets=?, gh_repo=? WHERE name=?", (release.get("tag_name"), json.dumps({v["name"]: assets[v["name"]]["id"] for v in json.loads(row["enc_volumes"])}), getattr(gh, "repo", None), row["name"]))
             ok, problems = verify_github_pack(cfg, db, gh, row, assets)
             if not ok:
                 raise OSError("verification: " + ", ".join(problems))
@@ -996,7 +1078,7 @@ def write_index(cfg, db, disk):
         for row in db.execute(query):
             fh.write(json.dumps(dict(row)) + "\n")
     os.replace(tmp, index)
-    packs = [dict(r) for r in db.execute("SELECT name,kind,root,created,n_files,bytes_in,clear_dir,clear_volumes,enc_dir,enc_volumes,disk_clear,disk_enc,gh_state,gh_tag,gh_assets,verified_at FROM packs")]
+    packs = [dict(r) for r in db.execute("SELECT name,kind,root,created,n_files,bytes_in,clear_dir,clear_volumes,enc_dir,enc_volumes,disk_clear,disk_enc,gh_state,gh_tag,gh_assets,gh_repo,verified_at FROM packs")]
     replace_with(lambda path: path.write_text(json.dumps(packs)), STATE / "packs.json")
 
     def write_versions(path):  # older versions stay in their packs: this list says where, without the state database
@@ -1048,10 +1130,13 @@ def build_status(cfg, db, disk):
     unstable = sum((kv_get(db, f"scan:{r['name']}", {}) or {}).get("unstable", 0) for r in roots)
     failures = db.execute("SELECT COUNT(*) FROM packs WHERE last_error IS NOT NULL").fetchone()[0]
     missing = kv_get(db, "missing", {"count": 0, "by_root": {}})
-    out = ["<!-- Generated by phi_backup.py. Do not edit by hand. -->\n", "# Backup status\n", f"Written {iso(now())}. Disk: {'connected, UUID checked' if disk else 'NOT CONNECTED'}.\n"]
+    out = ["<!-- Generated by phi_backup.py. Do not edit by hand. -->\n", "# Backup status\n", f"Written {iso(now())}. Disk: {'connected, UUID checked' if disk else ('QUARANTINED, nothing is read or written there: ' + disk_quarantined() if disk_quarantined() else 'NOT CONNECTED')}.\n"]
     verdict = "All current files have two verified copies." if missing_two == 0 and t["n"] else f"NOT COMPLETE: {missing_two:,} of {t['n']:,} current files do not yet have two verified copies."
     out.append(f"**{verdict}**\n")
     out.append(f"- Found: {t['n']:,} files, {gb(t['bytes'])}\n- Verified on the disk: {t['disk_n']:,} files, {gb(t['disk_b'])}\n- Verified on GitHub by download and decryption: {t['gh_n']:,} files, {gb(t['gh_b'])}\n- Not yet in a pack: {t['no_pack']:,}\n- Still changing, waiting to settle: {unstable:,}\n- Listed in a repository manifest but gone from the source (MISSING, no copy claimed): {missing.get('count', 0):,}\n- Packs with an error being retried: {failures}\n")
+    waiting_roots = kv_get(db, "unavailable_roots", []) or []
+    if waiting_roots:
+        out.append(f"- Sources not readable now (moved, or volume not mounted), rows and packs kept: {', '.join(f'`{n}`' for n in waiting_roots)}\n")
     out.append("| Source | Investigation | Files | Size | On disk | On GitHub | Waiting | Missing | Last pack | Last GitHub check |\n|---|---|---:|---:|---:|---:|---:|---:|---|---|")
     for root in roots:
         c = counts.get(root["name"], {})
@@ -1189,7 +1274,7 @@ def open_for_restore(source, pack, disk, identity, cfg):
     if source == "disk":
         threading.Thread(target=feed, args=(ConcatReader(paths), proc.stdin), daemon=True).start()
     else:
-        gh = backend(cfg)
+        gh = backend(cfg, pack_repo(cfg, pack))
 
         def pump():
             try:  # whatever happens, close the pipe: age would wait for ever, and the restore with it
@@ -1243,24 +1328,20 @@ def pass_backup(cfg):
     if disk:
         write_recovery(cfg, disk)
     sync_git_bundles(cfg, disk)
-    for root in discover_roots(cfg):
+    roots = available_roots(cfg, disk)
+    report_unavailable(db, roots)
+    for root in roots.values():
         if on_low_battery():  # stop between two steps rather than be cut off while writing to a FAT32 disk
             log("skip", reason="low battery, stopping the pass")
             return
-        if root.get("skip_known"):
-            if not disk:
-                continue
-            root["path"] = str(disk)
-        elif root.get("path") and not os.path.exists(root["path"]):
-            continue
         try:
             scan_root(cfg, db, root, disk)
         except OSError as exc:
             log("scan_error", root=root["name"], error=type(exc).__name__)
     if disk:
         outbox_to_disk(cfg, db, disk)
-        snapshot_due_dbs(cfg, db, disk)
-    build_due_packs(cfg, db, disk)
+    snapshot_due_dbs(cfg, db, disk, roots)
+    build_due_packs(cfg, db, disk, roots)
     refresh_outputs(cfg, db, disk)
     kv_set(db, "last_backup", now())
 

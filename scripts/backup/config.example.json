@@ -10,5 +10,7 @@
   "identity": "~/.config/phi-backup/age-identity.txt",
   "upload_limit_bytes_per_s": 4000000,
   "roots": [{"name": "example", "path": "~/Projects/example"}],
-  "investigations": {"example": {"root": "example", "origin": "~/Projects/example", "auto": true, "min_hours": 1}}
+  "investigations": {"example": {"root": "example", "origin": "~/Projects/example", "auto": true, "min_hours": 1}},
+  "backup_repo": "<owner>/<private backup repository>",
+  "repo_publish": true
 }

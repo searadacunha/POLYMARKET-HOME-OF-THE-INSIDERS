@@ -212,33 +212,61 @@ def mirror_to_disk(cfg, db, disk, clone):
     core.log("exported", head=head[:7], failures=failures)
 
 
-def registry_and_missing(cfg, db, clone):
+class CommittedTree:
+    """Files of one commit, read from the object store: the clone's branch, index and working files are not touched."""
+
+    def __init__(self, clone, ref):
+        self.clone, self.ref = clone, ref
+
+    def show(self, rel):
+        out = subprocess.run(["git", "-C", str(self.clone), "show", f"{self.ref}:{rel}"], capture_output=True)
+        return out.stdout if out.returncode == 0 else None
+
+    def dirs(self, rel):
+        out = git(self.clone, "ls-tree", "-d", "--name-only", f"{self.ref}:{rel}", check=False)
+        return sorted(out.splitlines())
+
+
+class WorkingTree:
+    def __init__(self, clone):
+        self.clone = clone
+
+    def show(self, rel):
+        path = self.clone / rel
+        return path.read_bytes() if path.is_file() else None
+
+    def dirs(self, rel):
+        return sorted(p.name for p in (self.clone / rel).iterdir() if p.is_dir())
+
+
+def registry_and_missing(cfg, db, clone, tree=None):
     """Investigations still running, and files that a repository manifest lists but the source no longer has."""
+    tree = tree or WorkingTree(clone)
     registry, by_root, total, samples = [], {}, 0, []
-    for inv_dir in sorted((clone / "investigations").iterdir()):
-        status = inv_dir / "STATUS.md"
-        if not status.exists():
+    for name in tree.dirs("investigations"):
+        inv_dir = Path("investigations") / name
+        status = tree.show(f"{inv_dir}/STATUS.md")
+        if status is None:
             continue
-        state = re.search(r"^state: (\S+)", status.read_text(), re.M)
-        spec = cfg.get("investigations", {}).get(inv_dir.name, {})
+        state = re.search(r"^state: (\S+)", status.decode("utf-8", "replace"), re.M)
+        spec = cfg.get("investigations", {}).get(name, {})
         origin = os.path.expanduser(spec.get("origin", ""))
         if state and state.group(1) == "IN_PROGRESS":
             reports = len(list(Path(origin).glob("reports/*.md"))) if origin else 0
             last = db.execute("SELECT MAX(mtime_ns) FROM files WHERE root=?", (spec.get("root", ""),)).fetchone()[0] or 0
-            registry.append({"id": inv_dir.name, "state": state.group(1), "reports": reports, "last_change": last / 1e9, "origin": spec.get("origin")})
-        manifest_path = inv_dir / "data_manifest.json"
-        if not manifest_path.exists() or not origin or not os.path.isdir(origin):
+            registry.append({"id": name, "state": state.group(1), "reports": reports, "last_change": last / 1e9, "origin": spec.get("origin")})
+        manifest = tree.show(f"{inv_dir}/data_manifest.json")
+        if manifest is None or not origin or not os.path.isdir(origin):
             continue
-        paths = [e["path"] for e in json.loads(manifest_path.read_text())["files"] if "size" in e and e.get("status") in ("imported", "local_only", "refused", "duplicate") and "files" not in e]
-        hashes = inv_dir / "local_only_hashes.sha256.gz"
-        if hashes.exists():
-            with gzip.open(hashes, "rt") as fh:
-                paths += [line.split("  ", 1)[1].rstrip("\n") for line in fh if "  " in line]
+        paths = [e["path"] for e in json.loads(manifest)["files"] if "size" in e and e.get("status") in ("imported", "local_only", "refused", "duplicate") and "files" not in e]
+        hashes = tree.show(f"{inv_dir}/local_only_hashes.sha256.gz")
+        if hashes is not None:
+            paths += [line.split("  ", 1)[1].rstrip("\n") for line in gzip.decompress(hashes).decode("utf-8", "replace").splitlines() if "  " in line]
         gone = [p for p in paths if not os.path.lexists(os.path.join(origin, p))]
         if gone:
-            by_root[spec.get("root", inv_dir.name)] = len(gone)
+            by_root[spec.get("root", name)] = len(gone)
             total += len(gone)
-            samples += [f"{inv_dir.name}/{p}" for p in gone[:20]]
+            samples += [f"{name}/{p}" for p in gone[:20]]
         core.beat()
     core.kv_set(db, "pending_registry", registry)
     core.kv_set(db, "missing", {"count": total, "by_root": by_root, "samples": samples[:200]})
@@ -281,6 +309,13 @@ def pass_repo(cfg):
             mirror_to_disk(cfg, db, disk, clone)
         except (OSError, subprocess.SubprocessError) as exc:
             core.log("mirror_error", error=type(exc).__name__)
+    if not cfg.get("repo_publish", True):
+        # Watch only: fetch, then read origin/main from the object store. Nothing is merged, published or pushed, and
+        # the clone's branch, index and uncommitted files stay as they are (they blocked every pass from 2026-11-04).
+        git(clone, "fetch", "-q", "origin")
+        registry_and_missing(cfg, db, clone, CommittedTree(clone, "origin/main"))
+        core.log("repo_watch", head=git(clone, "rev-parse", "--short", "origin/main"))
+        return
     if not clean_main(clone):
         return
     open_ids = merge_prs(cfg, db, clone)

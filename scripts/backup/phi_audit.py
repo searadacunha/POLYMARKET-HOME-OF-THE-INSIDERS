@@ -106,7 +106,7 @@ def check_github(cfg, gh, pack, assets):
                 if not asset or asset.get("state") != "uploaded" or asset.get("size") != volume["size"]:
                     errors.append(f"asset absent: {volume['name']}")
                     return
-                download = gh.open_asset(asset["id"])
+                download = asset["_gh"].open_asset(asset["id"])
                 digest = hashlib.sha256()
                 for chunk in iter(lambda: download.stdout.read(core.CHUNK), b""):
                     digest.update(chunk)
@@ -230,7 +230,12 @@ def run(cfg, out, github=True):
     on_gh, bad_gh, errors_gh = {}, set(), []
     if github:
         gh = core.backend(cfg)
-        assets = {a["name"]: a for release in gh.releases() for a in gh.assets(release["id"])}
+        assets = {}
+        for repo in core.gh_repos(cfg):  # packs from before backup_repo stay in cfg["repo"]
+            b = core.backend(cfg, repo)
+            for release in b.releases():
+                for a in b.assets(release["id"]):
+                    assets.setdefault(a["name"], {**a, "_gh": b})
         on_gh, bad_gh, errors_gh = check_location(packs, expected, out / "github", lambda p: check_github(cfg, gh, p, assets))
     seen = {(r["root"], r["rel"]) for r in rows}
     # What the backup holds and the Mac no longer has: not lost if it can be read, lost if it cannot.
