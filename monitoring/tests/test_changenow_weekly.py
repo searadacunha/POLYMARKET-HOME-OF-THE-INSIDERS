@@ -11,10 +11,11 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from phi_monitor import net                                                                    # noqa: E402
-from changenow_weekly import analyse, chainio as io, collect, registry, report, trace          # noqa: E402
+from changenow_weekly import analyse, chainio as io, collect, reconcile, registry, report, trace  # noqa: E402
 from changenow_weekly import polymarket as pm                                                  # noqa: E402
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
+RELAY_DEPOSITS = json.loads((FIX / "relay_erc20_deposits_2026_W46.json").read_text())["cases"]
 A, B, C, W, Q = ("0x" + c * 40 for c in "abcde")
 SOURCE = "0xf2020cbfc13fd5d4cb2da0ff8ae2d2c093c1c423"
 SOLVER = "0xf70da97812cb96acdf810712aa562db8dfa3dbef"
@@ -485,9 +486,8 @@ class WithdrawalSenders(unittest.TestCase):
 
 class SecondReading(unittest.TestCase):
     def test_a_published_transfer_must_still_be_in_its_receipt(self):
-        from changenow_weekly import reconcile
         tx = TX(5)
-        receipt = dict(status="0x1", blockNumber=hex(700), blockHash="0x" + "b" * 64, logs=[log(pm.USDC_E, A, B, 250, 700, 3, tx)])
+        receipt = dict(transactionHash=tx, status="0x1", blockNumber=hex(700), blockHash="0x" + "b" * 64, logs=[log(pm.USDC_E, A, B, 250, 700, 3, tx)])
         ref = dict(chain=137, tx=tx, log_index=3, block=700, block_hash="0x" + "b" * 64, src=A, dst=B, token=pm.USDC_E, raw="250")
         self.assertEqual(reconcile.check_transfer(ref, {(137, tx): receipt}), "ok")
         self.assertIn("MISMATCH", reconcile.check_transfer(dict(ref, raw="251"), {(137, tx): receipt}))                 # another amount
@@ -495,6 +495,128 @@ class SecondReading(unittest.TestCase):
         self.assertIn("MISMATCH", reconcile.check_transfer(dict(ref, log_index=9), {(137, tx): receipt}))
         self.assertIn("MISMATCH", reconcile.check_transfer(ref, {(137, tx): dict(receipt, status="0x0")}))
         self.assertIn("not checked", reconcile.check_transfer(dict(ref, log_index=-2), {}))
+
+
+class RelayDeposits(unittest.TestCase):
+    """The 27 withdrawals of 2026-W46 enter Relay's shared escrow with RelayErc20Deposit(address,address,uint256,bytes32),
+    not with an ERC-20 Transfer. The fixture keeps the two real logs of each receipt: the deposit event and the token
+    movement that corroborates it. Altered copies use those same shapes."""
+
+    def cache(self, case, receipt=None):
+        return {(case["ref"]["chain"], case["ref"]["tx"]): receipt or case["receipt"]}
+
+    @staticmethod
+    def logs(case, mutate):
+        return [mutate(dict(one)) for one in case["receipt"]["logs"]]
+
+    def test_all_27_real_deposits_verify_by_their_own_abi(self):
+        self.assertEqual(len(RELAY_DEPOSITS), 27)
+        for case in RELAY_DEPOSITS:
+            self.assertEqual(reconcile.check_transfer(case["ref"], self.cache(case), (case["order"],)), "ok", case["event_id"])
+
+    def test_the_deposit_log_is_not_an_erc20_transfer(self):
+        case = RELAY_DEPOSITS[0]
+        deposit = next(one for one in case["receipt"]["logs"] if int(one["logIndex"], 16) == case["ref"]["log_index"])
+        self.assertIsNone(io.decode_transfer(deposit, 137))                          # the old check could only say "not a transfer"
+        decoded = io.decode_relay_deposit(deposit)
+        self.assertEqual((decoded["depositor"], decoded["token"], decoded["raw"], decoded["order"]),
+                         (case["ref"]["src"], case["ref"]["token"], int(case["ref"]["raw"]), case["order"]))
+
+    def test_a_deposit_without_a_correlated_order_is_a_mismatch(self):
+        case = RELAY_DEPOSITS[0]
+        self.assertIn("correlated Relay order", reconcile.check_transfer(case["ref"], self.cache(case)))
+
+    def test_an_altered_order_id_is_a_mismatch(self):
+        case = RELAY_DEPOSITS[0]
+        got = reconcile.check_transfer(case["ref"], self.cache(case), ("0x" + "f" * 64,))
+        self.assertIn("order", got)
+
+    def test_an_altered_deposit_amount_is_a_mismatch(self):
+        case = RELAY_DEPOSITS[0]
+
+        def bump(one):
+            if int(one["logIndex"], 16) == case["ref"]["log_index"]:
+                words = [one["data"][2:][i:i + 64] for i in range(0, len(one["data"][2:]), 64)]
+                words[2] = f"{int(words[2], 16) + 1:064x}"
+                one["data"] = "0x" + "".join(words)
+            return one
+
+        got = reconcile.check_transfer(case["ref"], self.cache(case, dict(case["receipt"], logs=self.logs(case, bump))), (case["order"],))
+        self.assertIn("Relay deposit differs", got)
+        self.assertIn("raw", got)
+
+    def test_an_altered_token_movement_no_longer_corroborates_the_deposit(self):
+        case = RELAY_DEPOSITS[0]
+
+        def bump(one):
+            if int(one["logIndex"], 16) != case["ref"]["log_index"]:
+                one["data"] = hex(int(one["data"], 16) + 1)
+            return one
+
+        got = reconcile.check_transfer(case["ref"], self.cache(case, dict(case["receipt"], logs=self.logs(case, bump))), (case["order"],))
+        self.assertIn("no matching token transfer", got)
+
+    def test_a_deposit_without_its_token_movement_is_a_mismatch(self):
+        case = RELAY_DEPOSITS[0]
+        only_deposit = [one for one in case["receipt"]["logs"] if int(one["logIndex"], 16) == case["ref"]["log_index"]]
+        got = reconcile.check_transfer(case["ref"], self.cache(case, dict(case["receipt"], logs=only_deposit)), (case["order"],))
+        self.assertIn("no matching token transfer", got)
+
+    def test_two_matching_token_movements_are_ambiguous(self):
+        case = RELAY_DEPOSITS[0]
+        move = next(one for one in case["receipt"]["logs"] if int(one["logIndex"], 16) != case["ref"]["log_index"])
+        duplicate = dict(move, logIndex=hex(int(move["logIndex"], 16) + 1000))
+        got = reconcile.check_transfer(case["ref"], self.cache(case, dict(case["receipt"], logs=case["receipt"]["logs"] + [duplicate])), (case["order"],))
+        self.assertIn("ambiguous Relay deposit", got)
+
+    def test_a_failed_transaction_is_a_mismatch(self):
+        case = RELAY_DEPOSITS[0]
+        got = reconcile.check_transfer(case["ref"], self.cache(case, dict(case["receipt"], status="0x0")), (case["order"],))
+        self.assertIn("transaction failed", got)
+
+    def test_a_receipt_of_another_transaction_is_a_mismatch(self):
+        case = RELAY_DEPOSITS[0]
+        got = reconcile.check_transfer(case["ref"], self.cache(case, dict(case["receipt"], transactionHash="0x" + "1" * 64)), (case["order"],))
+        self.assertIn("another transaction", got)
+
+    def test_a_receipt_of_another_chain_is_a_mismatch(self):
+        case = RELAY_DEPOSITS[0]
+        got = reconcile.check_transfer(case["ref"], self.cache(case, dict(case["receipt"], chainId="0x1")), (case["order"],))
+        self.assertIn("receipt chain", got)
+
+    def test_a_missing_receipt_is_unavailable_not_a_pass(self):
+        case = RELAY_DEPOSITS[0]
+        with mock.patch.object(io, "rpc", side_effect=net.SourceError("receipt not served")), mock.patch.object(reconcile.time, "sleep", lambda *_: None):
+            got = reconcile._safe_check(reconcile.check_transfer, case["ref"], {}, (case["order"],))
+        self.assertTrue(got.startswith("UNAVAILABLE"), got)
+
+    def test_the_escrow_log_must_be_a_relay_deposit_of_that_order(self):
+        case = RELAY_DEPOSITS[0]
+        hop = dict(case["ref"], kind="RELAY_ORDER", order=case["order"], fill_chain=1, fill_tx=TX(77),
+                   fill_raw=case["ref"]["raw"], fill_token=case["ref"]["token"])
+        paid = dict(hash=hop["fill_tx"], input="0x" + "0" * 8 + case["order"][2:], chainId="0x1")
+        with mock.patch.object(io, "rpc", lambda *a, **k: paid):
+            self.assertEqual(reconcile.check_relay(hop, self.cache(case)), "ok")
+            self.assertIn("order", reconcile.check_relay(dict(hop, order="0x" + "f" * 64), self.cache(case)))
+
+        def retarget(one):
+            if int(one["logIndex"], 16) == case["ref"]["log_index"]:
+                one["address"] = A                                          # a look-alike event outside the escrow
+            return one
+
+        got = reconcile.check_relay(hop, self.cache(case, dict(case["receipt"], logs=self.logs(case, retarget))))
+        self.assertIn("not a Relay deposit", got)
+
+    def test_a_native_escrow_log_is_read_by_its_own_abi(self):
+        order, depositor, raw = "0x" + "a" * 64, A, 10 ** 18
+        escrow = dict(address=io.RELAY_DEPOSITORY, topics=[io.RELAY_NATIVE_DEPOSIT], data="0x" + "0" * 24 + depositor[2:] + f"{raw:064x}" + order[2:],
+                      logIndex="0x5", blockNumber=hex(700), blockHash="0x" + "b" * 64, transactionHash=TX(9), removed=False)
+        receipt = dict(transactionHash=TX(9), status="0x1", blockNumber=hex(700), blockHash="0x" + "b" * 64, logs=[escrow])
+        hop = dict(chain=1, tx=TX(9), log_index=5, block=700, block_hash="0x" + "b" * 64, src=depositor, dst=io.RELAY_DEPOSITORY,
+                   token="native", raw=str(raw), order=order, fill_chain=1, fill_tx=TX(10))
+        paid = dict(hash=TX(10), input="0x" + "0" * 8 + order[2:], chainId="0x1")
+        with mock.patch.object(io, "rpc", lambda *a, **k: paid):
+            self.assertEqual(reconcile.check_relay(hop, {(1, TX(9)): receipt}), "ok")
 
 
 class Derivation(unittest.TestCase):

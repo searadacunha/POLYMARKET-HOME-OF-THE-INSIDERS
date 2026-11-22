@@ -522,10 +522,13 @@ def digest(path):
 
 
 def freeze(week):
-    """Seal a closed week whose second reading found no mismatch. Returns True when the week is sealed."""
+    """Seal a closed week whose second reading found no mismatch and no unavailable check. Returns True when sealed."""
     folder = OUT / "weeks" / week
     second = folder / "RECONCILIATION.json"
-    if json.loads((folder / "STATUS.json").read_text())["state"] != "CLOSED" or not second.exists() or json.loads(second.read_text())["mismatches"]:
+    if json.loads((folder / "STATUS.json").read_text())["state"] != "CLOSED" or not second.exists():
+        return False
+    reading = json.loads(second.read_text())
+    if reading["mismatches"] or reading.get("unavailable"):
         return False
     names = sorted(p.name for p in folder.iterdir() if p.is_file() and p.name != "SHA256SUMS")
     (folder / "SHA256SUMS").write_text("".join(f"{digest(folder / n)}  {n}\n" for n in names))

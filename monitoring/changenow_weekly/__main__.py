@@ -45,12 +45,26 @@ def main(argv=None):
         report.write(args.raw, one)
         second = reconcile.reconcile(one)
         (report.OUT / "weeks" / one / "RECONCILIATION.json").write_text(json.dumps(second, indent=1) + "\n")
+        if second["mismatches"] or second["unavailable"]:
+            print(f"{one}: remains PROVISIONAL: "
+                  f"{len(second['mismatches'])} mismatches, "
+                  f"{len(second['unavailable'])} unavailable")
+            return 1
+        state = json.loads((report.OUT / "weeks" / one / "STATUS.json").read_text())
+        blocks = state.get("blocks") or {}
+        if not blocks or not all(bool(v.get("closed")) for v in blocks.values()):
+            print(f"{one}: remains PROVISIONAL: chain coverage not closed")
+            return 0
         if report.freeze(one):
             print(f"{one} is frozen")
-        return 1 if second["mismatches"] else 0
+        return 0
 
     if args.command == "reconcile":
-        return 1 if reconcile.reconcile(week)["mismatches"] else 0
+        second = reconcile.reconcile(week)
+        (report.OUT / "weeks" / week / "RECONCILIATION.json").write_text(
+            json.dumps(second, indent=1) + "\n")
+        # Pure verification command: never freeze automatically.
+        return 1 if (second["mismatches"] or second["unavailable"]) else 0
     if not args.raw:
         parser.error("--raw is required for this command")
     if args.command == "update":
@@ -68,7 +82,7 @@ def main(argv=None):
         return publish(week)
     if args.command == "report":
         report.write(args.raw, week)
-        report.freeze(week)
+        print(f"{week}: offline report written; run independent reconciliation before freezing")
     return 0
 
 

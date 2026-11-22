@@ -15,6 +15,13 @@ from phi_monitor import net
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"   # ERC-20 Transfer(address,address,uint256)
 POL_LOG_TRANSFER = "0xe6497e3ee548a3372136af2fcb0696db31fc6cf20260707645068bd3fe97f3c4"  # native POL moves, Polygon only
 POL_SYSTEM = "0x0000000000000000000000000000000000001010"
+# Relay's escrow emits its own event, not an ERC-20 Transfer. The topics below are the keccak hashes of the named
+# signatures (checked against the deposits of 2026-W46): RelayErc20Deposit(address,address,uint256,bytes32) and
+# RelayNativeDeposit(address,uint256,bytes32). The depository is shared by every user, so the event's depositor field
+# and the token movement of the same transaction are what tie a deposit to one account.
+RELAY_DEPOSITORY = "0x4cd00e387622c35bddb9b4c962c136462338bc31"
+RELAY_ERC20_DEPOSIT = "0x49fed1d0b752ce30eee63c7a81133f3363b532fec5d4d7dd1ccfd005de4555e1"
+RELAY_NATIVE_DEPOSIT = "0x8032066556caf3967d8fec4ad22a2d9e1e9576556b2903a0fcd5b1fd201e3477"
 ZERO = "0x" + "0" * 40
 MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"
 ETHERSCAN = "https://api.etherscan.io/v2/api"
@@ -175,6 +182,30 @@ def decode_transfer(log, chain):
     if topics[0] == POL_LOG_TRANSFER and len(topics) == 4 and log["address"].lower() == POL_SYSTEM:
         return dict(base, token="native", src="0x" + topics[2][-40:], dst="0x" + topics[3][-40:], raw=int(log["data"][2:66], 16))
     return None
+
+
+def decode_relay_deposit(log):
+    """One RelayErc20Deposit of the escrow as a flat row, or None for any other log.
+    Strict shape: the escrow contract, exactly one topic (the event hash) and four data words
+    (depositor, token, amount, order id). A look-alike event elsewhere cannot pass for a deposit."""
+    topics = log.get("topics") or []
+    data = log.get("data") or ""
+    if (len(topics) != 1 or topics[0].lower() != RELAY_ERC20_DEPOSIT
+            or (log.get("address") or "").lower() != RELAY_DEPOSITORY or len(data) != 2 + 64 * 4):
+        return None
+    words = [data[2 + 64 * i:2 + 64 * (i + 1)] for i in range(4)]
+    return dict(depositor="0x" + words[0][-40:], token="0x" + words[1][-40:], raw=int(words[2], 16), order="0x" + words[3])
+
+
+def decode_native_relay_deposit(log):
+    """One RelayNativeDeposit of the escrow: depositor, amount, order id, in three data words."""
+    topics = log.get("topics") or []
+    data = log.get("data") or ""
+    if (len(topics) != 1 or topics[0].lower() != RELAY_NATIVE_DEPOSIT
+            or (log.get("address") or "").lower() != RELAY_DEPOSITORY or len(data) != 2 + 64 * 3):
+        return None
+    words = [data[2 + 64 * i:2 + 64 * (i + 1)] for i in range(3)]
+    return dict(depositor="0x" + words[0][-40:], token="native", raw=int(words[1], 16), order="0x" + words[2])
 
 
 def chunks(items, size):
