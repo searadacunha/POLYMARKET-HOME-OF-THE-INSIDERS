@@ -9,8 +9,10 @@ from functools import lru_cache
 
 from . import net
 
-EXCHANGES = ["0xe111180000d2663c0091e4f400237545b87b996b",   # CTF Exchange V2
-             "0xe2222d279d744050d28e00520010520000310f59"]   # NegRisk Exchange V2
+EXCHANGES = ["0xe111180000d2663c0091e4f400237545b87b996b",   # CTF Exchange
+             "0xe2222d279d744050d28e00520010520000310f59",   # Neg Risk CTF Exchange
+             "0xe3333700ca9d93003f00f0f71f8515005f6c00aa"]   # ExchangeV3 of Polymarket Protocol V2: same OrderFilled event; about 1 % of
+                                                             # the fills on 2026-11-14, new markets move to it from 2026-11-23
 # keccak256("OrderFilled(bytes32,address,address,uint8,uint256,uint256,uint256,uint256,bytes32,bytes32)")
 ORDER_FILLED = "0xd543adfd945773f1a62f74f0ee55a5e3b9b1a28262980ba90b1a89f2ea84d8ee"
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"  # ERC-20 Transfer(address,address,uint256)
@@ -56,12 +58,19 @@ def block_ts(number):
     return int(net.rpc("eth_getBlockByNumber", [hex(number), False])["timestamp"], 16)
 
 
-def fills(from_block, to_block):
-    """All fills of the exchanges in [from_block, to_block], in chain order. Block times are filled in when the node omits them."""
+def fills(from_block, to_block, bad=None):
+    """All fills of the exchanges in [from_block, to_block], in chain order. Block times are filled in when the node omits them.
+    With a list as `bad`, a log that cannot be decoded is appended to it instead of raising: the caller journals it, and one
+    strange log no longer stops the feed at the same block on every restart."""
     logs = net.rpc("eth_getLogs", [{"fromBlock": hex(from_block), "toBlock": hex(to_block), "address": EXCHANGES, "topics": [ORDER_FILLED]}])
     out, times = [], {}
     for log in logs:
-        f = decode_fill(log)
+        try:
+            f = decode_fill(log)
+        except ValueError as e:
+            if bad is None:
+                raise
+            bad.append({"tx": log.get("transactionHash"), "log_index": log.get("logIndex"), "why": str(e)[:120]}); continue
         if f is None:
             continue
         if f["ts"] is None:
@@ -115,17 +124,35 @@ def safe_owners(proxy):
 
 
 def account_kind(address, block=None):
-    """Behavioural description of a payer: code present, outgoing transaction count. Never a name, never a person.
-    With a block number, the count is read as of that block when a node serves the old state; otherwise the latest count is used
-    and flagged, because a count read today is not what an observer saw then."""
-    code = net.rpc("eth_getCode", [address, "latest"])
-    as_of = "latest"
-    if block is not None:
-        try:
-            nonce = int(net.rpc("eth_getTransactionCount", [address, hex(block)], urls=WIDE_RPC), 16); as_of = block
-        except net.SourceError:
-            nonce = int(net.rpc("eth_getTransactionCount", [address, "latest"]), 16)
-    else:
-        nonce = int(net.rpc("eth_getTransactionCount", [address, "latest"]), 16)
-    kind = "mint" if address.lower() == ZERO else ("contract" if code not in ("0x", "0x0") else ("high_volume_key" if nonce >= 1000 else "key"))
-    return {"address": address.lower(), "kind": kind, "nonce": nonce, "nonce_as_of": as_of}
+    """Behavioural payer class using state from the SAME block when historical.
+
+    Historical RPC gaps fail closed as 'unknown'. A present-day code/nonce is
+    not evidence of what existed at the funding transfer. No label is identity.
+    A None block explicitly means a present-day (non-historical) lookup.
+    """
+    address = address.lower()
+    if block is not None and (isinstance(block, bool) or not isinstance(block, int) or block < 0):
+        raise ValueError("block must be a nonnegative integer")
+    as_of = block if block is not None else "latest"
+    if address == ZERO:
+        return {"address": address, "kind": "mint", "nonce": 0, "nonce_as_of": as_of,
+                "code_as_of": as_of}
+    tag = hex(block) if block is not None else "latest"
+    kw = {"urls": WIDE_RPC} if block is not None else {}
+    try:
+        code = net.rpc("eth_getCode", [address, tag], **kw)
+        raw_nonce = net.rpc("eth_getTransactionCount", [address, tag], **kw)
+        if not isinstance(code, str) or not code.startswith("0x") or not isinstance(raw_nonce, str):
+            raise ValueError("malformed account state")
+        nonce = int(raw_nonce, 16)
+        if nonce < 0:
+            raise ValueError("negative nonce")
+    except (net.SourceError, ValueError, TypeError):
+        if block is None:
+            raise  # a broken live lookup must not look like a valid account
+        return {"address": address, "kind": "unknown", "nonce": None,
+                "nonce_as_of": None, "code_as_of": None,
+                "unresolved": "historical_state_unavailable"}
+    kind = "contract" if code not in ("0x", "0x0") else ("high_volume_key" if nonce >= 1000 else "key")
+    return {"address": address, "kind": kind, "nonce": nonce,
+            "nonce_as_of": as_of, "code_as_of": as_of}

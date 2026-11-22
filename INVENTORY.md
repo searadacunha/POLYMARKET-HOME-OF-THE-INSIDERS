@@ -95,6 +95,32 @@ Generated from each `STATUS.md` and manifest. An id is a folder `investigations/
 - **Links with other investigations**: Refines `ballon-dor-wallets` and corrects points in `ballon-dor-flow-trace`. Starting point of `changenow-outflows`.
 - **Data**: 126 files published (10.3 MB), 0 duplicates pointing to another investigation, 1044 files NOT archived (25.4 MB), 0 refused by the scan.
 
+## collective-exposure-falsification
+
+- **Title**: Falsification of collective exposure shifts (mission 5)
+- **Original location**: `~/Projects/Polymarket-collective-falsification-20261117`
+- **Actual state**: Done
+- **Last commit and version**: no git; protocol frozen 2026-11-17 14:01:31 UTC, PROTOCOL.lock fb2d486a
+- **Snapshot**: 2026-11-17T15:16:50Z
+- **Objective**: Test out of sample whether collective shifts of real exposure predict outcomes beyond price, public market information and individual shifts.
+- **Conclusions**: `UNDERPOWERED`: no advantage demonstrated, absence not proven. No tradeable edge is supported.
+- **Limits**: The power gate G1 failed: only an effect of the STRONG injected size is excluded. M4 (funding links) could not be tested (8 linked units, 30 needed). Fills only, closed markets under 1 M USD volume, no order book. See `sources/FALSIFICATION_REPORT.md` sections 10 and 12.
+- **Links with other investigations**: Detector and ledger from `investigation/collective-exposure-shifts` (PR #82, missions 3 and 4); execution replay in mission 6 (same PR).
+- **Data**: 106 files published (6.1 MB), 0 duplicates pointing to another investigation, 22229 files NOT archived (2,736.2 MB), 0 refused by the scan.
+
+## collective-exposure-shifts
+
+- **Title**: Collective exposure shifts on Polymarket, tested out of sample
+- **Original location**: `/Volumes/VERBATIM HD/phi-x (working machine, collected tapes)`
+- **Actual state**: Done
+- **Last commit and version**: investigation/collective-exposure-shifts, after the replication run
+- **Snapshot**: 2026-11-16T21:52:23Z
+- **Objective**: Test whether several wallets raising their net exposure to the same outcome inside one hour predicts that outcome better than the price, and whether any such edge survives execution. The Iran / 28 February 2026 cohort only suggests the hypothesis and is excluded from every rate.
+- **Conclusions**: - No excess over the price for collective exposure shifts: −0.23 point on the primary sample (p = 0.567) and −1.58 points on the replication (p = 0.745); TEST is negative in both (−0.2 and −4.3 points). - No advantage over naive buy consensus, a single wallet's shift, a within-market placebo at the same price, or the variant that keeps two-sided wallets. - Not executable: −0.0023 per share at zero cost on the primary sample and −0.0158 on the replication, with no break-even slippage in either. The historical order book is not archived, so these are gross readings. - The verified 28 February figure (20/36) reproduces exactly, but rests on a censored tape. - Financially linked collective shifts are UNRESOLVED, not refuted: no funding graph was built at this scale.
+- **Limits**: - 129 alerts in 97 events, 16 in TEST: a small edge (under about 5 points) is not excluded. - Fills only: splits, merges, redemptions and conversions are invisible, so exposure is an upper bound on inventory. - No archived order book: entry price is the last executed price plus a declared slippage grid; fees and gas excluded, which makes the negative result optimistic. - Markets of 1 M USD volume and above are excluded by the sample rule; that tail is where large coordinated positions would sit. - The population inherits the 13 November 2026 exclusions without re-auditing them.
+- **Links with other investigations**: - README.md, analysis_plan.md, FINDINGS.md, amendements/001, amendements/002 - results/tests.json, results/tables.json, results/feb28_recheck.json, results/interval_reading.json - research_notes/independent-forensic-audit-2026-11-08 (archived tape and audit) - research_notes/early-detection-2026-11-13 (population and labels)
+- **Data**: 0 files published (0.0 MB), 0 duplicates pointing to another investigation, 3 files NOT archived (1,262.8 MB), 0 refused by the scan.
+
 ## corpus-historique
 
 - **Title**: The lost Polymarket corpus: what remains
@@ -107,6 +133,19 @@ Generated from each `STATUS.md` and manifest. An id is a folder `investigations/
 - **Limits**: A note is a memory, not evidence. Several notes already correct other notes. Cite no figure from here without replaying it. The notes themselves are unpublished, only their hashes are in the manifest.
 - **Links with other investigations**: Hub `f2020` comes back in `changenow-polymarket`. The first report of `maduro-iran` records the same loss.
 - **Data**: 0 files published (0.0 MB), 0 duplicates pointing to another investigation, 81 files NOT archived (0.3 MB), 0 refused by the scan.
+
+## counterparty-network
+
+- **Title**: Counterparty execution graph and C7 archival reconciliation
+- **Original location**: `Existing published C7 archive and public V2 protocol documentation`
+- **Actual state**: In progress
+- **Last commit and version**: initial independent follow-up 2026-11-16
+- **Snapshot**: none
+- **Objective**: Build an independently authored, point-in-time framework for executed counterparty networks and check whether such structures can eventually provide a tradeable signal beyond price.
+- **Conclusions**: The C7 archival relationship is arithmetically reproducible. Real V2 maker-taker observations can supply edges that are different from source-of-funds links. These observations do not yet show market-predictive value.
+- **Limits**: The C7 CSV is a curated archive rather than freshly independently decoded receipts. There is no matched random-market control, no identification of informed traders, and no verified trading alpha. External research results are discussed only with provenance.
+- **Links with other investigations**: The findings, external-source review and prospective test plan are inside this investigation folder.
+- **Data**: 0 files published (0.0 MB), 0 duplicates pointing to another investigation, 0 files NOT archived (0.0 MB), 0 refused by the scan.
 
 ## edge-polymarket
 
