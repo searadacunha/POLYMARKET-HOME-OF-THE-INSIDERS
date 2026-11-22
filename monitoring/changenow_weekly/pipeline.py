@@ -28,7 +28,7 @@ def unique_rows(store):
 def nonces(chain, addresses):
     """Latest transaction count of many addresses, by JSON-RPC batch. Raises when no endpoint serves a batch."""
     out = {}
-    for part in io.chunks(sorted(addresses), 40):
+    for part in io.chunks(sorted(addresses), io.BATCH.get(chain, 40)):
         time.sleep(0.12)
         for url in io.CHAINS[chain]["state"]:
             try:

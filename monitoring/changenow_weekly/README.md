@@ -26,7 +26,7 @@ Without `ETHERSCAN_API_KEY`, native transfers on Ethereum are not read and `COVE
 
 ## Every six hours
 
-- GitHub: [`.github/workflows/changenow-weekly.yml`](../../.github/workflows/changenow-weekly.yml) runs `update`, the tests and `verify`, then pushes `reports/changenow` to the branch `data/changenow-weekly` and opens a pull request. It never pushes to `main`. It needs the repository secret `ETHERSCAN_API_KEY` and stops without publishing when the secret is missing. Each run reads the week again from its first block.
+- GitHub: no scheduled workflow is installed in this repository. The six-hourly job written with this module (read, test, verify, push `reports/changenow` to a data branch and open a pull request, never to `main`) was left out when the module was first published with the withdrawal census of [`research_notes/changenow-withdrawals-2026-11-22`](../../research_notes/changenow-withdrawals-2026-11-22/); adding it is a separate decision.
 - Locally on macOS: `local/update.sh` does the same from a checkout and pushes nothing. `sh local/install_launchd.sh [env file]` registers it every six hours; run that installer yourself.
 
 ## Files

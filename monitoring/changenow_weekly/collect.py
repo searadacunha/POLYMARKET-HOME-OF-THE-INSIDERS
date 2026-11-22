@@ -159,7 +159,11 @@ def native_lists(store, chain, blocks, active, say=print):
     return dict(read=(blocks["first"], blocks["last"]), rows=len(unique), per_address=counts)
 
 
-def dependent_stream(store, chain, stream, blocks, addresses, side, tokens=None, native=False, say=print, size=150):
+DEPENDENT_SIZE = {}         # addresses named in one filter, by chain; unset chains use 150. A caller may raise it for a node
+                            # measured to accept more (tenderly's Polygon gateway served 1,500 on 2026-11-22)
+
+
+def dependent_stream(store, chain, stream, blocks, addresses, side, tokens=None, native=False, say=print, size=None):
     """Transfers from (`side='src'`) or to (`side='dst'`) a derived address set, over the whole week, replacing the last read.
     An address whose transfers alone exceed what a node serves is set aside and returned in `heavy`, never silently dropped.
     On a chain with a `by_contract` node the token list is cut into the groups that node accepts, each read with larger
@@ -168,6 +172,7 @@ def dependent_stream(store, chain, stream, blocks, addresses, side, tokens=None,
     rows, heavy, calls = [], [], 0
     wide = io.CHAINS[chain].get("by_contract") if tokens and not native else None
     groups = [list(g) for g in io.chunks(sorted(tokens), wide["contracts"])] if wide else [tokens]
+    size = size or DEPENDENT_SIZE.get(chain, 150)
     pending = [(group, list(part)) for group in groups for part in io.chunks(sorted(addresses), wide["addresses"] if wide else size)]
     while pending:
         group, part = pending.pop()

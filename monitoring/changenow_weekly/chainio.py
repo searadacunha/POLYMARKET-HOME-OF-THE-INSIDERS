@@ -241,9 +241,13 @@ def aggregate3(chain, calls, block="latest", size=300):
     return out
 
 
-def get_codes(chain, addresses, size=40):
+BATCH = {}           # calls in one JSON-RPC batch, by chain; unset chains use 40. drpc and quiknode refuse more than 10 (measured 2026-11-22)
+
+
+def get_codes(chain, addresses, size=None):
     """eth_getCode at latest for many addresses, by JSON-RPC batch on the state endpoints. Returns {address: code_hex}."""
     out = {}
+    size = size or BATCH.get(chain, 40)
     for part in chunks(addresses, size):
         _pace()
         for url in CHAINS[chain]["state"]:

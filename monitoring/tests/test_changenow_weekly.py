@@ -625,7 +625,7 @@ class Derivation(unittest.TestCase):
             self.assertFalse((report.REPO / folder / "__pycache__").exists(), folder)     # validate_evidence.py refuses any file outside the manifest
 
     def test_deposit_wallet_addresses_match_wallets_seen_on_chain(self):
-        self.assertEqual(pm.kk.deposit_wallet("0x08d409aae84f9b7b6a798c97c457a0f41e856c7b", pm.kk.TEMPLATE), "0x5008c44a36c52f03de75d7aa98c15c14397e2302")
+        self.assertEqual(pm.kk.deposit_wallet("0xf8442eb119ca4d29cd5bcce4e28aedffa9db1827", pm.kk.TEMPLATE), "0x9e7ca29f605c6570cf2959ca5579ff21cd112d36")
         self.assertEqual(pm.kk.deposit_wallet("0x48ec106cf690edd58fcd6df1e8b6abfc16dab12d"), "0xa8e64a3c08d1e2a4e9f25a2dd33b8ac3458f74a5")
 
 
