@@ -25,4 +25,4 @@ One cohort of small accounts selected by one payment route, one period (89 % of 
 
 ## Links
 
-Truth and cohort: [data-completion-20261123](../data-completion-20261123/). Package under test: [pull request 121](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/pull/121).
+Truth and cohort: investigation `data-completion-20261123`. Package under test: [pull request 121](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/pull/121).
