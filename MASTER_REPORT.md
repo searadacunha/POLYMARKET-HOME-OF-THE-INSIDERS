@@ -2,7 +2,7 @@
 
 # Master report
 
-21 investigations, 131 classified findings. Each line points to the `FINDINGS.md` of its investigation, which cites its sources. A finding claims no more than its level.
+22 investigations, 139 classified findings. Each line points to the `FINDINGS.md` of its investigation, which cites its sources. A finding claims no more than its level.
 
 Three readings this report never allows: a wallet labeled ChangeNOW does not identify its owner; a deposit into ChangeNOW followed by a later payout does not prove a transfer between the same people; suspicious bets do not by themselves prove insider trading.
 
@@ -26,6 +26,7 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 | [Nobel 2025 distributor (C7) and Ballon d'Or accounts on Base, Arbitrum and Optimism](investigations/followup-20261113/README.md) | Done | no git in the origin folder, last file dated 2026-11-13 | 2026-11-13 | CONF:4 SUPP:3 REFU:1 UNRE:2 |
 | [Fresh wallet clusters on information-sensitive Polymarket markets](investigations/fresh-wallet-clusters/README.md) | Done | 2026-11-26 confirmatory run, amendment 005 | 2026-11-26 | none |
 | [Tracing Polymarket security incidents](investigations/hacks-parallel/README.md) | In progress | no git; files of 2026-11-02 | 2026-11-02 | none |
+| [Ledger benchmark, phi_forensics against the on-chain ledger on held-out accounts](investigations/ledger-benchmark-20261128/README.md) | Done | no git; protocol frozen 2026-11-28T14:32:27Z, freeze fingerprint 6607272d6790c5e0 | 2026-11-28 | CONF:6 SUPP:1 UNRE:1 |
 | [The Maduro and Iran markets](investigations/maduro-iran/README.md) | Paused | no git; phase 15 of 2026-10-01, last collection logs of 2026-10-16 | 2026-11-02 | CONF:3 SUPP:2 HYPO:2 REFU:3 UNRE:1 |
 | [PolySentinel, prospective monitoring of Polymarket](investigations/polysentinel/README.md) | In progress | no git; working files up to 2026-11-02, collector running | 2026-11-04 | CONF:1 SUPP:3 UNRE:2 |
 | [Recovery harness for PolySentinel](investigations/polysentinel-harness/README.md) | Paused | git 4f9c66f, branch harness/autonomy, baseline 86109b9; full history in results/harness_history.bundle | 2026-11-04 | SUPP:1 |
@@ -33,7 +34,7 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 | [Weekly ChangeNOW and Tornado Cash funding observations](investigations/weekly-funding-intelligence/README.md) | In progress | 2026-11-22 UTC snapshot | 2026-11-22 | SUPP:1 UNRE:1 |
 
 - **In progress**: `ballon-dor-census`, `changenow-outflows`, `counterparty-network`, `data-completion-20261123`, `hacks-parallel`, `polysentinel`, `weekly-funding-intelligence`
-- **Done**: `ballon-dor-audit`, `ballon-dor-flow-trace`, `changenow-polymarket`, `changenow-proof`, `collective-exposure-falsification`, `collective-exposure-shifts`, `followup-20261113`, `fresh-wallet-clusters`, `polysentinel-public`
+- **Done**: `ballon-dor-audit`, `ballon-dor-flow-trace`, `changenow-polymarket`, `changenow-proof`, `collective-exposure-falsification`, `collective-exposure-shifts`, `followup-20261113`, `fresh-wallet-clusters`, `ledger-benchmark-20261128`, `polysentinel-public`
 - **Paused**: `ballon-dor-wallets`, `edge-polymarket`, `maduro-iran`, `polysentinel-harness`
 - **Abandoned**: `corpus-historique`
 
@@ -113,6 +114,18 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
   - Limits: the source sold 6.2178 stETH itself and handed 1.8368 WBTC to a UniswapX solver; the WBTC sale is inferred from its ETH balance. The first POL of the funder comes from an address tagged FixedFloat by Blockscout alone
 - **followup-20261113:F-006** Seven of the eight accounts made their first Machado purchase after the public repricing from 0.037 at 22:30 to 0.390 at 23:00 UTC; 6741 first bought at 22:42:57 at 0.048
   - Limits: no calibrated base rate; the other large buyers of the same window are not enumerated completely. Inside information is not shown for any account, and the purchases of 6741 may be part of the cause of the move
+- **ledger-benchmark-20261128:F-001** On 93 held-out accounts the exact mode of phi_forensics is within one cent of the on-chain ledger on 47,503 of 47,504 resolved pairs, and the frozen verdict is EXACT_MODE_VALIDATED_OUT_OF_SAMPLE
+  - Limits: An acceptance check on one cohort of small accounts paid through one route, in one period, not a statement about other wallets. The pooled share weighs an account by its pairs (Kish effective number 6.5). On about 62 % of the primary markets the exact mode adds the same chain transfers the truth adds, so agreement there tests the list of transactions and the payout. The truth was built by the same author with separate code. Thresholds were chosen after the development figures.
+- **ledger-benchmark-20261128:F-002** Every wrong figure of the run sits in the six accounts that blind audits had named before the freeze, in the predicted numbers: 147 pairs with wrong holdings, 3 more and 1 wrong result
+  - Limits: The match is in counts and accounts. The pair lines do not record the cause of a wrong figure. The predictions used counts of the held-out accounts' inputs, never the truth.
+- **ledger-benchmark-20261128:F-003** Two strict checks fail as predicted: holdings are equal on 4,186 of the 4,331 pairs where the chain holds something, and 1 account of 93 has a wrong figure without a warning
+  - Limits: On all pairs with a known market the holdings check holds at 47,418 of 47,566, a figure diluted by the pairs where nothing is held: a method that lists no holding scores 43,235. The one wrong figure without a warning is off by 74.42.
+- **ledger-benchmark-20261128:F-004** With API amounts only the package is within one cent on 46,414 of 47,504 resolved pairs, the same pairs as a simple tracker that adds cash and values what is left at payout, and 1,088 of its 1,090 wrong figures carry a warning
+  - Limits: The warning is broad: 9,931 warned pairs are exact. The reference methods are written from their one-line definition and are not the code of any project.
+- **ledger-benchmark-20261128:F-005** The exact mode is within one cent on 1,089 of the 1,090 resolved pairs that the best simple reference does not have
+  - Limits: Reported, not in the verdict. The pairs concerned are mostly markets where API sizes are gross of a fee taken in shares; they are 2.3 % of the resolved pairs of this cohort.
+- **ledger-benchmark-20261128:F-008** Five held-out accounts were scored apart because a result of theirs had been displayed before the freeze, and on the primary pairs that have no older published result the exact mode is within one cent on 45,751 of 45,751
+  - Limits: The scan cannot see a value shown without its address. The five exposed accounts are scored apart: 11,973 of 11,973 resolved pairs within one cent.
 - **maduro-iran:F-001** Eight Polymarket accounts are linked by transfers of funds through 0x44b6f8de91e20953eb2c632062860338154ebe4e, 0xe9a7230f874930827b87970a4fbb33a262f02442 and TRON addresses
   - Limits: Found from large winners: the network is unusual only in size. A link of funds does not say who controls
 - **maduro-iran:F-002** Balance of the network: external capital of $151,084.40, external outflows of $660,708.94, PnL of $509,993.24
@@ -152,6 +165,8 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
   - Limits: the creation time is a platform database timestamp, not the on-chain deployment of the Safe
 - **followup-20261113:F-009** The 0.0076965 ETH ChangeNOW payout to 0x3eaef6d5e91ecf7b7623eb19978e145ebd417013 on 2024-12-17 is the output of an order paid by that address on Base
   - Limits: the ChangeNOW order is not public; the hot-wallet tag of 0x1b1d2149d656f8ca33fb633e6f642b5a2426b53d has a single source. Nothing changes for the brace227 key, whose link with the service stays indirect
+- **ledger-benchmark-20261128:F-006** The deposits and withdrawals the package rebuilds agree with the ledger within one cent for 100 of 103 accounts
+  - Limits: The funding rule and the comparison formula were fitted on the development accounts, and funding amounts by service had been published for every cohort account before. Reported, not in the verdict.
 - **maduro-iran:F-005** The service paying the network is identified as MoonPay: outcome B, a strong but unproven identification, customers unknown
   - Limits: The name comes from labels and outside documents. A payment says nothing of the customer. Only a legal request would prove it
 - **maduro-iran:F-007** The SIG_HIST signal precedes moves: LEAD60 of 30% against 10 to 13% for matched buys, a gap reproduced in VALID and TEST
@@ -305,6 +320,8 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
   - Limits: the seven owner keys never transacted on Polygon or Ethereum. Against independence: creation seconds or minutes before each funding, handles on the same theme, every withdrawal back to the funder. For: distinct signing keys
 - **followup-20261113:F-010** The 1% service 0x3ab2206b98b01ba256dbdd4c50208bf17ab27d50 manages the WenZhuanBuPei receiving key 0xe820ecb3c6f48a420a5538046cab73d2f40987cd
   - Limits: the service advances 0.00001 ETH of gas two seconds before the transfer and receives 0.000008 ETH back in the same second, which fits a managed deposit address; the round amount, leaving 0.79 USDC, fits a user choice
+- **ledger-benchmark-20261128:F-007** Wallet links have no truth in this cohort: with no label the package joins 49 pairs of wallets, none through an address its registry names as a service, and the joined pairs were not reviewed
+  - Limits: The check judges one failure only, a named service taken for a person. The cohort was selected for a shared payment route, so a common payer is expected. 34 counterparties were not in the archive and were answered as unknown, which can only hide a join.
 - **maduro-iran:F-008** Capturing the lead across all alerts is neither demonstrated nor refuted: the achievable return stays UNKNOWN with public data
   - Limits: Depth is visible only through consumed makers
 - **polysentinel:F-003** The independent rarity, real historical observability and predictive value of the Thin-Disclaimer-Life signal remain NON_ESTIMABLE *(investigation in progress: provisional)*
@@ -415,6 +432,9 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 - `followup-20261113`: BSC histories of the Ballon d'Or keys.
 - `followup-20261113`: The cause of the 22:30-23:00 UTC repricing of the Machado Yes token on 2025-10-09, and a complete list of the other large buyers of that window.
 - `followup-20261113`: Where the treasury of the Nobel funder sent the 330,020.96 USDC moved to the Relay depository on 2026-04-15.
+- `ledger-benchmark-20261128`: Accounts unlike this cohort: large accounts, market makers, other periods, markets of the third exchange generation, neg-risk conversions.
+- `ledger-benchmark-20261128`: A truth built by another author, and the P&L code of other public projects run on the same inputs.
+- `ledger-benchmark-20261128`: A validation of the corrections made to the package after the run: the held-out accounts cannot serve again.
 - `maduro-iran`: KYC registers of the service for the 16 payments into the network, the n.exchange order, the MEXC deposit: legal requests, out of reach of a public investigation.
 - `maduro-iran`: Customer identities: unknown.
 - `polysentinel`: Ground truth on insiders, which does not exist: no precision or recall can be computed.
@@ -455,6 +475,7 @@ These files are NOT in this repository. They exist only on the original machine,
 | `followup-20261113` | 0 | 0.0 MB | 0 |
 | `fresh-wallet-clusters` | 0 | 0.0 MB | 0 |
 | `hacks-parallel` | 6118 | 98.5 MB | 0 |
+| `ledger-benchmark-20261128` | 939 | 174.1 MB | 0 |
 | `maduro-iran` | 10567 | 12,725.7 MB | 13 |
 | `polysentinel` | 52137 | 2,106.3 MB | 64 |
 | `polysentinel-harness` | 40 | 31.5 MB | 0 |
