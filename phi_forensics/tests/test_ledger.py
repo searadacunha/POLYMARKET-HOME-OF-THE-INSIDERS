@@ -209,6 +209,42 @@ class ChainAmounts(unittest.TestCase):
         self.assertEqual((won["net"], won["inventory_value"], won["realised"]), ("4.122500", "0.000100", "4.122415"))
         self.assertEqual(ledger.build(rows, paid(1))["markets"][0]["status"], "FLAT")   # API amounts cannot see it
 
+    def test_a_redemption_leaves_the_outcome_it_did_not_burn_on_the_chain(self):
+        # 10 Yes bought for 4 and 5 No for 2. Yes wins and its 10 shares are redeemed for 10; the 5 No are not burned and stay, worth nothing.
+        rows = [on(1, buy(1, YES, 10, 4)), on(2, buy(2, NO, 5, 2)), on(3, row(3, "REDEEM", 10, 10, token=YES, index=0))]
+        deltas = {tx(1): {"cash": -4_000_000, "tokens": {YES: 10_000_000}}, tx(2): {"cash": -2_000_000, "tokens": {NO: 5_000_000}},
+                  tx(3): {"cash": 10_000_000, "tokens": {YES: -10_000_000}}}
+        market = ledger.build(rows, paid(1), chain=deltas)["markets"][0]
+        self.assertEqual([(s["outcome"], s["signed_shares"]) for s in market["shares"]], [("No", "5.000000")])
+        self.assertEqual((market["status"], market["net"], market["realised"], market["unrealised"]), ("INVENTORY_VALUED", "4.000000", "6.000000", "-2.000000"))
+        self.assertEqual(ledger.build(rows, paid(1))["markets"][0]["status"], "FLAT")   # API amounts cannot see which shares were burned
+
+    def test_one_transaction_redeeming_two_markets_settles_each_with_its_own_tokens(self):
+        other = "333"   # a token of market C2
+        rows = [on(1, buy(1, YES, 10, 4)), on(2, buy(2, NO, 5, 2)), on(3, buy(3, other, 8, 3, condition=C2)),
+                on(4, row(4, "REDEEM", 10, 10, token=YES, index=0)), on(4, row(4, "REDEEM", 8, 8, token=other, index=1, condition=C2))]
+        deltas = {tx(1): {"cash": -4_000_000, "tokens": {YES: 10_000_000}}, tx(2): {"cash": -2_000_000, "tokens": {NO: 5_000_000}},
+                  tx(3): {"cash": -3_000_000, "tokens": {other: 8_000_000}}, tx(4): {"cash": 18_000_000, "tokens": {YES: -10_000_000, other: -8_000_000}}}
+        first, second = ledger.build(rows, paid(1), chain=deltas)["markets"]
+        self.assertEqual(([(s["outcome"], s["signed_shares"]) for s in first["shares"]], first["net"]), ([("No", "5.000000")], "4.000000"))
+        self.assertEqual((second["condition_id"], second["status"], second["net"]), (C2, "FLAT", "5.000000"))
+
+    def test_rows_that_keep_api_amounts_in_exact_mode_flag_their_market(self):
+        there = {tx(1): {"cash": -4_000_000, "tokens": {YES: 10_000_000}}}
+        missing = ledger.build([on(1, buy(1, YES, 10, 4)), on(2, sell(2, YES, 10, 5))], chain=there)
+        self.assertEqual(missing["markets"][0]["flags"], [ledger.UNCONFIRMED])    # the sale has no chain record
+        nothing = ledger.build([on(1, buy(1, YES, 10, 4)), on(2, row(2, "MERGE", 0, 0))], chain=there)
+        self.assertEqual(nothing["markets"][0]["flags"], [])                       # a row of size zero has nothing to confirm
+        wrong_way = ledger.build([on(1, buy(1, YES, 10, 4))], chain={tx(1): {"cash": 3_000_000, "tokens": {YES: 10_000_000}}})
+        self.assertEqual(wrong_way["markets"][0]["flags"], [ledger.UNCONFIRMED])
+        both = [on(1, buy(1, YES, 10, 4)), on(1, sell(1, NO, 5, 2))]
+        agree = ledger.build(both, chain={tx(1): {"cash": -2_000_000, "tokens": {YES: 10_000_000, NO: -5_000_000}}})
+        differ = ledger.build(both, chain={tx(1): {"cash": -1_900_000, "tokens": {YES: 10_000_000, NO: -5_000_000}}})
+        self.assertEqual((agree["markets"][0]["flags"], differ["markets"][0]["flags"]), ([], [ledger.UNCONFIRMED]))
+        unseen = ledger.build([on(1, buy(1, YES, 10, 4))], chain={tx(1): {"cash": -4_000_000, "tokens": {}}})
+        self.assertEqual((unseen["markets"][0]["flags"], unseen["chain"]["share_rows_not_compared"]), ([ledger.UNCONFIRMED], 1))
+        self.assertEqual(ledger.build([buy(1, YES, 10, 4)])["markets"][0]["flags"], [])   # API amounts asked: this flag is about exact amounts
+
     def test_a_redemption_the_holdings_cannot_explain_settles_everything_as_before(self):
         bought = on(1, buy(1, YES, 10, 4))
         for label, redeem_delta, extra in (

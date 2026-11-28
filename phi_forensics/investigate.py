@@ -4,6 +4,7 @@ Nothing here scores a wallet or calls anyone an insider. The functions reconstru
 money came from and went, and which other wallets it has a demonstrated money relation with; what those facts mean
 is left to a protocol written before the data are seen.
 """
+import collections
 import json
 from fractions import Fraction
 
@@ -77,10 +78,15 @@ def past_prices(sources, built, as_of):
 def exact_window(sources, rows, block_at):
     """Blocks to read for the rows of a wallet: from just before its first row to the head, or to well after its last row
     when the wallet has been silent for a month (an old wallet then costs a few calls instead of a scan of the whole chain)."""
+    return _window(sources, rows, block_at)[:2]
+
+
+def _window(sources, rows, block_at):
+    """The window of `exact_window`, and the head it was measured against."""
     first, last = min(r["timestamp"] for r in rows), max(r["timestamp"] for r in rows)
     head = sources.head()
     quiet = sources.block_time(head) - last > 30 * 86400
-    return max(0, block_at(first) - 10), min(head, block_at(last) + 400_000) if quiet else head
+    return max(0, block_at(first) - 10), min(head, block_at(last) + 400_000) if quiet else head, head
 
 
 def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, block_at=chain.block_at, valuation_cap=VALUATION_CAP):
@@ -91,14 +97,17 @@ def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, bl
     read = sources.activity(wallet, end=as_of, max_rows=max_rows)
     rows, deltas, homes = read["rows"], None, None
     converted = {r["condition_id"].lower() for r in rows if r.get("type") == "CONVERSION"}
-    settled = {}
+    settled, read_until, refused = {}, None, []
     if exact and rows:
-        first, last = exact_window(sources, rows, block_at)
+        first, last, head = _window(sources, rows, block_at)
+        read_until = last if last < head else None   # the wallet was silent: the chain was not read to the head
         parts = [sources.transfers(wallet, "in", first, last), sources.transfers(wallet, "out", first, last),
                  sources.position_transfers(wallet, "in", first, last), sources.position_transfers(wallet, "out", first, last)]
         deltas = ledger.chain_deltas(*[p["rows"] for p in parts])
-        by_event = {r["condition_id"].lower(): set(deltas.get(r["transaction_hash"].lower(), {"tokens": {}})["tokens"])
-                    for r in rows if r.get("type") == "CONVERSION"}
+        by_event = collections.defaultdict(set)   # a wallet can convert in one event more than once: every conversion counts
+        for r in rows:
+            if r.get("type") == "CONVERSION":
+                by_event[r["condition_id"].lower()] |= set(deltas.get(r["transaction_hash"].lower(), {"tokens": {}})["tokens"])
         listed = {r["transaction_hash"].lower() for r in rows if r.get("transaction_hash")}
         unlisted = {t for tx, d in deltas.items() if tx not in listed for t, moved in d["tokens"].items() if moved}  # the API misses these
         wanted = set().union(unlisted, *by_event.values())
@@ -112,6 +121,8 @@ def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, bl
                                     for t in tokens if t not in homes})
     draft = ledger.build(rows, as_of=as_of, chain=deltas, token_markets=homes)
     open_markets = [m["condition_id"] for m in draft["markets"] if m["status"] == "INVENTORY_NOT_VALUED" and not m["condition_id"].startswith(ledger.UNLISTED)]
+    refused = [c for c in open_markets if not src.HASH.fullmatch(c)]   # the catalogue reader accepts 32-byte ids only: these stay not valued
+    open_markets = [c for c in open_markets if c not in refused]
     unreliable = {}
     if as_of is not None:
         prices = past_prices(sources, draft, as_of)
@@ -122,7 +133,7 @@ def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, bl
             unreliable = {c: "IN_A_CONVERTED_NEG_RISK_EVENT" for c, event in events.items() if event in converted}
     built = ledger.build(rows, prices, as_of=as_of, chain=deltas, token_markets=homes, unreliable=unreliable) if prices or unreliable else draft
     built.update(wallet=wallet.lower(), as_of_utc=src.utc(as_of) if as_of is not None else None, history_complete=read["complete"],
-                 activity_rows=len(rows), markets_with_inventory=len(open_markets), conversions=len([r for r in rows if r.get("type") == "CONVERSION"]))
+                 activity_rows=len(rows), markets_with_inventory=len(open_markets) + len(refused), conversions=len([r for r in rows if r.get("type") == "CONVERSION"]))
     if as_of is None:
         built["platform_positions_check"] = reconcile_positions(sources, wallet, built)
     built["limits"] = [limit for limit in (
@@ -137,6 +148,10 @@ def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, bl
         "by conversion do not appear" if converted and not exact else None,
         f"{len(open_markets) - valuation_cap} markets with inventory were not priced"
         if as_of is None and valuation_cap is not None and len(open_markets) > valuation_cap else None,
+        f"{len(refused)} markets with inventory have an id that is not 32 bytes, which the catalogue does not accept: they are not valued"
+        if refused else None,
+        f"this wallet has been silent for more than 30 days: the chain was read up to block {read_until}, 400,000 blocks after its last "
+        "listed row; outcome tokens it moved later without a row in the API are not in this result" if read_until is not None else None,
         "an open position is valued at a mark, which is not a price at which its size could be sold") if limit]
     return built
 

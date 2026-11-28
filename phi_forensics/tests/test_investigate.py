@@ -84,7 +84,8 @@ class Ledger(Case):
         # Window: block_at(first row) - 10 = 88 199 990 to the head; in it, tx 16 (tokens) and tx 17 (cash only) have no API row.
         self.assertEqual(book["chain"], {"rows_checked": 7, "cash_rows_corrected": 0, "share_rows_corrected": 1, "cash_correction_abs": "0.000000",
                                          "rows_without_chain_record": 0, "transactions_with_mixed_directions": 0,
-                                         "transactions_cash_direction_differs": 0, "conversions_placed": 1, "conversion_tokens_not_in_catalogue": 0,
+                                         "transactions_cash_direction_differs": 0, "share_rows_not_compared": 0,
+                                         "conversions_placed": 1, "conversion_tokens_not_in_catalogue": 0,
                                          "chain_transactions_without_api_row": 2, "of_which_moving_outcome_tokens": 1,
                                          "chain_only_transactions_placed": 1, "chain_only_transactions_not_placed": 0})
         self.assertEqual(book["limits"], [MARK])
@@ -151,6 +152,77 @@ class Windows(Case):
         self.assertEqual(investigate.exact_window(self.src, rows, self.world.block_at), (79_999_990, 80_500_000))
         rows = [{"timestamp": world.ts(89_000_000)}]  # 2 000 000 seconds before the head: read to the head
         self.assertEqual(investigate.exact_window(self.src, rows, self.world.block_at), (88_999_990, 90_000_000))
+
+
+class Stub:
+    """The readers `wallet_ledger` calls, answered from a few hand-written rows: no catalogue, no chain unless given."""
+
+    def __init__(self, rows, logs=(), head=90_000_000, now=1_790_000_000):
+        self.rows, self.logs, self.height, self.now, self.tokens_asked = rows, list(logs), head, now, []
+
+    def activity(self, wallet, end=None, max_rows=200_000):
+        return {"rows": self.rows, "complete": True}
+
+    def head(self):
+        return self.height
+
+    def block_time(self, number):
+        return self.now
+
+    def clock(self):
+        return self.now
+
+    def transfers(self, wallet, direction, first, last, tokens=None):
+        return {"rows": []}
+
+    def position_transfers(self, wallet, direction, first, last):
+        return {"rows": [log for log in self.logs if log["direction"] == direction and first <= log["block"] <= last]}
+
+    def markets_by_tokens(self, tokens):
+        self.tokens_asked.append(sorted(tokens))
+        return {}
+
+    def markets(self, conditions):
+        if any(not sources.HASH.fullmatch(c) for c in conditions):
+            raise ValueError("every condition must be a 32-byte hex id")
+        return {}
+
+    def positions(self, wallet, max_rows=50_000):
+        return {"rows": [], "complete": True}
+
+
+def bought(timestamp, condition=C1, hash_number=1):
+    return {"type": "TRADE", "side": "BUY", "condition_id": condition, "token_id": "7", "outcome_index": 0, "outcome": "Yes", "size": 10,
+            "usdc_size": 4, "timestamp": timestamp, "transaction_hash": tx(hash_number), "title": "hand-written"}
+
+
+class WhatTheAnswerSays(unittest.TestCase):
+    def test_a_silent_wallet_says_where_the_chain_reading_stopped(self):
+        # Last row 100 days before the clock: the window ends 400 000 blocks after it, at block 1 400 000, far from the head.
+        old = Stub([bought(1_790_000_000 - 100 * 86400)])
+        book = investigate.wallet_ledger(old, W, exact=True, block_at=lambda timestamp: 1_000_000)
+        said = [limit for limit in book["limits"] if "silent for more than 30 days" in limit]
+        self.assertEqual(len(said), 1)
+        self.assertIn("up to block 1400000,", said[0])
+        self.assertEqual(book["markets"][0]["flags"], [ledger.UNCONFIRMED])   # no transfer was found for its only row: API amounts, and it is said
+        recent = Stub([bought(1_790_000_000 - 1000)])   # read to the head: nothing to say
+        book = investigate.wallet_ledger(recent, W, exact=True, block_at=lambda timestamp: 89_999_000)
+        self.assertEqual([limit for limit in book["limits"] if "silent" in limit], [])
+
+    def test_a_market_id_the_catalogue_refuses_does_not_stop_the_ledger(self):
+        short = "0x" + "ab" * 31   # 31 bytes: ids of this length exist on the third exchange generation
+        book = investigate.wallet_ledger(Stub([bought(1_790_000_000 - 1000, condition=short), bought(1_790_000_000 - 900, hash_number=2)]), W)
+        self.assertEqual((book["markets_with_inventory"], book["totals"]["markets_not_valued"]), (2, 2))
+        self.assertIn("1 markets with inventory have an id that is not 32 bytes, which the catalogue does not accept: they are not valued", book["limits"])
+
+    def test_two_conversions_in_one_event_both_have_their_tokens_placed(self):
+        when = 1_790_000_000 - 1000
+        conversions = [{"type": "CONVERSION", "condition_id": E, "size": 5, "usdc_size": 0, "timestamp": when + n, "transaction_hash": tx(n)} for n in (1, 2)]
+        logs = [{"tx": tx(1), "ts": when + 1, "block": 89_999_500, "direction": "out", "token_id": "71", "amount_raw": 5_000_000},
+                {"tx": tx(2), "ts": when + 2, "block": 89_999_600, "direction": "in", "token_id": "72", "amount_raw": 5_000_000}]
+        stub = Stub(conversions, logs)
+        investigate.wallet_ledger(stub, W, exact=True, block_at=lambda timestamp: 89_999_000)
+        self.assertEqual(stub.tokens_asked, [["71", "72"]])   # the tokens of the first conversion were dropped before
 
 
 class Prices(Case):

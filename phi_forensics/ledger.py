@@ -22,6 +22,7 @@ INCOME = {"REWARD", "MAKER_REBATE", "TAKER_REBATE", "REFERRAL_REWARD", "YIELD"} 
 FIRST_GENERATION_UNTIL = 1777374040
 GROSS = "API_AMOUNTS_MAY_BE_GROSS_OF_FEES"
 CHAIN_ONLY = "CHAIN_TRANSACTION_WITHOUT_API_ROW"
+UNCONFIRMED = "AMOUNTS_NOT_CONFIRMED_BY_THE_CHAIN"   # exact amounts were asked and a row of this market kept its API amounts
 
 
 def units(value):
@@ -83,13 +84,15 @@ class Market:
             self.cost[token] -= released
 
     def redeem_exactly(self, received, burned):
-        """Settle only the shares the chain shows burned, when they are fewer than those held: what is left stays held.
+        """Settle only the shares the chain shows burned, when other shares of the market stay on the chain: fewer shares
+        burned than held, or an outcome the redemption did not burn at all. What is left stays held.
 
         Returns False, and does nothing, when the burn is not a plain part of known holdings (a complete set, a token the
-        rows never showed, more shares than held): `redeem` then settles everything, which is right for the result.
+        rows never showed, more shares than held) or when it is everything the market holds: `redeem` then settles
+        everything, which is right for the result.
         """
         if self.sets or not burned or any(t not in self.outcome or not 0 < q <= self.shares[t] for t, q in burned.items()) \
-                or all(q == self.shares[t] for t, q in burned.items()):
+                or all(held == burned.get(t, 0) for t, held in self.shares.items() if held):
             return False
         tokens = sorted(burned)
         for token, cash in zip(tokens, _allocate(received, [burned[t] for t in tokens])):
@@ -182,7 +185,12 @@ def with_chain_amounts(rows, deltas, token_markets=None):
     """
     report = {"rows_checked": 0, "cash_rows_corrected": 0, "share_rows_corrected": 0, "cash_correction_abs": 0,
               "rows_without_chain_record": 0, "transactions_with_mixed_directions": 0, "transactions_cash_direction_differs": 0,
-              "conversions_placed": 0, "conversion_tokens_not_in_catalogue": 0}
+              "share_rows_not_compared": 0, "conversions_placed": 0, "conversion_tokens_not_in_catalogue": 0}
+
+    def unconfirmed(some):   # these rows keep API amounts that the chain does not confirm: their markets say so
+        for r in some:
+            if units(r.get("usdc_size") or 0) or units(r.get("size") or 0):
+                r["unconfirmed"] = True
     by_tx = defaultdict(list)
     out = [dict(r) for r in rows]
     for row in out:
@@ -193,6 +201,7 @@ def with_chain_amounts(rows, deltas, token_markets=None):
         delta = deltas.get(tx)
         if delta is None:
             report["rows_without_chain_record"] += len(group)
+            unconfirmed(group)
             continue
         conversion = next((r for r in group if r["type"] == "CONVERSION"), None)
         moved = {t: d for t, d in delta["tokens"].items() if d} if conversion is not None else {}
@@ -208,14 +217,20 @@ def with_chain_amounts(rows, deltas, token_markets=None):
                             "size": abs(quantity) / UNIT, "usdc_size": 0, "outcome_index": home["outcome_index"], "outcome": home.get("outcome"),
                             "title": home.get("title") or "", "timestamp": conversion["timestamp"], "transaction_hash": tx,
                             "unlisted": bool(home.get("unlisted"))})
-        if len(group) == 1 and group[0]["type"] == "REDEEM":  # the adapter of neg-risk markets can redeem less than the balance
-            group[0]["burned_raw"] = {t: -q for t, q in delta["tokens"].items() if q < 0}
+        if all(r["type"] == "REDEEM" for r in group) and len({r["condition_id"] for r in group}) == len(group):
+            # A redemption can burn less than the balance (the adapter of neg-risk markets) and leaves the other outcome on
+            # the chain. One transaction can redeem several markets: each row then keeps the tokens its own market showed.
+            for r in group:
+                r["burned_raw"], r["burn_of_several_markets"] = {t: -q for t, q in delta["tokens"].items() if q < 0}, len(group) > 1
         paying = [r for r in group if (r["type"] == "TRADE" and r.get("side") == "BUY") or r["type"] == "SPLIT"]
         receiving = [r for r in group if r not in paying]
         if paying and receiving:
             report["transactions_with_mixed_directions"] += 1
+            if sum(units(r.get("usdc_size") or 0) * (-1 if r in paying else 1) for r in group) != delta["cash"]:
+                unconfirmed(group)   # the rows cannot be corrected one by one, and their total is not what moved
         elif (paying and delta["cash"] > 0) or (receiving and delta["cash"] < 0):
             report["transactions_cash_direction_differs"] += 1
+            unconfirmed(group)
         else:
             api = [units(r.get("usdc_size") or 0) for r in group]
             for row, was, now in zip(group, api, _allocate(abs(delta["cash"]), api)):
@@ -233,7 +248,10 @@ def with_chain_amounts(rows, deltas, token_markets=None):
             moved = delta["tokens"].get(token, 0)
             signed = sum(units(r.get("size") or 0) * (1 if r.get("side") == "BUY" else -1) for r in trades)
             if moved == 0 or signed == 0 or (moved > 0) != (signed > 0) or len({r.get("side") for r in trades}) > 1:
-                continue  # nothing to compare, or a transaction too mixed to apportion: API sizes stay
+                if moved != signed:   # a transaction too mixed to apportion, or shares the chain does not show: API sizes stay, and it is said
+                    report["share_rows_not_compared"] += len(trades)
+                    unconfirmed(trades)
+                continue
             api = [units(r.get("size") or 0) for r in trades]
             for row, was, now in zip(trades, api, _allocate(abs(moved), api)):
                 if now != was:
@@ -335,6 +353,8 @@ def build(rows, prices=None, as_of=None, chain=None, token_markets=None, unrelia
         m.title, m.slug = m.title or row.get("title") or "", m.slug or row.get("slug") or ""
         m.first_ts = row["timestamp"] if m.first_ts is None else m.first_ts
         m.last_ts = row["timestamp"]
+        if row.get("unconfirmed"):
+            m.flags.add(UNCONFIRMED)
         cash, size, token = units(row.get("usdc_size") or 0), units(row.get("size") or 0), str(row.get("token_id") or "")
         if kind == "TRADE":
             side = row.get("side")
@@ -358,7 +378,10 @@ def build(rows, prices=None, as_of=None, chain=None, token_markets=None, unrelia
         elif kind == "REDEEM":
             m.counts[kind] += 1
             m.cash += cash
-            if not m.redeem_exactly(cash, row.get("burned_raw")):
+            burned = row.get("burned_raw")
+            if burned and row.get("burn_of_several_markets"):
+                burned = {t: q for t, q in burned.items() if t in m.outcome}
+            if not m.redeem_exactly(cash, burned):
                 m.redeem(cash)
         else:  # CONVERSION: neg-risk shares of several markets exchanged at once; one row cannot place them
             m.counts[kind] += 1
