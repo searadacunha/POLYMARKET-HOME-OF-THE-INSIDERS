@@ -1,0 +1,211 @@
+{
+ "accounts_on_which_a_method_raised": {
+  "phi_api": 0,
+  "phi_exact": 0,
+  "ref_cash": 0,
+  "ref_cash_payout": 0,
+  "ref_fills": 0,
+  "ref_taker": 0
+ },
+ "checks": {
+  "H1": {
+   "denominator": 43672,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": true,
+   "numerator": 43672,
+   "statement": "exact mode: resolved pairs within one cent, at least 0.995 of them"
+  },
+  "H1a": {
+   "denominator": 44,
+   "effective_accounts": 44,
+   "holds": true,
+   "in_verdict": true,
+   "numerator": 0,
+   "statement": "exact mode: accounts with a resolved pair not within one cent, at most 0.05 of the accounts"
+  },
+  "H2": {
+   "denominator": 43672,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": true,
+   "numerator": 0,
+   "statement": "exact mode: wrong figures without a warning flag, at most 0.001 of the resolved pairs"
+  },
+  "H3": {
+   "denominator": 43672,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 1,
+   "statement": "API mode: wrong figures without a warning flag, at most 0.005 of the resolved pairs"
+  },
+  "H4": {
+   "a_method_that_lists_no_holding_scores": [
+    41110,
+    43725
+   ],
+   "denominator": 43725,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 43725,
+   "statement": "exact mode: holdings equal to the chain, at least 0.995 of the pairs with a known market"
+  },
+  "H5": {
+   "against_each_reference": {
+    "ref_cash": {
+     "package_exact_where_reference_is_not": 878,
+     "reference_exact_where_package_is_not": 0,
+     "reference_not_exact": 878
+    },
+    "ref_cash_payout": {
+     "package_exact_where_reference_is_not": 1252,
+     "reference_exact_where_package_is_not": 0,
+     "reference_not_exact": 1252
+    },
+    "ref_fills": {
+     "package_exact_where_reference_is_not": 23247,
+     "reference_exact_where_package_is_not": 0,
+     "reference_not_exact": 23247
+    },
+    "ref_taker": {
+     "package_exact_where_reference_is_not": 40508,
+     "reference_exact_where_package_is_not": 0,
+     "reference_not_exact": 40508
+    }
+   },
+   "best_reference": "ref_cash",
+   "best_reference_exact": 42794,
+   "denominator": 878,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 878,
+   "pairs_the_reference_has_and_the_package_has_not": 0,
+   "reference_methods_that_raised": [],
+   "statement": "exact mode within one cent on at least 0.95 of the resolved pairs the best reference method (ref_cash) misses"
+  },
+  "H6": {
+   "denominator": 45,
+   "effective_accounts": 45,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 45,
+   "statement": "cash flows: accounts whose deposits and withdrawals both agree with the ledger within one cent, at least 0.95"
+  },
+  "H7": {
+   "denominator": 990,
+   "effective_accounts": 45,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 0,
+   "statement": "links, no label given: no pair of wallets joined through an address the registry names as a service"
+  },
+  "S1": {
+   "denominator": 43672,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 43672,
+   "statement": "strict, reported: exact mode within one cent on at least 0.9995 of the resolved pairs"
+  },
+  "S2": {
+   "denominator": 43672,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 0,
+   "statement": "strict, reported: exact mode wrong without a warning on at most 0.0001 of the resolved pairs"
+  },
+  "S2a": {
+   "denominator": 44,
+   "effective_accounts": 44,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 0,
+   "statement": "strict, reported: no account with a wrong figure that carries no warning"
+  },
+  "S4": {
+   "denominator": 2615,
+   "effective_accounts": 3.8,
+   "holds": true,
+   "in_verdict": false,
+   "numerator": 2615,
+   "statement": "strict, reported: exact mode holdings equal to the chain on at least 0.995 of the pairs where the chain holds something"
+  }
+ },
+ "coverage_guard": {
+  "accounts_with_pairs": 44,
+  "needs_accounts": 80,
+  "needs_resolved": 30000,
+  "resolved": 43672
+ },
+ "package_commit": "ef1811776917340ff3ba1c5a307d6a098a495778",
+ "split": "DEV",
+ "stratum": "dev",
+ "variants": {
+  "dev": {
+   "markets_no_development_account_holds": {
+    "accounts": 0,
+    "holds_0.995": null,
+    "pairs": 0,
+    "share": null
+   },
+   "mean_of_account_shares": {
+    "accounts": 44,
+    "holds_0.995": true,
+    "share": 1.0
+   },
+   "neg_risk_markets": {
+    "accounts": 25,
+    "holds_0.995": true,
+    "pairs": 1407,
+    "share": 1.0
+   },
+   "pairs_the_chain_transfers_do_not_settle_alone": {
+    "accounts": 14,
+    "holds_0.995": true,
+    "pairs": 5936,
+    "share": 1.0
+   },
+   "pairs_without_a_published_per_market_result": {
+    "accounts": 39,
+    "holds_0.995": true,
+    "pairs": 43131,
+    "share": 1.0
+   },
+   "resolved_pairs_by_package_flag": {
+    "(no flag)": {
+     "EXACT": 43553
+    },
+    "CHAIN_TRANSACTION_WITHOUT_API_ROW": {
+     "EXACT": 69
+    },
+    "CONVERSION": {
+     "EXACT": 50
+    }
+   },
+   "tolerance_0.001": {
+    "accounts": 44,
+    "holds_0.995": true,
+    "pairs": 43672,
+    "share": 1.0
+   },
+   "tolerance_0.01": {
+    "accounts": 44,
+    "holds_0.995": true,
+    "pairs": 43672,
+    "share": 1.0
+   },
+   "tolerance_0.10": {
+    "accounts": 44,
+    "holds_0.995": true,
+    "pairs": 43672,
+    "share": 1.0
+   }
+  }
+ },
+ "variants_below_the_H1_threshold": [],
+ "verdict": "INCONCLUSIVE"
+}

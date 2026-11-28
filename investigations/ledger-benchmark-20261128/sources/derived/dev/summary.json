@@ -1,0 +1,494 @@
+{
+ "accounts": 45,
+ "accounts_without_truth_rows": [
+  "0x2a325d478bd73cc240167684ae0ae7f04a28da96"
+ ],
+ "draws": 10000,
+ "duplicate_truth_rows": 0,
+ "methods": {
+  "phi_api": {
+   "dev": {
+    "EXACT": 42410,
+    "EXACT_share": 0.971103,
+    "EXACT_share_resampled_range": [
+     0.952584,
+     0.997774
+    ],
+    "MISSING": 38,
+    "MISSING_share": 0.00087,
+    "NOT_VALUED": 12,
+    "NOT_VALUED_share": 0.000275,
+    "OFF": 1212,
+    "OFF_share": 0.027752,
+    "abs_error_on_valued_total": "177.166279",
+    "accounts": 45,
+    "accounts_with_pairs": 44,
+    "accounts_with_resolved_pairs": 44,
+    "exceptions": 0,
+    "extra_markets": 8,
+    "extra_markets_with_a_result": 4,
+    "inventory_match": 42604,
+    "inventory_match_share": 0.974362,
+    "inventory_match_share_resampled_range": [
+     0.955238,
+     0.993058
+    ],
+    "inventory_match_when_holding": 1558,
+    "inventory_match_when_holding_share": 0.595793,
+    "kish_accounts_pairs": 3.8,
+    "kish_accounts_resolved": 3.8,
+    "not_exact_by_account": {
+     "accounts_with_at_least_one": 9,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.967146,
+      0.98286
+     ],
+     "largest_holder_share_of_them": 0.6823,
+     "share_of_accounts": 0.204545,
+     "share_of_accounts_exact_interval_95": [
+      0.098043,
+      0.353045
+     ],
+     "two_largest_holders_share_of_them": 0.9073
+    },
+    "pairs": 43725,
+    "pairs_holding_something": 2615,
+    "resolved": 43672,
+    "resolved_without_a_truth_figure": 0,
+    "silent_error": 1,
+    "silent_error_by_account": {
+     "accounts_with_at_least_one": 1,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.999974,
+      1.0
+     ],
+     "largest_holder_share_of_them": 1.0,
+     "share_of_accounts": 0.022727,
+     "share_of_accounts_exact_interval_95": [
+      0.000575,
+      0.120242
+     ],
+     "two_largest_holders_share_of_them": 1.0
+    },
+    "silent_error_share": 2.3e-05,
+    "silent_error_share_resampled_range": [
+     0.0,
+     4e-05
+    ],
+    "unknown_market": 17,
+    "warned": 15318,
+    "warned_error": 1211,
+    "warned_error_share": 0.027729,
+    "warned_exact": 14095,
+    "warned_exact_share": 0.322747,
+    "warned_share": 0.350751
+   }
+  },
+  "phi_exact": {
+   "dev": {
+    "EXACT": 43672,
+    "EXACT_share": 1.0,
+    "EXACT_share_resampled_range": [
+     1.0,
+     1.0
+    ],
+    "MISSING": 0,
+    "MISSING_share": 0.0,
+    "NOT_VALUED": 0,
+    "NOT_VALUED_share": 0.0,
+    "OFF": 0,
+    "OFF_share": 0.0,
+    "abs_error_on_valued_total": "0.000000",
+    "accounts": 45,
+    "accounts_with_pairs": 44,
+    "accounts_with_resolved_pairs": 44,
+    "exceptions": 0,
+    "extra_markets": 18,
+    "extra_markets_with_a_result": 4,
+    "inventory_match": 43725,
+    "inventory_match_share": 1.0,
+    "inventory_match_share_resampled_range": [
+     1.0,
+     1.0
+    ],
+    "inventory_match_when_holding": 2615,
+    "inventory_match_when_holding_share": 1.0,
+    "kish_accounts_pairs": 3.8,
+    "kish_accounts_resolved": 3.8,
+    "not_exact_by_account": {
+     "accounts_with_at_least_one": 0,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      1.0,
+      1.0
+     ],
+     "largest_holder_share_of_them": null,
+     "share_of_accounts": 0.0,
+     "share_of_accounts_exact_interval_95": [
+      0.0,
+      0.08042
+     ],
+     "two_largest_holders_share_of_them": null
+    },
+    "pairs": 43725,
+    "pairs_holding_something": 2615,
+    "resolved": 43672,
+    "resolved_without_a_truth_figure": 0,
+    "silent_error": 0,
+    "silent_error_by_account": {
+     "accounts_with_at_least_one": 0,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      1.0,
+      1.0
+     ],
+     "largest_holder_share_of_them": null,
+     "share_of_accounts": 0.0,
+     "share_of_accounts_exact_interval_95": [
+      0.0,
+      0.08042
+     ],
+     "two_largest_holders_share_of_them": null
+    },
+    "silent_error_share": 0.0,
+    "silent_error_share_resampled_range": [
+     0.0,
+     0.0
+    ],
+    "unknown_market": 17,
+    "warned": 0,
+    "warned_error": 0,
+    "warned_error_share": 0.0,
+    "warned_exact": 0,
+    "warned_exact_share": 0.0,
+    "warned_share": 0.0
+   }
+  },
+  "ref_cash": {
+   "dev": {
+    "EXACT": 42794,
+    "EXACT_share": 0.979896,
+    "EXACT_share_resampled_range": [
+     0.959883,
+     0.995723
+    ],
+    "MISSING": 38,
+    "MISSING_share": 0.00087,
+    "NOT_VALUED": 0,
+    "NOT_VALUED_share": 0.0,
+    "OFF": 840,
+    "OFF_share": 0.019234,
+    "abs_error_on_valued_total": "187.284236",
+    "accounts": 45,
+    "accounts_with_pairs": 44,
+    "accounts_with_resolved_pairs": 44,
+    "exceptions": 0,
+    "extra_markets": 7,
+    "extra_markets_with_a_result": 7,
+    "inventory_match": 41110,
+    "inventory_match_share": 0.940194,
+    "inventory_match_share_resampled_range": [
+     0.826403,
+     0.973336
+    ],
+    "inventory_match_when_holding": 0,
+    "inventory_match_when_holding_share": 0.0,
+    "kish_accounts_pairs": 3.8,
+    "kish_accounts_resolved": 3.8,
+    "not_exact_by_account": {
+     "accounts_with_at_least_one": 17,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.977247,
+      0.985228
+     ],
+     "largest_holder_share_of_them": 0.533,
+     "share_of_accounts": 0.386364,
+     "share_of_accounts_exact_interval_95": [
+      0.243572,
+      0.545045
+     ],
+     "two_largest_holders_share_of_them": 0.844
+    },
+    "pairs": 43725,
+    "pairs_holding_something": 2615,
+    "resolved": 43672,
+    "resolved_without_a_truth_figure": 0,
+    "silent_error": 840,
+    "silent_error_by_account": {
+     "accounts_with_at_least_one": 17,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.978236,
+      0.986156
+     ],
+     "largest_holder_share_of_them": 0.5571,
+     "share_of_accounts": 0.386364,
+     "share_of_accounts_exact_interval_95": [
+      0.243572,
+      0.545045
+     ],
+     "two_largest_holders_share_of_them": 0.8821
+    },
+    "silent_error_share": 0.019234,
+    "silent_error_share_resampled_range": [
+     0.003508,
+     0.037818
+    ],
+    "unknown_market": 17,
+    "warned": 0,
+    "warned_error": 0,
+    "warned_error_share": 0.0,
+    "warned_exact": 0,
+    "warned_exact_share": 0.0,
+    "warned_share": 0.0
+   }
+  },
+  "ref_cash_payout": {
+   "dev": {
+    "EXACT": 42420,
+    "EXACT_share": 0.971332,
+    "EXACT_share_resampled_range": [
+     0.953098,
+     0.99778
+    ],
+    "MISSING": 38,
+    "MISSING_share": 0.00087,
+    "NOT_VALUED": 0,
+    "NOT_VALUED_share": 0.0,
+    "OFF": 1214,
+    "OFF_share": 0.027798,
+    "abs_error_on_valued_total": "184.303927",
+    "accounts": 45,
+    "accounts_with_pairs": 44,
+    "accounts_with_resolved_pairs": 44,
+    "exceptions": 0,
+    "extra_markets": 7,
+    "extra_markets_with_a_result": 4,
+    "inventory_match": 42604,
+    "inventory_match_share": 0.974362,
+    "inventory_match_share_resampled_range": [
+     0.955238,
+     0.993058
+    ],
+    "inventory_match_when_holding": 1558,
+    "inventory_match_when_holding_share": 0.595793,
+    "kish_accounts_pairs": 3.8,
+    "kish_accounts_resolved": 3.8,
+    "not_exact_by_account": {
+     "accounts_with_at_least_one": 9,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.967406,
+      0.983288
+     ],
+     "largest_holder_share_of_them": 0.6877,
+     "share_of_accounts": 0.204545,
+     "share_of_accounts_exact_interval_95": [
+      0.098043,
+      0.353045
+     ],
+     "two_largest_holders_share_of_them": 0.9145
+    },
+    "pairs": 43725,
+    "pairs_holding_something": 2615,
+    "resolved": 43672,
+    "resolved_without_a_truth_figure": 0,
+    "silent_error": 1214,
+    "silent_error_by_account": {
+     "accounts_with_at_least_one": 9,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.968395,
+      0.984912
+     ],
+     "largest_holder_share_of_them": 0.7092,
+     "share_of_accounts": 0.204545,
+     "share_of_accounts_exact_interval_95": [
+      0.098043,
+      0.353045
+     ],
+     "two_largest_holders_share_of_them": 0.9432
+    },
+    "silent_error_share": 0.027798,
+    "silent_error_share_resampled_range": [
+     0.001834,
+     0.045177
+    ],
+    "unknown_market": 17,
+    "warned": 0,
+    "warned_error": 0,
+    "warned_error_share": 0.0,
+    "warned_exact": 0,
+    "warned_exact_share": 0.0,
+    "warned_share": 0.0
+   }
+  },
+  "ref_fills": {
+   "dev": {
+    "EXACT": 20425,
+    "EXACT_share": 0.467691,
+    "EXACT_share_resampled_range": [
+     0.294314,
+     0.807388
+    ],
+    "MISSING": 640,
+    "MISSING_share": 0.014655,
+    "NOT_VALUED": 0,
+    "NOT_VALUED_share": 0.0,
+    "OFF": 22607,
+    "OFF_share": 0.517654,
+    "abs_error_on_valued_total": "4507.493950",
+    "accounts": 45,
+    "accounts_with_pairs": 44,
+    "accounts_with_resolved_pairs": 44,
+    "exceptions": 0,
+    "extra_markets": 7,
+    "extra_markets_with_a_result": 3,
+    "inventory_match": 3782,
+    "inventory_match_share": 0.086495,
+    "inventory_match_share_resampled_range": [
+     0.02361,
+     0.294941
+    ],
+    "inventory_match_when_holding": 1523,
+    "inventory_match_when_holding_share": 0.582409,
+    "kish_accounts_pairs": 3.8,
+    "kish_accounts_resolved": 3.8,
+    "not_exact_by_account": {
+     "accounts_with_at_least_one": 40,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.410575,
+      0.662164
+     ],
+     "largest_holder_share_of_them": 0.66,
+     "share_of_accounts": 0.909091,
+     "share_of_accounts_exact_interval_95": [
+      0.783313,
+      0.974672
+     ],
+     "two_largest_holders_share_of_them": 0.789
+    },
+    "pairs": 43725,
+    "pairs_holding_something": 2615,
+    "resolved": 43672,
+    "resolved_without_a_truth_figure": 0,
+    "silent_error": 22607,
+    "silent_error_by_account": {
+     "accounts_with_at_least_one": 40,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.411564,
+      0.68952
+     ],
+     "largest_holder_share_of_them": 0.6787,
+     "share_of_accounts": 0.909091,
+     "share_of_accounts_exact_interval_95": [
+      0.783313,
+      0.974672
+     ],
+     "two_largest_holders_share_of_them": 0.8113
+    },
+    "silent_error_share": 0.517654,
+    "silent_error_share_resampled_range": [
+     0.150369,
+     0.704445
+    ],
+    "unknown_market": 17,
+    "warned": 0,
+    "warned_error": 0,
+    "warned_error_share": 0.0,
+    "warned_exact": 0,
+    "warned_exact_share": 0.0,
+    "warned_share": 0.0
+   }
+  },
+  "ref_taker": {
+   "dev": {
+    "EXACT": 3164,
+    "EXACT_share": 0.072449,
+    "EXACT_share_resampled_range": [
+     0.020103,
+     0.130779
+    ],
+    "MISSING": 17297,
+    "MISSING_share": 0.396066,
+    "NOT_VALUED": 0,
+    "NOT_VALUED_share": 0.0,
+    "OFF": 23211,
+    "OFF_share": 0.531485,
+    "abs_error_on_valued_total": "17870.581354",
+    "accounts": 45,
+    "accounts_with_pairs": 44,
+    "accounts_with_resolved_pairs": 44,
+    "exceptions": 0,
+    "extra_markets": 7,
+    "extra_markets_with_a_result": 3,
+    "inventory_match": 18657,
+    "inventory_match_share": 0.42669,
+    "inventory_match_share_resampled_range": [
+     0.214594,
+     0.836544
+    ],
+    "inventory_match_when_holding": 980,
+    "inventory_match_when_holding_share": 0.374761,
+    "kish_accounts_pairs": 3.8,
+    "kish_accounts_resolved": 3.8,
+    "not_exact_by_account": {
+     "accounts_with_at_least_one": 41,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.054411,
+      0.082344
+     ],
+     "largest_holder_share_of_them": 0.4539,
+     "share_of_accounts": 0.931818,
+     "share_of_accounts_exact_interval_95": [
+      0.813438,
+      0.985712
+     ],
+     "two_largest_holders_share_of_them": 0.5869
+    },
+    "pairs": 43725,
+    "pairs_holding_something": 2615,
+    "resolved": 43672,
+    "resolved_without_a_truth_figure": 0,
+    "silent_error": 23211,
+    "silent_error_by_account": {
+     "accounts_with_at_least_one": 40,
+     "accounts_with_resolved_pairs": 44,
+     "correct_share_leaving_each_account_out": [
+      0.39584,
+      0.670456
+     ],
+     "largest_holder_share_of_them": 0.6678,
+     "share_of_accounts": 0.909091,
+     "share_of_accounts_exact_interval_95": [
+      0.783313,
+      0.974672
+     ],
+     "two_largest_holders_share_of_them": 0.7987
+    },
+    "silent_error_share": 0.531485,
+    "silent_error_share_resampled_range": [
+     0.159805,
+     0.720343
+    ],
+    "unknown_market": 17,
+    "warned": 0,
+    "warned_error": 0,
+    "warned_error_share": 0.0,
+    "warned_exact": 0,
+    "warned_exact_share": 0.0,
+    "warned_share": 0.0
+   }
+  }
+ },
+ "package_commit": "ef1811776917340ff3ba1c5a307d6a098a495778",
+ "seed": 20261127,
+ "split": "DEV",
+ "truth_accounts_without_inputs": []
+}
