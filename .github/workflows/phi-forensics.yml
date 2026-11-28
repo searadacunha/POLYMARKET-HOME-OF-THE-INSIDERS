@@ -11,6 +11,9 @@ on:
       - 'scripts/test_phi_forensics_install.py'
       - 'scripts/test_mcp_client.py'
       - 'scripts/build_mcp_docs.py'
+      - 'datasets/**'
+      - 'scripts/build_dataset_catalog.py'
+      - 'scripts/build_wallet_index.py'
       - '.github/workflows/phi-forensics.yml'
   pull_request:
     paths:
@@ -21,6 +24,9 @@ on:
       - 'scripts/test_phi_forensics_install.py'
       - 'scripts/test_mcp_client.py'
       - 'scripts/build_mcp_docs.py'
+      - 'datasets/**'
+      - 'scripts/build_dataset_catalog.py'
+      - 'scripts/build_wallet_index.py'
       - '.github/workflows/phi-forensics.yml'
 
 permissions:
@@ -70,6 +76,21 @@ jobs:
           python -m coverage report --precision=2 --fail-under=98
       - name: The MCP documentation matches the tool list
         run: python scripts/build_mcp_docs.py --check
+
+  datasets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: The dataset catalogue lists every tracked table with its size and hash
+        run: python scripts/build_dataset_catalog.py --check
+      - name: The wallet index is what its generator builds from the published tables
+        run: python scripts/build_wallet_index.py --check
 
   install:
     strategy:
