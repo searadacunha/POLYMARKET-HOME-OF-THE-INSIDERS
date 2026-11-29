@@ -2,7 +2,7 @@
 
 # Master report
 
-22 investigations, 139 classified findings. Each line points to the `FINDINGS.md` of its investigation, which cites its sources. A finding claims no more than its level.
+22 investigations, 140 classified findings. Each line points to the `FINDINGS.md` of its investigation, which cites its sources. A finding claims no more than its level.
 
 Three readings this report never allows: a wallet labeled ChangeNOW does not identify its owner; a deposit into ChangeNOW followed by a later payout does not prove a transfer between the same people; suspicious bets do not by themselves prove insider trading.
 
@@ -26,7 +26,7 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 | [Nobel 2025 distributor (C7) and Ballon d'Or accounts on Base, Arbitrum and Optimism](investigations/followup-20261113/README.md) | Done | no git in the origin folder, last file dated 2026-11-13 | 2026-11-13 | CONF:4 SUPP:3 REFU:1 UNRE:2 |
 | [Fresh wallet clusters on information-sensitive Polymarket markets](investigations/fresh-wallet-clusters/README.md) | Done | 2026-11-26 confirmatory run, amendment 005 | 2026-11-26 | none |
 | [Tracing Polymarket security incidents](investigations/hacks-parallel/README.md) | In progress | no git; files of 2026-11-02 | 2026-11-02 | none |
-| [Ledger benchmark, phi_forensics against the on-chain ledger on held-out accounts](investigations/ledger-benchmark-20261128/README.md) | Done | no git; protocol frozen 2026-11-28T14:32:27Z, freeze fingerprint 6607272d6790c5e0 | 2026-11-28 | CONF:6 SUPP:1 UNRE:1 |
+| [Ledger benchmark, phi_forensics against the on-chain ledger on held-out accounts](investigations/ledger-benchmark-20261128/README.md) | Done | no git; protocol frozen 2026-11-28T14:32:27Z, freeze fingerprint 6607272d6790c5e0 | 2026-11-29 | CONF:7 SUPP:1 UNRE:1 |
 | [The Maduro and Iran markets](investigations/maduro-iran/README.md) | Paused | no git; phase 15 of 2026-10-01, last collection logs of 2026-10-16 | 2026-11-02 | CONF:3 SUPP:2 HYPO:2 REFU:3 UNRE:1 |
 | [PolySentinel, prospective monitoring of Polymarket](investigations/polysentinel/README.md) | In progress | no git; working files up to 2026-11-02, collector running | 2026-11-04 | CONF:1 SUPP:3 UNRE:2 |
 | [Recovery harness for PolySentinel](investigations/polysentinel-harness/README.md) | Paused | git 4f9c66f, branch harness/autonomy, baseline 86109b9; full history in results/harness_history.bundle | 2026-11-04 | SUPP:1 |
@@ -126,6 +126,8 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
   - Limits: Reported, not in the verdict. The pairs concerned are mostly markets where API sizes are gross of a fee taken in shares; they are 2.3 % of the resolved pairs of this cohort.
 - **ledger-benchmark-20261128:F-008** Five held-out accounts were scored apart because a result of theirs had been displayed before the freeze, and on the primary pairs that have no older published result the exact mode is within one cent on 45,751 of 45,751
   - Limits: The scan cannot see a value shown without its address. The five exposed accounts are scored apart: 11,973 of 11,973 resolved pairs within one cent.
+- **ledger-benchmark-20261128:F-009** Run again offline from the files of this repository, the three frozen commands give the six outputs of the held-out run byte for byte
+  - Limits: A reproduction, not a second test: it shows that the published outputs follow from the published inputs and the frozen code. It does not show that the inputs are what the public sources returned. The freeze guard of the scripts is answered by the script's own check of the lock, and 17 archives are not the frozen bytes.
 - **maduro-iran:F-001** Eight Polymarket accounts are linked by transfers of funds through 0x44b6f8de91e20953eb2c632062860338154ebe4e, 0xe9a7230f874930827b87970a4fbb33a262f02442 and TRON addresses
   - Limits: Found from large winners: the network is unusual only in size. A link of funds does not say who controls
 - **maduro-iran:F-002** Balance of the network: external capital of $151,084.40, external outflows of $660,708.94, PnL of $509,993.24
@@ -475,7 +477,7 @@ These files are NOT in this repository. They exist only on the original machine,
 | `followup-20261113` | 0 | 0.0 MB | 0 |
 | `fresh-wallet-clusters` | 0 | 0.0 MB | 0 |
 | `hacks-parallel` | 6118 | 98.5 MB | 0 |
-| `ledger-benchmark-20261128` | 939 | 174.1 MB | 0 |
+| `ledger-benchmark-20261128` | 263 | 75.4 MB | 0 |
 | `maduro-iran` | 10567 | 12,725.7 MB | 13 |
 | `polysentinel` | 52137 | 2,106.3 MB | 64 |
 | `polysentinel-harness` | 40 | 31.5 MB | 0 |

@@ -2,8 +2,17 @@
 
 A pre-registered benchmark of the wallet ledger of `phi_forensics` (commit `ef18117`) on accounts never used to
 develop it. The plan was frozen before any held-out row was scored, the held-out accounts were scored once, and
-the run was reproduced twice from fresh copies. Results: [`sources/results.md`](sources/results.md). Findings and
-their limits: [`FINDINGS.md`](FINDINGS.md).
+the run was reproduced twice from fresh copies. It can be run again offline from this repository with one command
+(see "How to reproduce"). Results: [`sources/results.md`](sources/results.md). Findings and their limits:
+[`FINDINGS.md`](FINDINGS.md).
+
+## What the verdict covers
+
+The benchmark measures accounting accuracy: whether the result and the holdings rebuilt for a wallet equal what the
+chain records. It says nothing about whether a wallet is an insider, whether an alert of this repository is right,
+or whether any signal predicts an outcome. Those are separate questions with their own frozen studies. The standing
+verdict of this repository on predictive value is `NO_EDGE_VALIDATED` ([`EDGE_VERDICT.md`](../../EDGE_VERDICT.md)),
+and this benchmark does not change it.
 
 ## Objective
 
@@ -44,30 +53,52 @@ amounts add over what a simple tracker computes. The plan tries to destroy the c
 | `sources/registre/` | The registry: one line per declared check, written by the frozen code |
 | `sources/results.md` | Generated results, then the reading, the limits and the deviations |
 | `sources/data/MANIFEST.json` | Size and SHA-256 of the 918 archived input files |
+| `sources/data/` | The frozen inputs of the 108 held-out accounts (six families of archives) and the catalogue records of the 45 development accounts |
+| `recheck/recheck.py` | Runs the three frozen commands again offline and compares their outputs with the published ones |
+| `recheck/redacted/`, `recheck/REDACTIONS.json` | Publication copies of 17 held-out API-row archives, with both hashes of each |
 
-Not archived here (`data_manifest.json` lists each file with its hash, marked `local_only`): the 918 input
-archives (167 MB), the development copies of the truth, the exposure scans of the session transcripts and the five
-audit reports, which quote local paths. A `local_only` file exists on the original machine only.
+Not archived here (`data_manifest.json` lists each file with its hash, marked `local_only`): the other inputs of
+the 45 development accounts, which the run on the held-out accounts does not read; 17 held-out API-row archives in
+their frozen form, because one field of their rows holds the display name the account chose on the platform (they
+are published under `recheck/redacted/` with that field emptied); the development copies of the truth; the exposure
+scans of the session transcripts and the five audit reports, which quote local paths. A `local_only` file exists on
+the original machine only.
 
 ## How to reproduce
 
-The outputs can be recounted without the inputs: every figure of `sources/results.md` comes from
-`sources/derived/test/`, and `python3 sources/code/rep_10_results.py sources/derived/test` prints the generated
-part again.
+From the root of a clone, with Python 3.11 or later and no network:
 
-Running the methods again needs the 918 input archives under `sources/data/`. They are not published. They can be
-collected again from the public sources with the frozen collectors (`sources/code/col_*.py`), cut at the truth's
-end block; a new collection can differ from the archived one if a source changed, and `sources/code/chk_10_inputs.py`
-says whether the files are those of the manifest. With the inputs in place, from `sources/`, with `REPO` the root
+```
+python3 -I investigations/ledger-benchmark-20261128/recheck/recheck.py
+```
+
+The script checks every published frozen file against `sources/PROTOCOL.lock`, checks the inputs of the 108 held-out
+accounts, runs the three frozen commands unchanged in a temporary folder and compares their six outputs with
+`sources/derived/test/` byte for byte. It prints `REPRODUCED` and exits 0 only when all of that holds. It takes
+under a minute and the continuous integration of this repository runs it on every change. Run on 2026-11-29 with
+Python 3.11, 3.12 and 3.14: reproduced each time.
+
+The three commands it runs, in a fresh folder that holds `code/` and `data/` and no `derived/`, with `REPO` the root
 of this repository:
 
 ```
-python3.12 -B -I code/ctl_10_synthetic.py
-python3.12 -B -I code/ana_90_verdict.py selftest
-python3.12 -B -I code/run_10_pnl_positions.py REPO TEST FINAL
-python3.12 -B -I code/run_20_flows_links.py REPO TEST FINAL
-python3.12 -B -I code/ana_90_verdict.py derived/test
+python3 -B -I code/run_10_pnl_positions.py REPO TEST FINAL
+python3 -B -I code/run_20_flows_links.py REPO TEST FINAL
+python3 -B -I code/ana_90_verdict.py derived/test
 ```
 
-The two evaluation scripts refuse to run when a frozen file differs from `PROTOCOL.lock` or when their output
-already exists: move `derived/test` aside to run them again.
+Two things differ from the run of 2026-11-28, and the script reports both. The freeze guard of the frozen scripts
+looks for all 989 frozen files; here it is answered by the script's own check of the lock, because 250 frozen files
+are not published. And 17 of the 648 held-out input archives are publication copies: the input manifest handed to
+the frozen run carries their hashes, and `recheck/REDACTIONS.json` gives the frozen and the published hash of each.
+The ledger does not read the emptied field; the identical outputs show it.
+
+What this does not show: that the frozen inputs are what the public sources returned. The collectors are published
+(`sources/code/col_*.py`) and can be run again, cut at the truth's end block; a new collection can differ from the
+archived one if a source changed. Nor is a reproduction a new test: the held-out accounts were scored once, on
+2026-11-28, and the script writes no registry line.
+
+Without running the methods, every figure of `sources/results.md` can be recounted from `sources/derived/test/`:
+`python3 sources/code/rep_10_results.py sources/derived/test` prints the generated part again. The positive controls
+run from `sources/`: `python3 -B -I code/ctl_10_synthetic.py` (56 controls) and
+`python3 -B -I code/ana_90_verdict.py selftest` (31 controls).

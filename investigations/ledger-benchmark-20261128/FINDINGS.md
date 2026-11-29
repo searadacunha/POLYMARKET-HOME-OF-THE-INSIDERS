@@ -46,6 +46,12 @@
 - Limits: The scan cannot see a value shown without its address. The five exposed accounts are scored apart: 11,973 of 11,973 resolved pairs within one cent.
 - Links: none
 
+## F-009 | CONFIRMED | Run again offline from the files of this repository, the three frozen commands give the six outputs of the held-out run byte for byte
+- Sources: recheck/recheck.py ; recheck/REDACTIONS.json ; sources/PROTOCOL.lock ; sources/derived/test/verdict.json ; sources/derived/test/pairs.jsonl.gz
+- Method: Every published frozen file is compared with the lock (739 of 989 are published); the 648 input archives of the 108 held-out accounts are the frozen files (631) or publication copies with the row field `name` emptied (17); the three frozen scripts run unchanged in a temporary folder and their outputs are compared with the published ones. Run on 2026-11-29 with Python 3.11, 3.12 and 3.14, and by continuous integration.
+- Limits: A reproduction, not a second test: it shows that the published outputs follow from the published inputs and the frozen code. It does not show that the inputs are what the public sources returned. The freeze guard of the scripts is answered by the script's own check of the lock, and 17 archives are not the frozen bytes.
+- Links: none
+
 ## Missing to conclude
 
 - Accounts unlike this cohort: large accounts, market makers, other periods, markets of the third exchange generation, neg-risk conversions.
