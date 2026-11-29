@@ -9,8 +9,12 @@ Results: [`results/results.md`](results/results.md). Findings and their limits: 
 
 Find, in each of 28 capability categories, which public project provides the capability at the highest verified
 level, and where this repository stands. The plan tries to destroy the hypothesis "this repository is first", not to
-confirm it: this repository's rows can only be lowered by the review, the other projects' rows can only be raised,
-and a project that was screened and not read is counted as good as it claims.
+confirm it: the adversarial review can only lower this repository's rows and can only raise the other projects' rows,
+and a project that was screened and not read is counted as good as it claims. Amendment 003 later added a paired
+adjudication that raised five rows of this repository at `dc96e27` and lowered none (C01b 3 to 4, C03d 2 to 3,
+C11d 2 to 3, C24b 2 to 3, C24e 3 to 4). Without those raises, that commit would have been FIRST in 3 categories, not
+5, in the extended population. Those rows were scored again at `ecbc685`, so the latest-commit counts do not depend
+on the raises.
 
 ## Verdict
 
@@ -41,10 +45,12 @@ Commits made after `ecbc685` are not scored by this study.
 ## Method
 
 - **Population.** A scripted search of GitHub, GitLab, Hugging Face, arXiv, npm and MCP registries with the eleven
-  queries of the plan; 565 candidates screened, 430 included. The five repositories named in the brief and the 25
-  first of the plan's ordering were read in full; amendment 001 adds a supplementary set of 38, among them the most
-  used projects, read in a fixed order (`results/results.md` says how many so far). Every other project stays at
-  screen level and is never counted as lacking a capability.
+  queries of the plan. The published evidence table contains 434 systems: 49 read in full and 385 at screen level in
+  the extended population (30 and 404 in the plan population). A collection funnel of 565 candidates screened and
+  430 included is also stated in `results/results.md`; those two figures are not the table's denominators. The five
+  repositories named in the brief and the 25 first of the plan's ordering were read in full; amendment 001 adds a
+  supplementary set of 38, among them the most used projects, read in a fixed order (`results/results.md` says how
+  many so far). Every other project stays at screen level and is never counted as lacking a capability.
 - **Tiers.** 0 absent, 1 claimed, 2 implemented, 3 tested, 4 validated on real data against an independent source
   with archived inputs. In doubt, the lower tier. Every row above 0 carries a file and a line range at a recorded
   commit; a tier of 3 names the test, a tier of 4 the archived comparison. No project was executed.

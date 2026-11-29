@@ -70,8 +70,9 @@ In the extended population 4 categories differ at head; the others are as above.
 ## 3. Why the claim is not supported
 
 - **Unread systems.** 385 systems were screened and not read. The plan gives each of them 3 in every sub-capability of every
-  category it claims, so the optimistic best is 3.00 or more in 27 of the 28 categories and FIRST needs a score of 3.25 there: at least one
-  sub-capability validated on real data against an independent source, the others tested. This is the uncertainty the plan chose to count against this repository.
+  category it claims, so the optimistic best is 3.00 or more in 27 of the 28 categories and FIRST needs a score of 3.25 there. In a
+  category of 3 or 4 sub-capabilities that is one validated row and the others tested; in a category of 5 sub-capabilities one
+  validated row and four tested rows score only 3.20, so two validated rows are required. This is the uncertainty the plan chose to count against this repository.
 - **Behind at head, extended population: C13 Anomaly detection, C20 False-positive control, C28 Security and maintainability** (in the plan's population: C13, C20). Tied with the best other system as scored in 12 categories (C06, C10, C14, C15, C16, C18, C19, C21, C24, C25, C26, C27).
 - **Validation that the reviewers refused.** The frozen ledger benchmark was offered as tier 4 for position and P&L rows. The adversarial reviewers
   lowered them to 3: the truth it compares with was built by the same author and its raw chain logs are not in the repository.
@@ -194,7 +195,7 @@ of ordinal tiers is a summary, not a measurement.
 | npm | 2 of 2 | 161 |
 | mcp_registries | 1 of 3 | 2 |
 
-Screened: 565 candidates, 430 included, 135 excluded with a reason, 40 screened twice blind. Source-reviewed in full: the 5 repositories named in the brief and the 25 first of the plan's ordering; 19 systems of the supplementary set of amendment 001. Not searched, although the plan lists them: Dune, SSRN and the publications of the commercial vendors.
+Screened (collection funnel as reported here): 565 candidates, 430 included, 135 excluded with a reason, 40 screened twice blind. The published evidence table, from which the verdicts are computed, contains 434 systems (49 read in full and 385 at screen level in the extended population; 30 and 404 in the plan population). Source-reviewed in full: the 5 repositories named in the brief and the 25 first of the plan's ordering; 19 systems of the supplementary set of amendment 001. Not searched, although the plan lists them: Dune, SSRN and the publications of the commercial vendors.
 
 ## 8. Deviations from the plan and limits
 
@@ -204,7 +205,7 @@ Screened: 565 candidates, 430 included, 135 excluded with a reason, 40 screened 
 - The evaluator works for the owner of this repository and is not independent. The asymmetric review, the lower tier in doubt and the optimistic
   scores of the other systems are mitigations. Any row can be re-scored from its pointer in the evidence table.
 - No system was executed. A tier is a judgement on what the source and its archived runs show, read at one commit.
-- The review of the other systems can only raise a row. A row that a first reader scored too high stays: no step of the plan lowers it.
+- The review of the other systems can only raise a row. A row that a first reader scored too high stays: no step of the plan lowers it. The adversarial review of this repository can only lower a row; the paired adjudication of amendment 003 raised five rows at `dc96e27` and lowered none (see the investigation README).
 - Scorers disagree: on 13 sub-capabilities two scorers gave different tiers to identical evidence, and at head a scorer gave a different tier than the
   reviewed one on unchanged evidence in 6 rows, which the rule ignores. One tier on one row moves a category by 0.20 to 0.33.
 - The source reviews of the plan's 30 systems and the scoring of this repository were done by one model family; the reviews that looked for higher tiers
