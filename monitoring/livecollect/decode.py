@@ -276,6 +276,7 @@ def book_summary(row: dict) -> dict | None:
         "bid_levels": len(bids),
         "ask_levels": len(asks),
         "hash": row.get("hash") or None,
+        "crossed": bid is not None and ask is not None and float(bid) >= float(ask),   # crossed or locked: not a tradable book
     }
 
 
@@ -298,7 +299,14 @@ def concordance(local: dict, official: dict, compare_hash: bool) -> dict:
         "best_ask": local.get("best_ask") == official.get("best_ask"),
         "depth": local.get("bid_levels") == official.get("bid_levels") and local.get("ask_levels") == official.get("ask_levels"),
         "hash_match": hash_match,
+        "crossed_local": bool(local.get("crossed")),
+        "crossed_official": bool(official.get("crossed")),
     }
+
+
+def in_sync(diffs: list[dict]) -> bool:
+    """The local book equals the official one only when no level differs: equal best prices and level counts are not enough."""
+    return not diffs
 
 
 def level_diffs(local: dict, official: dict, limit: int = 30) -> list[dict]:

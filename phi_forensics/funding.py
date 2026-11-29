@@ -11,11 +11,14 @@ from collections import defaultdict
 
 from monitoring.phi_monitor import chain
 
-from . import registry
+from . import cluster, registry
 from .ledger import amount
 
 LOOK_BLOCKS = 2_000_000   # about six weeks of Polygon blocks on either side of a payment
 PERSONAL = "key"
+DEMONSTRATED, TIGHT, LOOSE = "TRANSFER_DEMONSTRATED", "PATH_TIGHT", "PATH_LOOSE"
+TIGHT_SECONDS, TIGHT_SHARE = 86_400, 0.01   # a path is tight when paid on within a day and within one percent
+RECYCLE_SECONDS = 30 * 86_400               # a funding later than this is not attributed to the withdrawal
 
 
 def classify(address, block=None, kind_reader=chain.account_kind):
@@ -167,3 +170,76 @@ def pass_throughs(deposits, withdrawals, within_seconds=86_400):
                             "seconds_between": sent["ts"] - got["ts"], "from": got["from"], "to": sent["to"]})
                 break
     return out
+
+
+def _leg(row):
+    return {"tx": row["tx"], "log_index": row["log_index"], "block": row["block"], "ts": row["ts"], "token": row["token"],
+            "amount": amount(row["amount_raw"]), "counterparty": row["counterparty"]}
+
+
+def recycling(flows, min_amount_raw=1_000_000):
+    """Withdrawals of one trading wallet that fund another, each with its two legs, delay, amount explained and grade.
+
+    flows: answers of `cash_flows`, one per wallet. A withdrawal of wallet A explains a deposit of wallet B when
+      - it is that deposit: the same log is a withdrawal of A and a deposit of B (TRANSFER_DEMONSTRATED);
+      - or it paid an address that later paid B, and that address is a personal key: not a wallet of the set, not a
+        service under `cluster.is_service` (an exchange, a bridge, a router, a contract, a key with a long history, a
+        key of unknown kind, or one that pays or is paid by more than ten wallets of the set), in the class read by
+        every wallet it touches, since each wallet classifies it at its own first payment. The funding must come
+        after the withdrawal and within thirty days. Such a path is PATH_TIGHT when the funding came within a day and
+        what is left of the withdrawal and of the funding agree within one percent, PATH_LOOSE otherwise: one address
+        was paid by A and paid B, and that the same money continued is not shown.
+    Collateral tokens count at par. A withdrawal is spent once: pairs are taken direct first, then by shortest delay,
+    and each explains at most what is left of the withdrawal and of the funding. Payments under `min_amount_raw` are
+    left out. The fan-out is counted inside the set only, which understates how many wallets a shared key pays.
+    """
+    wallets = {f["wallet"] for f in flows}
+    classes, touching = {}, defaultdict(set)
+    for f in flows:
+        for address, info in f["counterparties"].items():
+            if address not in classes or cluster.is_service(address, {address: info})[0]:   # one reading as a service is enough
+                classes[address] = info
+        for row in f["deposits"] + f["withdrawals"]:
+            touching[row["counterparty"]].add(f["wallet"])
+    by_payer = defaultdict(list)
+    for f in flows:
+        for got in f["deposits"]:
+            if got["amount_raw"] >= min_amount_raw:
+                by_payer[got["counterparty"]].append((f["wallet"], got))
+    pairs, rejected = [], defaultdict(int)
+    for a, sent in ((f["wallet"], r) for f in flows for r in f["withdrawals"] if r["amount_raw"] >= min_amount_raw):
+        via = sent["counterparty"]
+        if via in wallets:
+            pairs += [(False, got["ts"] - sent["ts"], a, sent, b, got) for b, got in by_payer[a]
+                      if b == via and (got["tx"], got["log_index"]) == (sent["tx"], sent["log_index"])]
+            continue
+        later = [(b, got) for b, got in by_payer[via] if b != a]
+        if later and cluster.is_service(via, classes, len(touching[via]))[0]:
+            rejected["through a service"] += len(later)
+            continue
+        for b, got in later:
+            if (got["block"], got["log_index"]) <= (sent["block"], sent["log_index"]):
+                rejected["funding not after the withdrawal"] += 1
+            elif got["ts"] - sent["ts"] > RECYCLE_SECONDS:
+                rejected["more than thirty days apart"] += 1
+            else:
+                pairs.append((True, got["ts"] - sent["ts"], a, sent, b, got))
+    left, cases = {}, []
+    for through, delay, a, sent, b, got in sorted(pairs, key=lambda p: (p[0], p[1], p[3]["block"], p[3]["log_index"], p[5]["block"], p[5]["log_index"])):
+        out_key, in_key = (a, sent["tx"], sent["log_index"]), (b, got["tx"], got["log_index"])
+        rest_out, rest_in = left.get(out_key, sent["amount_raw"]), left.get(in_key, got["amount_raw"])
+        take = min(rest_out, rest_in)
+        if take == 0:
+            rejected["amount already explained"] += 1
+            continue
+        left[out_key], left[in_key] = rest_out - take, rest_in - take
+        tight = delay <= TIGHT_SECONDS and abs(rest_out - rest_in) <= TIGHT_SHARE * max(rest_out, rest_in)
+        cases.append({"from_wallet": a, "to_wallet": b, "via": sent["counterparty"] if through else None,
+                      "grade": (TIGHT if tight else LOOSE) if through else DEMONSTRATED, "withdrawal": _leg(sent), "funding": _leg(got),
+                      "seconds_between": delay, "explained": amount(take)})
+    return {"cases": sorted(cases, key=lambda c: (c["funding"]["block"], c["funding"]["log_index"], c["from_wallet"])),
+            "rejected_pairs": dict(sorted(rejected.items())),
+            "limits": {"min_amount": amount(min_amount_raw), "tight_seconds": TIGHT_SECONDS, "tight_share": TIGHT_SHARE,
+                       "within_seconds": RECYCLE_SECONDS,
+                       "reading": "a path through an intermediary shows two payments by and to one address; it does not show that the same "
+                                  "money continued, and no case says who controls either wallet"}}
