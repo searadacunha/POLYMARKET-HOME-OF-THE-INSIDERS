@@ -14,11 +14,35 @@ or whether any signal predicts an outcome. Those are separate questions with the
 verdict of this repository on predictive value is `NO_EDGE_VALIDATED` ([`EDGE_VERDICT.md`](../../EDGE_VERDICT.md)),
 and this benchmark does not change it.
 
+## What the run can exclude, and what it cannot
+
+Two closing audits, made on 2026-11-29 after the run, recounted every published figure from the outputs and found
+none wrong. One of them measured what "validated" can mean here
+([`results/closure_audit_20261129.md`](results/closure_audit_20261129.md)):
+
+- The 47,504 resolved pairs are not 47,504 independent trials. They belong to 93 accounts, the largest account
+  holds 33.8 % of them and the five largest 69.0 %; the effective number of accounts behind the pooled share is 6.5.
+- Counted by account, 92 of 93 are exact on every pair. With one failing account in 93, the run excludes a failure
+  rate per account above 5.0 % (exact one-sided 95 % bound, accounts taken as independent). The per-account check
+  of the verdict would still have held with four failing accounts.
+- On 62.2 % of the resolved primary pairs the exact mode adds the same chain transfers the truth adds: agreement
+  there tests the list of transactions and the payout, not the ledger's arithmetic. The 17,964 pairs that do test
+  it are held mostly by one account (82.8 %), an effective number of 1.4 accounts.
+- Three unfavourable figures were computed by the run and are not in `sources/results.md`: the resampled range of
+  the holdings share goes down to 0.987, under the 0.995 threshold; with API amounts only the package has a wrong
+  figure in 17 of the 93 accounts; among the five accounts scored apart, cash flows agree for three.
+- One variant row of `sources/results.md` is mislabelled and cannot be corrected there, because the frozen results
+  are not rewritten: "pairs without a published per-market result" counts 944 pairs of two accounts whose results
+  an earlier note of this repository publishes. The row should read 10,474 pairs for the accounts scored apart and
+  56,225 for all held-out accounts; its share stays 1.0 and it is not part of the verdict.
+
 ## Objective
 
 Measure, market by market, whether the package rebuilds the trading result and the holdings of a Polymarket wallet
-as an independent on-chain ledger records them, how often it is wrong without saying so, and what its exact
-amounts add over what a simple tracker computes. The plan tries to destroy the claim, not to confirm it.
+as a ledger rebuilt from Polygon logs records them, how often it is wrong without saying so, and what its exact
+amounts add over what a simple tracker computes. The plan tries to destroy the claim, not to confirm it. That
+ledger is the one of `data-completion-20261123`: it was built by the same author with separate code, so it is not
+an independent truth, and the plan says what is and is not independent between the two.
 
 ## Method
 
