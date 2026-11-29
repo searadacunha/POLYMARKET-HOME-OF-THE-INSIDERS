@@ -2,7 +2,7 @@
 import unittest
 
 from phi_forensics import addresses
-from phi_forensics.addresses import DEPOSIT, NOT_SHOWN, SHARED, classify, fan_in
+from phi_forensics.addresses import DEPOSIT, NOT_SHOWN, SHARED, classify, exclude_contracts, fan_in, protocol_contract_addresses
 
 D, C, A, B, G, P, Q = "0xd0", "0xc0", "0xa0", "0xb0", "0x90", "0x70", "0x80"
 _n = iter(range(10 ** 9))
@@ -164,6 +164,67 @@ class Boundaries(unittest.TestCase):
         self.assertEqual(addresses.MAX_DESTINATIONS, cluster.MAX_PERSONAL_FANOUT)
         self.assertEqual(addresses.FORWARD_SHARE, 1 - addresses.Fraction(str(funding.TIGHT_SHARE)))
         self.assertEqual(addresses.GAS_SECONDS, funding.TIGHT_SECONDS)
+
+
+class ContractExclusion(unittest.TestCase):
+    """Lock the documented contract exclusion on fixtures, not on the scored samples."""
+
+    # A pre-existing protocol address, used only as a fixture destination (synthetic rows).
+    EXCHANGE = "0xe111180000d2663c0091e4f400237545b87b996b"
+    PUSD = "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb"
+
+    def test_default_is_unchanged_when_the_destination_is_a_high_fan_in_contract(self):
+        rows = [row(A, P, 100, 0), row(P, self.EXCHANGE, 100, 30)]
+        collects = {self.EXCHANGE: 500}
+        without = classify(P, rows, collects)
+        with_none = classify(P, rows, collects, contracts=None)
+        self.assertEqual(without, with_none)
+        self.assertEqual(without["kind"], DEPOSIT)
+        self.assertNotIn("known_contract", without["features"]["destinations"][self.EXCHANGE])
+
+    def test_wallet_emptied_into_a_known_contract_is_not_shown_when_the_contract_is_excluded(self):
+        rows = [row(A, P, 100, 0), row(P, self.EXCHANGE, 100, 30)]
+        got = classify(P, rows, {self.EXCHANGE: 500}, contracts=[self.EXCHANGE])
+        self.assertEqual(got["kind"], NOT_SHOWN)
+        self.assertIn("known contract", got["rule"])
+        self.assertEqual(got["features"]["tokens"]["USDC"]["to_collectors_raw"], 0)
+        self.assertTrue(got["features"]["destinations"][self.EXCHANGE]["known_contract"])
+        self.assertEqual(got["features"]["destinations"][self.EXCHANGE]["collects_from"], 500)
+
+    def test_a_real_collector_is_still_a_collector_when_unrelated_contracts_are_excluded(self):
+        rows = [row(A, D, 100, 0), row(D, C, 100, 30)]
+        got = classify(D, rows, {C: 500}, contracts=[self.EXCHANGE, self.PUSD])
+        self.assertEqual(got["kind"], DEPOSIT)
+        self.assertFalse(got["features"]["destinations"][C]["known_contract"])
+
+    def test_exclude_contracts_drops_only_the_named_addresses(self):
+        collects = {C: 515, self.EXCHANGE: 900, self.PUSD.upper(): 800, Q: 2}
+        got = exclude_contracts(collects, [self.EXCHANGE, self.PUSD])
+        self.assertEqual(got, {C: 515, Q: 2})
+
+    def test_protocol_contract_addresses_is_the_pre_existing_registry(self):
+        found = protocol_contract_addresses()
+        self.assertEqual(len(found), 26)
+        self.assertIn(self.EXCHANGE, found)
+        self.assertIn(self.PUSD, found)
+        # every address is lowercase and 20 bytes
+        for address in found:
+            self.assertTrue(address.startswith("0x") and address == address.lower() and len(address) == 42)
+
+    def test_passing_the_registry_excludes_a_listed_contract_and_not_a_hot_wallet(self):
+        rows = [row(A, P, 200, 0), row(P, self.PUSD, 100, 20), row(P, C, 100, 21)]
+        got = classify(P, rows, {self.PUSD: 800, C: 515}, contracts=protocol_contract_addresses())
+        self.assertEqual(got["kind"], NOT_SHOWN)  # only 50% went to the collector once pUSD is excluded
+        self.assertEqual(got["features"]["tokens"]["USDC"]["to_collectors_raw"], 100)
+        self.assertTrue(got["features"]["destinations"][self.PUSD]["known_contract"])
+        self.assertFalse(got["features"]["destinations"][C]["known_contract"])
+
+    def test_contract_addresses_are_matched_case_insensitively(self):
+        rows = [row(A, P, 100, 0), row(P, self.EXCHANGE, 100, 30)]
+        got = classify(P, rows, {self.EXCHANGE: 500}, contracts=[self.EXCHANGE.upper()])
+        self.assertEqual(got["kind"], NOT_SHOWN)
+        self.assertTrue(got["features"]["destinations"][self.EXCHANGE]["known_contract"])
+
 
 
 if __name__ == "__main__":

@@ -27,6 +27,30 @@ FORWARD_SHARE = 1 - Fraction(str(TIGHT_SHARE))
 GAS_SECONDS = TIGHT_SECONDS
 
 
+def protocol_contract_addresses():
+    """Lowercase addresses of the pre-existing protocol contract registry (sourced 2026-11-23).
+
+    Loaded from `phi_forensics.registry.protocol_contracts`, itself
+    `phi_forensics/data/protocol_contracts.json`, generated from
+    `investigations/data-completion-20261123/results/contract_semantics.json`.
+    Callers may pass this set as `contracts` to `classify` and `features`. Those
+    functions do not apply it by default, so existing answers stay unchanged.
+    """
+    from .registry import protocol_contracts
+    return frozenset(protocol_contracts())
+
+
+def exclude_contracts(collects, contracts):
+    """Copy of `collects` without `contracts`.
+
+    The documented way to tell a deposit address from a wallet that pays an
+    exchange or pool contract: a caller who knows which destinations are
+    contracts leaves them out of `collects`.
+    """
+    skip = {c.lower() for c in contracts}
+    return {address: n for address, n in collects.items() if address.lower() not in skip}
+
+
 def fan_in(rows):
     """{receiver: number of distinct senders} over the rows, the measure of how many addresses a destination collects from."""
     senders = defaultdict(set)
@@ -83,12 +107,18 @@ def _delays(got, times):
             "receipts_not_followed": len(got) - len(waits)}
 
 
-def features(address, rows, collects=None):
+def features(address, rows, collects=None, contracts=None):
     """Measured behaviour of one address from its own rows and, when given, the fan-in of the addresses it pays.
 
     collects: {destination: distinct senders}, lowercase keys as `fan_in` gives them over each destination's own history.
+    contracts: optional iterable of addresses that must not be treated as collectors, even when they appear in
+      `collects` with many senders (an exchange, CTF, adapter or collateral contract). A personal wallet that
+      empties itself into such a contract cannot be told apart from a deposit address by rows; the caller who
+      knows the destinations are contracts leaves them out of the collector test. Default None: no address is
+      excluded, so existing answers stay unchanged.
     """
     address = address.lower()
+    excluded = {c.lower() for c in contracts} if contracts is not None else set()
     got, sent = _own(address, rows)
     timed = all("ts" in r for r in got + sent)
     times = _payment_times(sent) if timed else None
@@ -102,7 +132,7 @@ def features(address, rows, collects=None):
         to = row["to"].lower()
         destinations[to]["paid_raw"][row["token"]] += row["amount_raw"]
         tokens[row["token"]]["sent_raw"] += row["amount_raw"]
-        if collects is not None and collects.get(to, 0) >= MANY:
+        if collects is not None and collects.get(to, 0) >= MANY and to not in excluded:
             tokens[row["token"]]["to_collectors_raw"] += row["amount_raw"]
     for token in tokens.values():
         token["kept_raw"] = token["received_raw"] - token["sent_raw"]
@@ -110,18 +140,22 @@ def features(address, rows, collects=None):
     for to, info in destinations.items():
         info["paid_raw"] = dict(info["paid_raw"])
         info["collects_from"] = None if collects is None else collects.get(to)
+        if contracts is not None:
+            info["known_contract"] = to in excluded
     return {"receipts": len(got), "payments": len(sent), "senders": len({r["from"].lower() for r in got}),
             "recipients": len(destinations), "gas_payers": gas, "tokens": dict(tokens), "destinations": dict(destinations),
             "delay_seconds": _delays(got, times) if timed else None}
 
 
-def classify(address, rows, collects=None):
+def classify(address, rows, collects=None, contracts=None):
     """{kind, rule, features} for one address: a single-customer deposit address, a shared wallet, or neither shown.
 
     rows: every transfer of the address in the tokens studied, over a window the caller states. Each row needs `ts`
       (seconds) for the delays and the gas top-ups to be measured; without it they are reported as None.
     collects: {destination: distinct senders} measured on the destinations' own histories (see `fan_in`). Without it
       no address is called a deposit address, because what decides is where the money goes.
+    contracts: optional iterable of known contract addresses; payments to them do not count as payments to collectors
+      (see `features`). Default None: no exclusion.
 
     The rules, in order:
       1. At least MANY distinct senders, or MANY distinct recipients: SHARED. An address that unrelated people pay, or
@@ -143,15 +177,18 @@ def classify(address, rows, collects=None):
         The destination tells them apart: a deposit address collects from few senders, so such a wallet fails rule 5.
         A personal wallet that empties itself straight into a wallet or contract that many pay directly (a swap
         service's pay-in wallet, an exchange or pool contract) cannot be told apart from a deposit address by rows.
+        A caller who knows which destinations are contracts passes them as `contracts` (or leaves them out of
+        `collects`); they are then not treated as collectors. The default does not apply a built-in list.
       - Fees are not rows: on a chain where the forwarded token also pays the fee, the share forwarded is understated
         by the fee, and a deposit address that received little can fail rule 4.
     """
-    found = features(address, rows, collects)
+    found = features(address, rows, collects, contracts)
     tested = {token: info for token, info in found["tokens"].items() if not info["gas_only"] or info["sent_raw"]}
     short = [token for token, info in tested.items() if info["kept_raw"] < 0]
     kept = [token for token, info in tested.items() if info["sent_raw"] < FORWARD_SHARE * info["received_raw"]]
     elsewhere = [token for token, info in tested.items() if info["to_collectors_raw"] < FORWARD_SHARE * info["received_raw"]]
     unknown = sorted(to for to, info in found["destinations"].items() if info["collects_from"] is None)
+    named_contracts = sorted(to for to, info in found["destinations"].items() if info.get("known_contract"))
     if found["senders"] >= MANY or found["recipients"] >= MANY:
         kind, rule = SHARED, f"{found['senders']} distinct senders and {found['recipients']} distinct recipients, the limit is {MANY}"
     elif not found["receipts"] or not found["payments"]:
@@ -165,8 +202,13 @@ def classify(address, rows, collects=None):
     elif collects is None:
         kind, rule = NOT_SHOWN, "the fan-in of its destinations is not given"
     elif elsewhere:
+        extra = ""
+        if named_contracts:
+            extra += f"; {len(named_contracts)} known contract(s) excluded as collectors: {', '.join(named_contracts)}"
+        if unknown:
+            extra += f"; fan-in not given for {', '.join(unknown)}"
         kind, rule = NOT_SHOWN, (f"less than {float(FORWARD_SHARE):.0%} of {', '.join(map(str, elsewhere))} goes to destinations that "
-                                 f"collect from {MANY} senders or more" + (f"; fan-in not given for {', '.join(unknown)}" if unknown else ""))
+                                 f"collect from {MANY} senders or more" + extra)
     else:
         kind, rule = DEPOSIT, (f"forwards at least {float(FORWARD_SHARE):.0%} of what it receives to destinations that collect from "
                                f"{MANY} senders or more, from {found['senders']} senders")
