@@ -1,6 +1,6 @@
 ## Snapshot `baseline`: REFERENCE_CLAIM_NOT_SUPPORTED
 
-FIRST 5 · LEAD_NOT_ROBUST 6 · TIED 7 · BEHIND 10
+FIRST 5 · LEAD_NOT_ROBUST 6 · TIED 6 · BEHIND 11
 
 | Category | This repository | Best other (as scored) | Best other (optimistic) | Verdict | Leader(s) as scored |
 |---|---:|---:|---:|---|---|
@@ -21,7 +21,7 @@ FIRST 5 · LEAD_NOT_ROBUST 6 · TIED 7 · BEHIND 10
 | C15 Analysis of pre-announcement movements | 3.00 | 3.00 | 3.00 | TIED | 21tstrow/polymarket-btc-manipulation-research|None |
 | C16 Real-time monitoring | 2.80 | 2.80 | 3.00 | TIED | iwdissi-rl/Polymarket-Copytrade|None, ts7832/whalescan|None |
 | C17 Historical coverage | 2.50 | 2.50 | 3.00 | TIED | pselamy/polymarket-insider-tracker|None |
-| C18 Dataset quality and availability | 2.20 | 2.40 | 3.00 | TIED | mnjcccccccc/prediction-market-research|None |
+| C18 Dataset quality and availability | 2.20 | 2.60 | 3.00 | BEHIND | PredictionMarketTrader/openthomas|None |
 | C19 Statistical rigour | 3.00 | 3.00 | 3.00 | TIED | eslam-aboutaleb/polymarket-ai-trading|None, iwdissi-rl/Polymarket-Copytrade|None, ts7832/whalescan|None |
 | C20 False-positive control | 2.75 | 3.00 | 3.00 | BEHIND | ts7832/whalescan|None |
 | C21 Reproducibility | 2.75 | 3.00 | 3.00 | BEHIND | eslam-aboutaleb/polymarket-ai-trading|None, pselamy/polymarket-insider-tracker|None |
@@ -56,7 +56,7 @@ FIRST 5 · LEAD_NOT_ROBUST 6 · TIED 11 · BEHIND 6
 | C15 Analysis of pre-announcement movements | 3.00 | 3.00 | 3.00 | TIED | 21tstrow/polymarket-btc-manipulation-research|None |
 | C16 Real-time monitoring | 2.80 | 2.80 | 3.00 | TIED | iwdissi-rl/Polymarket-Copytrade|None, ts7832/whalescan|None |
 | C17 Historical coverage | 2.50 | 2.50 | 3.00 | TIED | pselamy/polymarket-insider-tracker|None |
-| C18 Dataset quality and availability | 2.60 | 2.40 | 3.00 | TIED | mnjcccccccc/prediction-market-research|None |
+| C18 Dataset quality and availability | 2.60 | 2.60 | 3.00 | TIED | PredictionMarketTrader/openthomas|None |
 | C19 Statistical rigour | 3.00 | 3.00 | 3.00 | TIED | eslam-aboutaleb/polymarket-ai-trading|None, iwdissi-rl/Polymarket-Copytrade|None, ts7832/whalescan|None |
 | C20 False-positive control | 2.75 | 3.00 | 3.00 | BEHIND | ts7832/whalescan|None |
 | C21 Reproducibility | 2.75 | 3.00 | 3.00 | BEHIND | eslam-aboutaleb/polymarket-ai-trading|None, pselamy/polymarket-insider-tracker|None |
@@ -91,7 +91,7 @@ FIRST 5 · LEAD_NOT_ROBUST 8 · TIED 12 · BEHIND 3
 | C15 Analysis of pre-announcement movements | 3.00 | 3.00 | 3.00 | TIED | 21tstrow/polymarket-btc-manipulation-research|None |
 | C16 Real-time monitoring | 3.00 | 2.80 | 3.00 | TIED | iwdissi-rl/Polymarket-Copytrade|None, ts7832/whalescan|None |
 | C17 Historical coverage | 3.00 | 2.50 | 3.00 | LEAD_NOT_ROBUST | pselamy/polymarket-insider-tracker|None |
-| C18 Dataset quality and availability | 2.60 | 2.40 | 3.00 | TIED | mnjcccccccc/prediction-market-research|None |
+| C18 Dataset quality and availability | 2.60 | 2.60 | 3.00 | TIED | PredictionMarketTrader/openthomas|None |
 | C19 Statistical rigour | 3.00 | 3.00 | 3.00 | TIED | eslam-aboutaleb/polymarket-ai-trading|None, iwdissi-rl/Polymarket-Copytrade|None, ts7832/whalescan|None |
 | C20 False-positive control | 2.75 | 3.00 | 3.00 | BEHIND | ts7832/whalescan|None |
 | C21 Reproducibility | 3.00 | 3.00 | 3.00 | TIED | eslam-aboutaleb/polymarket-ai-trading|None, pselamy/polymarket-insider-tracker|None |

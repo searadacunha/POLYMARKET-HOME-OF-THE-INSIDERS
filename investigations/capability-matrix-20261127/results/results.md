@@ -13,12 +13,12 @@ The frozen rule supports a reference claim when this repository is FIRST in at l
 | baseline, the 30 systems of the plan | `f1bdbbc` | 5 | 7 | 7 | 9 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | final, the 30 systems of the plan | `dc96e27` | 5 | 7 | 12 | 4 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | head, the 30 systems of the plan | `ecbc685` | 5 | 9 | 12 | 2 | REFERENCE_CLAIM_NOT_SUPPORTED |
-| baseline, extended population | `f1bdbbc` | 5 | 6 | 7 | 10 | REFERENCE_CLAIM_NOT_SUPPORTED |
+| baseline, extended population | `f1bdbbc` | 5 | 6 | 6 | 11 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | final, extended population | `dc96e27` | 5 | 6 | 11 | 6 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | head, extended population | `ecbc685` | 5 | 8 | 12 | 3 | REFERENCE_CLAIM_NOT_SUPPORTED |
 
 The plan's population has 30 systems with a full source review and 404 left at screen level. The extended
-population of amendment 001 adds the supplementary systems reviewed so far: 42 with a full source review, 392 at screen level.
+population of amendment 001 adds the supplementary systems reviewed so far: 49 with a full source review, 385 at screen level.
 Amendment 001 makes the verdict on the extended population the primary one; the plan's population is reported as the original.
 `baseline` is this repository before the mission, `final` the commit scored on 2026-11-28, `head` the later commit of amendment 003.
 
@@ -58,17 +58,18 @@ S is this repository's score, B the best other system as scored, O the best othe
 | C27 Investigation visualisation | 2.25 | 3.00 | 3.00 | 3.00 | 3.00 | TIED | Sentinel-Nexus/sentinel-nexus-ai-builder-cup | 165 |
 | C28 Security and maintainability | 2.40 | 2.60 | 2.60 | 2.60 | 3.00 | TIED | eslam-aboutaleb/polymarket-ai-trading, runesleo/polymarket-toolkit | 185 |
 
-In the extended population 3 categories differ at head; the others are as above.
+In the extended population 4 categories differ at head; the others are as above.
 
 | Category | B, plan | B, extended | O, extended | Verdict, plan | Verdict, extended | Best other in the extended population |
 |---|---:|---:|---:|---|---|---|
 | C17 Historical coverage | 2.25 | 2.50 | 3.00 | LEAD_NOT_ROBUST | LEAD_NOT_ROBUST | pselamy/polymarket-insider-tracker |
+| C18 Dataset quality and availability | 2.40 | 2.60 | 3.00 | TIED | TIED | PredictionMarketTrader/openthomas |
 | C25 Ease of installation | 2.75 | 3.00 | 3.00 | LEAD_NOT_ROBUST | TIED | caiovicentino/polymarket-mcp-server, pselamy/polymarket-insider-tracker |
 | C28 Security and maintainability | 2.60 | 3.00 | 3.00 | TIED | BEHIND | pselamy/polymarket-insider-tracker |
 
 ## 3. Why the claim is not supported
 
-- **Unread systems.** 392 systems were screened and not read. The plan gives each of them 3 in every sub-capability of every
+- **Unread systems.** 385 systems were screened and not read. The plan gives each of them 3 in every sub-capability of every
   category it claims, so the optimistic best is 3.00 or more in 27 of the 28 categories and FIRST needs a score of 3.25 there: at least one
   sub-capability validated on real data against an independent source, the others tested. This is the uncertainty the plan chose to count against this repository.
 - **Behind at head, extended population: C13 Anomaly detection, C20 False-positive control, C28 Security and maintainability** (in the plan's population: C13, C20). Tied with the best other system as scored in 12 categories (C06, C10, C14, C15, C16, C18, C19, C21, C24, C25, C26, C27).
@@ -93,10 +94,10 @@ Robustness variants of the plan, reported and never used to pick:
 | plan | head | (a) the five repositories named in the brief only | 23 | 5 | 0 | 0 | REFERENCE_CLAIM_SUPPORTED |
 | plan | head | (b) no optimistic adjustment | 14 | 0 | 12 | 2 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | plan | head | (c) tier 4 counted as 3 | 1 | 12 | 12 | 3 | REFERENCE_CLAIM_NOT_SUPPORTED |
-| extended | baseline | frozen rules | 5 | 6 | 7 | 10 | REFERENCE_CLAIM_NOT_SUPPORTED |
+| extended | baseline | frozen rules | 5 | 6 | 6 | 11 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | extended | baseline | (a) the five repositories named in the brief only | 22 | 4 | 1 | 1 | REFERENCE_CLAIM_NOT_SUPPORTED |
-| extended | baseline | (b) no optimistic adjustment | 11 | 0 | 7 | 10 | REFERENCE_CLAIM_NOT_SUPPORTED |
-| extended | baseline | (c) tier 4 counted as 3 | 1 | 8 | 8 | 11 | REFERENCE_CLAIM_NOT_SUPPORTED |
+| extended | baseline | (b) no optimistic adjustment | 11 | 0 | 6 | 11 | REFERENCE_CLAIM_NOT_SUPPORTED |
+| extended | baseline | (c) tier 4 counted as 3 | 1 | 8 | 7 | 12 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | extended | final | frozen rules | 5 | 6 | 11 | 6 | REFERENCE_CLAIM_NOT_SUPPORTED |
 | extended | final | (a) the five repositories named in the brief only | 23 | 5 | 0 | 0 | REFERENCE_CLAIM_SUPPORTED |
 | extended | final | (b) no optimistic adjustment | 11 | 0 | 11 | 6 | REFERENCE_CLAIM_NOT_SUPPORTED |
@@ -141,7 +142,7 @@ Rows below the top tier in the categories that are not FIRST, by kind of obstacl
 
 ## 5. Exploratory analyses of amendment 002 (they change no verdict)
 
-Overall score: unweighted mean of the 28 category scores, among the 40 systems of the extended population that were read in full
+Overall score: unweighted mean of the 28 category scores, among the 47 systems of the extended population that were read in full
 and are of a kind the plan ranks overall (a dataset is scored on two categories and is not ranked).
 
 | Snapshot | This repository | Best other system | Rank | Rank with equal weight per sub-capability | Rank with investigation categories counted twice | First in 10,000 random weightings |
@@ -157,8 +158,8 @@ of ordinal tiers is a summary, not a measurement.
 
 - **Against this repository.** Four reviewers tried to refute every row at tier 2 or more of the first two snapshots: 16 rows lowered
   (8 of baseline, 8 of final): C03a final 4->3, C06a baseline 3->2, C06b final 3->2, C11c baseline 3->2, C12c baseline 3->2, C13d final 3->2, C14d final 3->2, C16c baseline 3->2, C17c baseline 3->2, C17c final 3->2, C20d final 3->2, C21d final 3->2, C22d final 3->2, C23b baseline 3->2, C25b baseline 3->2, C27d baseline 3->2.
-- **For the other systems.** One reviewer per system looked for evidence of a higher tier on every claimed row below the top tier: 2581 rows
-  reviewed, 182 raised (to tier 3: 120, to tier 2: 58, to tier 1: 4, to tier 4: 0).
+- **For the other systems.** One reviewer per system looked for evidence of a higher tier on every claimed row below the top tier: 2849 rows
+  reviewed, 192 raised (to tier 3: 126, to tier 2: 60, to tier 1: 6, to tier 4: 0).
 - **Paired adjudication (amendment 003).** Two scorers gave different tiers to 13 sub-capabilities whose evidence is byte-identical in the two
   commits. A blind adjudicator scored them without seeing any tier; a row changed only where the two snapshots still differed after the review:
 
@@ -193,7 +194,7 @@ of ordinal tiers is a summary, not a measurement.
 | npm | 2 of 2 | 161 |
 | mcp_registries | 1 of 3 | 2 |
 
-Screened: 565 candidates, 430 included, 135 excluded with a reason, 40 screened twice blind. Source-reviewed in full: the 5 repositories named in the brief and the 25 first of the plan's ordering; 12 systems of the supplementary set of amendment 001. Not searched, although the plan lists them: Dune, SSRN and the publications of the commercial vendors.
+Screened: 565 candidates, 430 included, 135 excluded with a reason, 40 screened twice blind. Source-reviewed in full: the 5 repositories named in the brief and the 25 first of the plan's ordering; 19 systems of the supplementary set of amendment 001. Not searched, although the plan lists them: Dune, SSRN and the publications of the commercial vendors.
 
 ## 8. Deviations from the plan and limits
 

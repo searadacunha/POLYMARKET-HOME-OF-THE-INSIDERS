@@ -13,7 +13,7 @@ Find, in each of 28 capability categories, which public project provides the cap
 
 ## Actual state
 
-The 30 projects of the plan are read in full, each at a recorded commit, and the review ran in both directions: reviewers who could only lower the rows of this repository, reviewers who could only raise the rows of the other projects. This repository was scored at three commits. Of the 38 projects of the supplementary set of amendment 001, the first 12 are read and reviewed; the other 26 are still at screen level, which is why the state is not DONE. `scripts/verify.py` recomputes every verdict offline from the published evidence table.
+The 30 projects of the plan are read in full, each at a recorded commit, and the review ran in both directions: reviewers who could only lower the rows of this repository, reviewers who could only raise the rows of the other projects. This repository was scored at three commits. Of the 38 projects of the supplementary set of amendment 001, the first 19 are read and reviewed (its whole first group: the projects with at least 20 stars and 6 claimed categories that the cap of the plan had left out); the other 19 are still at screen level, which is why the state is not DONE. `scripts/verify.py` recomputes every verdict offline from the published evidence table.
 
 ## Conclusions
 

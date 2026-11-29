@@ -16,12 +16,12 @@ and a project that was screened and not read is counted as good as it claims.
 
 The rule supports a reference claim when this repository is FIRST in at least 20 of the 28 categories and BEHIND in
 none. FIRST means ahead by a quarter of a tier of the best other project, read or not. Amendment 001 makes the
-population extended by its supplementary set the primary one: 42 projects are read in full so far (the 30 of the
-plan and the first 12 of the 38 supplementary ones) and 392 stay at screen level.
+population extended by its supplementary set the primary one: 49 projects are read in full so far (the 30 of the
+plan and the first 19 of the 38 supplementary ones) and 385 stay at screen level.
 
 | Snapshot of this repository | Population | FIRST | Ahead of the projects read, not of the unread ones | TIED | BEHIND | Overall |
 |---|---|---:|---:|---:|---:|---|
-| `f1bdbbc`, before the work that this study triggered | extended | 5 | 6 | 7 | 10 | not supported |
+| `f1bdbbc`, before the work that this study triggered | extended | 5 | 6 | 6 | 11 | not supported |
 | `dc96e27`, scored on 2026-11-28 | extended | 5 | 6 | 11 | 6 | not supported |
 | `ecbc685`, scored on 2026-11-29 | extended | 5 | 8 | 12 | 3 | not supported |
 | `ecbc685`, scored on 2026-11-29 | the 30 projects of the plan | 5 | 9 | 12 | 2 | not supported |

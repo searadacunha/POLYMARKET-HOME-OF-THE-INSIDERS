@@ -8,14 +8,14 @@
 | `sources/amendements/001-20261127.md` | 309faaa0d27c4550b3153b0f3f70963f6ee42785c24a2b03f43a678a1fa2e418 | Amendment 001: the supplementary set and the two populations |
 | `sources/amendements/002-20261127.md` | 0f8319b087c60823b3e470b03c1e710144317c097909068bba75b941d3ada2b5 | Amendment 002: the exploratory overall score |
 | `sources/amendements/003-20261129.md` | cab52f2e2417232b56ec292183da45fd0a0f9691bd40313cb19346cfa87eb5a0 | Amendment 003: the blind adjudication and the later commit |
-| `sources/derived/extended/rows.jsonl` | 27f11af91b45de547e004c742e3a72b9d31c25ee79285a6e687db9e146cc3411 | The evidence table of the extended population: one line per project and per scored sub-capability, with its pointers |
-| `sources/derived/extended/verdict.json` | 210f520958ea8e81f165562910c3efd7daffb4ae05e153d6b0e621d553452081 | Verdict of every category at the three commits, extended population |
-| `sources/derived/extended/variants.json` | 4b5b1efe6494ec77c29a938bb4afc3ff1f39d1689fd42479205c2144905da9bc | The three robustness variants of the plan, extended population |
-| `sources/derived/extended/explore.json` | 8cf17c8c55b52a5e10017cc73a6fa0260ca3dedece36b776bf513fbccf6e6e4b | The exploratory overall score, extended population |
+| `sources/derived/extended/rows.jsonl` | 1e0812e44db9d6676ed978ac0859e9c5776d4381620f3ce6cf012baeb58384c8 | The evidence table of the extended population: one line per project and per scored sub-capability, with its pointers |
+| `sources/derived/extended/verdict.json` | 9c0106a0944187610b95a774467effc3dced5775124bffe26b8d7acac3b66c0d | Verdict of every category at the three commits, extended population |
+| `sources/derived/extended/variants.json` | 6b75701be25058f7bf77757273a65eda3c7b00509133a39101adbeaee538a029 | The three robustness variants of the plan, extended population |
+| `sources/derived/extended/explore.json` | a5d403c3dd4d37d74484fedbe327ee224ee77f8f9a14044cef6bbd01c32f02dc | The exploratory overall score, extended population |
 | `sources/derived/frozen/rows.jsonl` | 8e1f10631c3768890b49e7ffc4053ddcf56c60a21d917e90d8b346d898ac85b8 | The evidence table of the plan's population of 30 |
 | `sources/derived/frozen/verdict.json` | 8fc8357a62148fbc7590066c50ee6474ac115a353eac0a8c154d5c4a10fb04f3 | Verdict of every category at the three commits, plan's population |
 | `sources/derived/frozen/variants.json` | 42fa47deeab7a58d854d1d7b3e73abbfec8f0916a5d4317d67b98b7994c1ab43 | The three robustness variants of the plan, plan's population |
-| `results/results.md` | d6ca5162f69d5a65dd3945c81c307d3ab6b947ec847aabb403df199a300477d8 | Generated results |
+| `results/results.md` | 52de9ebce1247ea2c1603163a43edf18cb5863c80593421155c5ca95772b6fea | Generated results |
 | `results/self/scores/head_reviewed.json` | 40fd34fdc9299ccfc894a9c67de4ab2c6591fffb4c385c0172d70f7796e99c41 | The rows of this repository at the latest scored commit, after the review |
 | `results/self/review/paired/applied.json` | e7488f6463a2a831a322c5a4c2cbbfc9c8073485206d16afe8b70a3a4faabbce | The blind adjudication and what it changed |
 | `results/collection/review_plan.json` | 53421fc29724918dd1dfd5f9e5d589201a904104fd64afb817636eb13f73b47e | The order of review and the rule that admits each project |

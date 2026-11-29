@@ -7,7 +7,7 @@ read-only toolkit: nothing here is a trading system, and no result below is a cl
 | | What it measures | Headline | Verdict | Re-check |
 |---|---|---|---|---|
 | [Ledger benchmark](../investigations/ledger-benchmark-20261128/README.md) | Whether `phi_forensics` rebuilds the result and the holdings of a wallet, market by market, as a ledger rebuilt from Polygon logs records them, on 108 accounts never used to develop it | 47,503 of 47,504 resolved pairs within one cent with exact amounts; 92 of 93 accounts exact on every pair | `EXACT_MODE_VALIDATED_OUT_OF_SAMPLE` | `python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py` |
-| [Capability study](../investigations/capability-matrix-20261127/README.md) | Where this repository stands among public Polymarket investigation projects, on 28 categories and 121 sub-capabilities scored from source at pinned commits | First with a robust margin in 5 of 28 categories; another project ahead in 2; first on the overall score among the projects read | `REFERENCE_CLAIM_NOT_SUPPORTED` | `python3 -I investigations/capability-matrix-20261127/scripts/verify.py` |
+| [Capability study](../investigations/capability-matrix-20261127/README.md) | Where this repository stands among public Polymarket investigation projects, on 28 categories and 121 sub-capabilities scored from source at pinned commits | First with a robust margin in 5 of 28 categories; another project ahead in 3; first on the overall score among the projects read | `REFERENCE_CLAIM_NOT_SUPPORTED` | `python3 -I investigations/capability-matrix-20261127/scripts/verify.py` |
 | [Toolkit validation](../research_notes/toolkit-validation-20261129/README.md) | Three functions of the toolkit on real data against a source it did not produce | Maker and taker roles: 40 of 40 fills agree with the chain; recycled funds: none among 108 accounts; a run with no key: 6 of 6 markets equal | acceptance checks, no verdict | the three `verify.py` of the note |
 | [Edge research](../EDGE_VERDICT.md) | Whether any pattern tested in this repository has a positive expectancy after costs | none | `NO_EDGE_VALIDATED` | see `EDGE_VERDICT.md` |
 
@@ -20,7 +20,8 @@ read-only toolkit: nothing here is a trading system, and no result below is a cl
   account above 5 %. Two audits made after the run recounted every figure and list what stands uncorrected.
 - **The capability study does not support a reference claim.** Its rule asks for 20 categories in which this
   repository leads even if every project that was screened and not read is as good as it claims. It leads so in 5.
-  Without that allowance it leads in 14, ties in 12 and is behind in 2 (anomaly detection, false-positive control).
+  Without that allowance it leads in 13, ties in 12 and is behind in 3 (anomaly detection, false-positive control,
+  security and maintainability).
   The reviewers refused the ledger benchmark as validation of the position and P&L rows, because the raw chain logs
   behind its truth are not in the repository.
 - **The evaluator is not independent.** The capability study was run for the owner of this repository. Every row of
