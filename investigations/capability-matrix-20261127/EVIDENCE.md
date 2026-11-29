@@ -15,7 +15,7 @@
 | `sources/derived/frozen/rows.jsonl` | 8e1f10631c3768890b49e7ffc4053ddcf56c60a21d917e90d8b346d898ac85b8 | The evidence table of the plan's population of 30 |
 | `sources/derived/frozen/verdict.json` | 8fc8357a62148fbc7590066c50ee6474ac115a353eac0a8c154d5c4a10fb04f3 | Verdict of every category at the three commits, plan's population |
 | `sources/derived/frozen/variants.json` | 42fa47deeab7a58d854d1d7b3e73abbfec8f0916a5d4317d67b98b7994c1ab43 | The three robustness variants of the plan, plan's population |
-| `results/results.md` | 52de9ebce1247ea2c1603163a43edf18cb5863c80593421155c5ca95772b6fea | Generated results |
+| `results/results.md` | fe4bb95262598eda2a08232db1d766b45661f30fe7fe96141481880c45ab23ac | Generated results |
 | `results/self/scores/head_reviewed.json` | 40fd34fdc9299ccfc894a9c67de4ab2c6591fffb4c385c0172d70f7796e99c41 | The rows of this repository at the latest scored commit, after the review |
 | `results/self/review/paired/applied.json` | e7488f6463a2a831a322c5a4c2cbbfc9c8073485206d16afe8b70a3a4faabbce | The blind adjudication and what it changed |
 | `results/collection/review_plan.json` | 53421fc29724918dd1dfd5f9e5d589201a904104fd64afb817636eb13f73b47e | The order of review and the rule that admits each project |
