@@ -140,6 +140,15 @@ jobs:
         run: |
           python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py
           python3 -I investigations/ledger-benchmark-20261128/scripts/coverage.py
+      - name: Recheck the toolkit validation notes offline (maker and taker roles against the chain, recycled funds, a run without any key)
+        run: |
+          python3 -B research_notes/toolkit-validation-20261129/roles/verify.py
+          python3 -B research_notes/toolkit-validation-20261129/recycling/verify.py
+          python3 -B research_notes/toolkit-validation-20261129/keyless/verify.py
+      - name: Test the architecture document against the tree and the footprint bounds
+        run: |
+          python3 -B scripts/test_architecture_doc.py
+          python3 -B scripts/test_measure_footprint.py
       - name: Test central utilities
         run: |
           python3 scripts/test_phi.py
