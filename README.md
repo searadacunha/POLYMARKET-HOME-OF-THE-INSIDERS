@@ -10,8 +10,6 @@ The project title is editorial. The record below reconstructs transactions. It d
 
 I reconstruct how selected Polymarket accounts were funded, how their positions were built, and where the payouts went. The work is cross-chain funding and cash-out reconstruction, point-in-time replays of archived market history, and Python that re-checks the archived evidence in CI. The same method is what a payment investigation needs when a shared deposit address has to stay distinct from a demonstrated counterparty.
 
-Trading PnL figures in this README are results of the investigated third-party accounts. They are not the author's trading results. The cohorts are separate accounting windows, and their amounts are not one combined total.
-
 On commit [`fe4eae3`](https://github.com/searadacunha/Polymarket-Home-of-the-Insiders/commit/fe4eae3f114317074f9d4e7ea0679bb67993ec54), [repository integrity](https://github.com/searadacunha/Polymarket-Home-of-the-Insiders/actions/runs/46319388832) recorded **467 tests across 17 suites** on Linux, and the same check list completed on macOS. [phi-forensics](https://github.com/searadacunha/Polymarket-Home-of-the-Insiders/actions/runs/46319388841) recorded **335 tests**, repeated on Ubuntu 3.11, 3.12 and 3.13 and on macOS 3.12. The published SQL is portable table schemas that SQLite and PostgreSQL both run ([registry](integrations/phi_registry/README.md)). DuckDB is the local reader for Parquet files. [`phi_forensics`](phi_forensics/README.md) is a read-only toolkit, on the command line and as an MCP server, over these archives. A strict point-in-time replay of one case is the [Nobel 2025 replay](research_notes/nobel-strict-replay-2026-11-20/README.md).
 
 | What was reconstructed | Record | Evidence |
@@ -20,7 +18,9 @@ On commit [`fe4eae3`](https://github.com/searadacunha/Polymarket-Home-of-the-Ins
 | Eight accounts | Transaction links across Polygon, Ethereum and TRON. | [Maduro / Iran findings](investigations/maduro-iran/FINDINGS.md) |
 | Shared cash-out | One Ethereum address received Relay payouts from Venezuela positions and from an Iran position. | [Withdrawal evidence](research_notes/x-history-2026-11-06/verification/REPORT.md) |
 | Ethereum → Relay → Monad | The route is reconstructed from receipts on both chains. | [Relay follow-up](research_notes/relay-followup-2026-11-04/REPORT.md) |
-| Ledger benchmark | One cohort: **47,503 of 47,504** resolved pairs within one cent, on **93** primary accounts. Verdict `EXACT_MODE_VALIDATED_OUT_OF_SAMPLE`, an acceptance check on these accounts. | [Benchmark findings](investigations/ledger-benchmark-20261128/FINDINGS.md) |
+| Ledger benchmark | On **93** held-out accounts, **47,503 of 47,504** resolved pairs within one cent. Frozen verdict `EXACT_MODE_VALIDATED_OUT_OF_SAMPLE`, an acceptance check on one cohort. | [Benchmark findings](investigations/ledger-benchmark-20261128/FINDINGS.md) |
+
+Trading PnL figures in this README are results of the investigated third-party accounts. They are not the author's trading results. The cohorts are separate accounting windows, and their amounts are not one combined total.
 
 Coinbase labels on gas funders and payout destinations are labels on those addresses. They do not establish one verified customer account. Common beneficial ownership of the 38 proxies is not established. Access to non-public information is not established. The fresh-wallet study records H1 as **NOT_OBSERVED** after **966** completed funding traces, with 0 errors. [Fresh-wallet findings](investigations/fresh-wallet-clusters/FINDINGS.md)
 
