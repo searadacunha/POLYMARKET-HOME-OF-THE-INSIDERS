@@ -15,3 +15,5 @@
 | `sources/data/MANIFEST.json` | 6f4b7f9537910220846facecf5b31cd2cb3d057428816b8b6817570da434eba1 | Size and hash of the archived inputs |
 | `recheck/recheck.py` | 0c6c769187d5fb63af7df9863492b1fdce78d0c33166d6b1471c8c2f409c132b | Runs the three frozen commands again offline and compares the six outputs |
 | `recheck/REDACTIONS.json` | 144fc27bc341ff055e482209992ff111c89488bfcc819b49859629396ff51b05 | The 17 publication copies: frozen hash and published hash of each |
+| `recheck/coverage.py` | 03848c60a83a4480038159ba74a41765a95da522514623ae5c3f1592b3189e66 | Recount of the chain transactions the activity API lists, from the published inputs |
+| `recheck/coverage.json` | a6a5bcc63b9ee309307c0c889c3e3ccf78528f1ec3594078d5cae035187a8797 | Its result, per account and in total |

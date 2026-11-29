@@ -52,6 +52,12 @@
 - Limits: A reproduction, not a second test: it shows that the published outputs follow from the published inputs and the frozen code. It does not show that the inputs are what the public sources returned. The freeze guard of the scripts is answered by the script's own check of the lock, and 17 archives are not the frozen bytes.
 - Links: none
 
+## F-010 | CONFIRMED | On the 108 held-out accounts the activity API lists 172,645 of the 172,765 chain transactions that move an outcome token, and the package had counted 117 of the 120 it does not list
+- Sources: recheck/coverage.py ; recheck/coverage.json ; sources/derived/test/reports.json ; sources/analysis_plan.md
+- Method: Recount from the published inputs alone: transactions of the raw token-transfer logs of each account against the transaction hashes of its activity rows; the count of unlisted transactions is compared, account by account, with the counter the package reported in the frozen run. The two counts differ in two accounts, by 3 transactions that happen 9 and 25 days after the account's last activity row.
+- Limits: One cohort of small accounts and one period. The chain side is the transfer logs archived for the benchmark, not a second node. The 3 transactions the package missed are the ones defect D2 of the frozen plan predicted (block window of the evaluated version); the correction made after the run is not validated here.
+- Links: none
+
 ## Missing to conclude
 
 - Accounts unlike this cohort: large accounts, market makers, other periods, markets of the third exchange generation, neg-risk conversions.

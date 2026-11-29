@@ -98,6 +98,17 @@ What this does not show: that the frozen inputs are what the public sources retu
 archived one if a source changed. Nor is a reproduction a new test: the held-out accounts were scored once, on
 2026-11-28, and the script writes no registry line.
 
+### What the activity API lists of what the chain records
+
+`python3 -I investigations/ledger-benchmark-20261128/recheck/coverage.py` recounts it from the published inputs of the
+108 held-out accounts and compares the result with `recheck/coverage.json`. The chain records 172,765 transactions
+in which an outcome token enters or leaves one of these accounts; the activity API lists 172,645 of them (99.93 %)
+and does not list 120, in 7 accounts. The package counted 117 of those 120 during the frozen run. The 3 others, in
+two accounts, happen 9 and 25 days after the account's last activity row, outside the block window the evaluated
+version read: that is defect D2 of the frozen plan, with its predicted count. In the other direction, 717 of the
+173,362 transactions the API lists move no outcome token on chain (rewards and cash-only rows). This is a measure
+on one cohort of small accounts, not a property of the API.
+
 Without running the methods, every figure of `sources/results.md` can be recounted from `sources/derived/test/`:
 `python3 sources/code/rep_10_results.py sources/derived/test` prints the generated part again. The positive controls
 run from `sources/`: `python3 -B -I code/ctl_10_synthetic.py` (56 controls) and
