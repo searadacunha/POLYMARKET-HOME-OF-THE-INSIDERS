@@ -1,0 +1,246 @@
+{
+ "reviewer": "head-refute-1",
+ "rows": [
+  {
+   "sub": "C01b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "OrderFilled decoders in chain.py, decode.py and evidence.verify_fill; test_evidence Fills L98-125 runs on archived real logs (fixture monitoring/fixtures/orderfilled_20261113.json present) and asserts exact shares_raw, cash_raw, version, log_index. Tier 3 holds; a tier above the input tier is not allowed.",
+   "checked": "phi_forensics/tests/test_evidence.py L95-126; monitoring/fixtures/orderfilled_20261113.json (exists); monitoring/phi_monitor/chain.py identical in both trees"
+  },
+  {
+   "sub": "C01e",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "The tier-4 validation does not use an independent source. coverage.py is a second script by the same author. It recounts chain transactions the API does not list from chain_rows, which the author's own collector already decoded (no topics/data, no receipts), and compares that count with the package's counter (120 vs 117). That is two same-author counts from the same derived inputs, and it covers only one kind of divergence (missing API rows), not amount corrections or direction disagreements. The benchmark README L43-45 says its truth is not independent. Back to the reviewed tier 3 (test_ledger tests).",
+   "checked": "investigations/ledger-benchmark-20261128/scripts/coverage.py L1-84; README.md L39-46, L84-89, L120-134; sources/data/chain_rows/0x00af67...json.gz (decoded transfer rows, no topics); diff README final vs head"
+  },
+  {
+   "sub": "C02a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "funding.cash_flows separates deposits from trading legs. test_funding L40-133 and test_investigate L244-274 assert deposits, counterparties and totals. The benchmark truth is not independent (README L43-45), so tier 3.",
+   "checked": "phi_forensics/funding.py L24-118 (function list); phi_forensics/tests/test_funding.py test list; phi_forensics/tests/test_investigate.py L240-276"
+  },
+  {
+   "sub": "C02b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "funding.trace has a hop limit, branch cap, window and minimum amount. test_funding L143-182 asserts the stops at services and at the hop limit, small payments not followed and a loop walked once. Synthetic inputs only.",
+   "checked": "phi_forensics/funding.py L121; phi_forensics/tests/test_funding.py L143-182 (test names)"
+  },
+  {
+   "sub": "C02c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster.is_service L29-41 applies the stated criteria (service kinds, unknown kind, fan-out above 10). test_cluster L45-63 asserts every service kind is refused, a key paying 11 wallets is a service, and the wider-population override.",
+   "checked": "phi_forensics/cluster.py L22-41; phi_forensics/tests/test_cluster.py L21-75"
+  },
+  {
+   "sub": "C03a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "Withdrawals come from cash_flows. test_funding L108/L119 and test_investigate L251 assert the withdrawals and their payee. No independent validation.",
+   "checked": "phi_forensics/tests/test_funding.py test list; phi_forensics/tests/test_investigate.py L244-266"
+  },
+  {
+   "sub": "C03b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "Verified: the nobel-funder-exit folder and value_trace.py are identical in both trees. case/raw holds 141 Blockscout pages and 96+96 RPC receipts from two endpoints, with a manifest. verify.py blocks the network and re-derives the outputs and the receipt replay offline (B1-B3, plus the F3 negative control). The independent source is on-chain receipts.",
+   "checked": "research_notes/nobel-funder-exit-2026-11-20/verify.py L19-45, L150-194, L421-434; case/ listing; diff -rq final vs head; integrations/forensic-intelligence/value_trace.py cmp"
+  },
+  {
+   "sub": "C03c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "funding.classify plus registry labels classify counterparties. Tests assert the kinds key and labelled_service (Relay solver). Exchange deposit addresses are not a class of their own, so coverage is partial, but tier 3 holds.",
+   "checked": "phi_forensics/tests/test_investigate.py L244-266; phi_forensics/tests/test_funding.py L40-57 (names)"
+  },
+  {
+   "sub": "C03d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "funding.recycling L180-245. test_funding L217-290 asserts the grades TRANSFER_DEMONSTRATED, PATH_TIGHT and PATH_LOOSE, that services never carry a link, the ordering and the amount caps. The real-data run found zero cases.",
+   "checked": "phi_forensics/funding.py L163-180; phi_forensics/tests/test_funding.py L200-290 (test names)"
+  },
+  {
+   "sub": "C07c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "compare.py computes co-trading overlap and co-timing. test_compare asserts the overlap, the Jaccard index, the within-window counts per pair and the fields of the null test.",
+   "checked": "phi_forensics/compare.py L1-110 and diff final vs head; phi_forensics/tests/test_compare.py L36-150"
+  },
+  {
+   "sub": "C07d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "Every link carries a grade. test_cluster L21-75 asserts DIRECT_TRANSFER/FINANCIAL, SHARED_SERVICE/NOT_A_LINK, NOT_A_LINK for an unknown kind, and SAME_OWNER_KEY/CONTROL. Synthetic links only.",
+   "checked": "phi_forensics/tests/test_cluster.py L21-75; phi_forensics/cluster.py L22-41"
+  },
+  {
+   "sub": "C08a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "wallet_funding L159-172 gives first_trade_utc, first_deposit, the delay from deposit to trade and the profile created_at. test_investigate L244-274 asserts them.",
+   "checked": "phi_forensics/investigate.py L158-176; phi_forensics/tests/test_investigate.py L240-276"
+  },
+  {
+   "sub": "C08c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "The asof thresholds and enrich.evaluate work as of the entry time. test_engine L367 asserts that a transfer at or after the entry is left out of chain_inflows and that freshness depends on the chain transfer. asof._selftest runs at L503.",
+   "checked": "monitoring/phi_engine/asof.py L10-26; monitoring/tests/test_engine.py L360-400, L500-512; monitoring/tests/test_account_kind_asof.py (exists)"
+  },
+  {
+   "sub": "C09a",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "The tier-4 validation has no independent source. The benchmark truth is the data-completion ledger, built by the same author; the README L43-45 says so: 'not an independent truth'. Its raw Polygon logs are local_only: all 12 entries of investigations/data-completion-20261123/data_manifest.json are local_only, so the truth cannot be re-derived from chain data in the tree. recheck.py only reproduces the frozen outputs byte for byte. It does not compare them with chain logs. The keyless check covers 1 account and 6 markets against the same truth table. The strict holdings check S4 fails (4,186/4,331). This is the same reason the scorer used to deny tier 4 to C02a and C03a. New since the snapshot are the archived inputs and recheck.py; independence is still missing. Back to the reviewed tier 3.",
+   "checked": "investigations/ledger-benchmark-20261128/README.md L1-140 and diff; sources/results.md L20-45; scripts/recheck.py L1-40; sources/data/ listing; investigations/data-completion-20261123/data_manifest.json; research_notes/toolkit-validation-20261129/keyless/README.md L1-53"
+  },
+  {
+   "sub": "C09e",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "Same reason as C09a: the truth is a same-author ledger and its raw chain logs are local_only. Also, the benchmark scores the holdings (score.py same_inventory, H4 'not in the verdict'; strict S4 fails). It does not test the reconciliation function investigate.reconcile_positions (L44-63) against platform positions or on-chain balances. No independent validation of this sub-capability. Back to tier 3.",
+   "checked": "phi_forensics/investigate.py L40-66; investigations/ledger-benchmark-20261128/sources/code/score.py L38-64; sources/results.md L20-45"
+  },
+  {
+   "sub": "C10a",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "Same reason as C09a: H1 compares the package with the same-author truth table, whose raw Polygon logs are local_only, and recheck.py only reproduces. The closure audit (README L28-30) adds that on 62.2% of the pairs the exact mode adds the same chain transfers as the truth. The pairs that test the arithmetic rest on an effective 1.4 accounts. The keyless check is 6 markets against the same table. Back to tier 3.",
+   "checked": "investigations/ledger-benchmark-20261128/README.md L17-46; sources/results.md L20-35; investigations/data-completion-20261123/data_manifest.json"
+  },
+  {
+   "sub": "C10d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "The cited code does not reconcile cash flows with trading P&L. collateral_check (investigate.py L173-176) compares received-minus-sent collateral with the balance now; no ledger P&L enters it. cash_flows only separates deposits from trading legs, which is C02a/C03a. The tests at test_investigate L244 and L268 assert only that closure. The scorer concedes this in why_not_higher. One uncited investigation script does implement it: investigations/ballon-dor-census/sources/code/ana_20_ledger.py L107 computes economic_pnl_books = outflow + equity - inflow and sets it next to the API P&L. That supports tier 2. No test of it was found.",
+   "checked": "phi_forensics/investigate.py L158-176; phi_forensics/tests/test_investigate.py L240-276; investigations/ballon-dor-census/sources/code/ana_20_ledger.py L107 (grep)"
+  },
+  {
+   "sub": "C10e",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "The 'ledger that closes on chain' is the same author's data-completion ledger. Its chain basis (402+83 log files, plus sources) is local_only, so the independence of the truth and an offline check of it against chain data are both absent. recheck.py re-runs the frozen commands and compares outputs with the published outputs, not with chain data. The README itself says the truth is not independent. Back to tier 3.",
+   "checked": "investigations/ledger-benchmark-20261128/README.md L39-46, L91-123; scripts/recheck.py L1-40; investigations/data-completion-20261123/data_manifest.json (12/12 local_only); research_notes/toolkit-validation-20261129/keyless/README.md"
+  },
+  {
+   "sub": "C11a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "behaviour.profile. test_behaviour L36 works through a wallet by hand and asserts quartiles, hours, concentration and holding time; L65 and L75 assert the exact track-record tail.",
+   "checked": "phi_forensics/tests/test_behaviour.py L36-80"
+  },
+  {
+   "sub": "C11b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "behaviour.changes. test_behaviour L106 asserts a planted change found at index 40 with its p-value and Holm correction. L123 asserts that noise is not a change.",
+   "checked": "phi_forensics/tests/test_behaviour.py L100-135"
+  },
+  {
+   "sub": "C11c",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "roles/ is new since the snapshot. selection.json pins three archives in the tree, and the hashes match (checked 3/3). receipts.json holds reduced receipts with raw topics and data: 22 receipts from two nodes, identical, and 18 from one. verify.py decodes OrderFilled itself, works offline and runs negative controls; 40 of 40 fills agree. behaviour.roles totals are checked against the recount. Limits: only 40 fills of 3 accounts, v2 exchange only, and the maker-share cash is not compared with the chain. The tier stands for role labelling.",
+   "checked": "phi_forensics/behaviour.py L210-266; phi_forensics/tests/test_roles_and_standing.py L1-75; research_notes/toolkit-validation-20261129/roles/README.md, verify.py L1-128, receipts.json (states), selection.json (hash check), comparison.csv head"
+  },
+  {
+   "sub": "C11d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "behaviour.standing. test_roles_and_standing.py (new) L134-160 asserts ranks known by construction, ties, money compared as numbers and missing features.",
+   "checked": "phi_forensics/behaviour.py L269-304; phi_forensics/tests/test_roles_and_standing.py L128-160"
+  },
+  {
+   "sub": "C12a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "compare.py L38-84 counts the pairs that bought within 60 and 600 s. test_pair_overlap_counts asserts the exact counts per pair.",
+   "checked": "phi_forensics/compare.py L1-110; phi_forensics/tests/test_compare.py L40-57"
+  },
+  {
+   "sub": "C12b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "compare.py calls temporal.circular_shift_null. test_co_timing_null asserts observed_pairs, simulations, status, and a seeded regression value of null_ge_observed and p_value. The p-value is not derived by hand, but the test does assert the null's output.",
+   "checked": "phi_forensics/compare.py L1-31; phi_forensics/tests/test_compare.py L59-68"
+  },
+  {
+   "sub": "C12c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "compare.py changed since the snapshot: same-transaction buys are set aside and only TRADE rows are timed. The SameTransaction tests in test_compare.py L97-147 assert the within-window counts, same_transaction_buy_pairs and the buys left out of the null, for shared transactions, a three-wallet batch and a batched-redemption negative control. The tier rests on new code and tests.",
+   "checked": "phi_forensics/compare.py L1-110 and diff final vs head; phi_forensics/tests/test_compare.py L97-147"
+  },
+  {
+   "sub": "C13a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "asof.py L14-26 documents the thresholds. The quantitative_engine BehaviorTests L127-146 assert the rule outputs (volume after quiet hours, sync of three buyers, no fresh position for a two-sided wallet).",
+   "checked": "monitoring/phi_engine/asof.py L10-26; integrations/quantitative_engine/tests/test_engine.py L120-155"
+  },
+  {
+   "sub": "C14a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "WebSocketFrameTests L572 and MarketDecodeTests L321 test livecollect's decode_frame and decode_market, the latter on a recorded market_messages fixture, and assert the decoded book rows. The collection loop itself is not tested.",
+   "checked": "integrations/quantitative_engine/tests/test_engine.py L315-340, L560-600"
+  },
+  {
+   "sub": "C14b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_book_integrity L26 asserts the hand-computed spread, mid and depth from microstructure.score_events.",
+   "checked": "integrations/quantitative_engine/tests/test_book_integrity.py L1-60"
+  },
+  {
+   "sub": "C14c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_feed_integrity L44 rebuilds the book from a snapshot plus 3 deltas with the collector's functions and asserts it matches the venue snapshot. MarketDecodeTests rebuilds a book from a real fixture.",
+   "checked": "monitoring/tests/test_feed_integrity.py L1-60; integrations/quantitative_engine/tests/test_engine.py L320-340"
+  },
+  {
+   "sub": "C14d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_feed_integrity.py (new) asserts the gap (b_missing), the race (c_race), the sequence break (a_sequencing) and the crossed and locked flags. test_book_integrity.py (new) asserts the book_integrity counts. The higher tier rests on new files.",
+   "checked": "monitoring/tests/test_feed_integrity.py L43-100; integrations/quantitative_engine/tests/test_book_integrity.py L26-55"
+  },
+  {
+   "sub": "C15c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "The realtime-intelligence verify.py L68-118 recomputes T1 for the primary, negative-control and discovery populations, and T2 against the control base cells, then asserts equality with the frozen results and with the verdict, which uses the negative-control p-value. The comparison is with the study's own outputs, so not tier 4.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/verify.py L60-120"
+  },
+  {
+   "sub": "C16a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "Live ingestion through the websocket and the trade poller. The ingestion logic is tested by test_units ChainWatch L186-208 (watch_chain windows, resume and catch-up, with chain.fills mocked) and by the frame-decoding tests. The live loop itself is not tested.",
+   "checked": "monitoring/tests/test_units.py L170-215"
+  },
+  {
+   "sub": "C16c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_alert_latency.py (new) asserts seconds_from_trade_to_alert = clock minus trade time through enrich.evaluate and radar record.build, including the negative-delay and flooring cases. The higher tier rests on a new file.",
+   "checked": "monitoring/tests/test_alert_latency.py L1-63"
+  },
+  {
+   "sub": "C16d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_units L186 asserts a resume from checkpoint without gap or duplicate, and L195 a long outage caught up without a hole. test_feed_integrity L53 and L62 assert the reported gaps.",
+   "checked": "monitoring/tests/test_units.py L186-208; monitoring/tests/test_feed_integrity.py L53-68"
+  }
+ ],
+ "lowered": 6,
+ "not_checked": "",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/head-refute-1/result.json"
+}

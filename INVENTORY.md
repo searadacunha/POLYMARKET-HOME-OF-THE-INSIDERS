@@ -56,6 +56,19 @@ Generated from each `STATUS.md` and manifest. An id is a folder `investigations/
 - **Links with other investigations**: `ballon-dor-audit` corrected version 1. `ballon-dor-flow-trace` brought the unnamed wallet. `changenow-proof` examines the ChangeNOW contact of kraben006.
 - **Data**: 322 files published (28.9 MB), 0 duplicates pointing to another investigation, 22989 files NOT archived (113.3 MB), 2 refused by the scan.
 
+## capability-matrix-20261127
+
+- **Title**: Capability study, this repository among public Polymarket investigation projects on a frozen rubric
+- **Original location**: `~/Projects/Polymarket-capability-matrix-study-20261127`
+- **Actual state**: In progress
+- **Last commit and version**: no git; protocol frozen 2026-11-27T08:03:17Z, freeze fingerprint 7d77d5f9097e65ff
+- **Snapshot**: 2026-11-29T20:11:20Z
+- **Objective**: Find, in each of 28 capability categories, which public project provides the capability at the highest verified level, and where this repository stands, with a rubric, a plan and an aggregation rule frozen before the source of any other project was read. The plan tries to refute the hypothesis that this repository is the reference.
+- **Conclusions**: See `FINDINGS.md`. The frozen rule does not support the claim that this repository is the reference: at its latest scored commit it is first with a robust margin in 5 of the 28 categories, where the rule asks for 20, and another project is ahead in 3. The verdict is the same at the three commits and in both populations.
+- **Limits**: The evaluator works for the owner of this repository and is not independent: the asymmetric review, the lower tier in doubt and the optimistic score of unread projects are mitigations. A tier is a reader's judgement on source read at one commit; no project was executed. Readers disagree: two scorers gave different tiers to identical evidence on 13 sub-capabilities, and one tier on one row moves a category by 0.20 to 0.33. No step of the plan lowers a row of another project that a first reader scored too high. A capability matrix measures what exists and how well it is evidenced, not whether a tool finds insiders. Commits made after the latest scored commit are not scored.
+- **Links with other investigations**: The ledger benchmark offered as validation for the position and P&L rows: investigation `ledger-benchmark-20261128`. Branch under review: [pull request 124](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/pull/124).
+- **Data**: 20 files published (4.7 MB), 0 duplicates pointing to another investigation, 1 files NOT archived (0.0 MB), 0 refused by the scan.
+
 ## changenow-outflows
 
 - **Title**: Reverse analysis of ChangeNOW payouts

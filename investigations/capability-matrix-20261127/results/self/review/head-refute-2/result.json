@@ -1,0 +1,239 @@
+{
+ "reviewer": "head-refute-2",
+ "rows": [
+  {
+   "sub": "C17a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "new test_coverage_dates.py asserts first covered block/providers of coverage_report on fixtures and re-derives published coverage_by_chain.csv and gap-matrix eth_weeks first/last week rows from input files; supports tier 3.",
+   "checked": "integrations/forensic-intelligence/tests/test_coverage_dates.py L1-101; integrations/forensic-intelligence/coverage.py L46; investigations/data-completion-20261123/results/data_gap_matrix.csv L1-3, coverage_by_chain.csv"
+  },
+  {
+   "sub": "C17c",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "coverage.py is new and golden-file-checks results/coverage.json in CI (tier 3), but no independent source: chain_rows are decoded rows (no raw topics/data) collected by col_30 via phi_forensics.sources.position_transfers, i.e. the toolkit's own decoder, and the only output comparison is with the package's own counter (same author, same decoded rows; 2 accounts differ, 8 lack a counter); chain window starts from API activity timestamps (col_30 L33).",
+   "checked": "investigations/ledger-benchmark-20261128/scripts/coverage.py L1-84; README.md L115-140; sources/data/chain_rows (sample file); sources/code/col_30_chain_rows.py L1-40; data_manifest.json statuses; results/coverage.json; .github/workflows/repository-integrity.yml L120-175"
+  },
+  {
+   "sub": "C18a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "catalog.json + WALLET_INDEX.md column dictionary; test_dataset_catalog.py::test_entries_are_exact asserts columns/rows/sha256 per table and the real-checkout --check; tier 3 holds (same as prior).",
+   "checked": "scripts/test_dataset_catalog.py L55-120; datasets/WALLET_INDEX.md L15-42"
+  },
+  {
+   "sub": "C18d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "data_gap_matrix.csv lists expected/observed/missing per dataset; test_coverage_dates.py L91-97 re-derives first/last weeks and expected/observed counts of the eth_weeks rows from eth_weeks_coverage.csv and pins 17/23 partial weeks; tier 3 holds (equal to prior).",
+   "checked": "investigations/data-completion-20261123/results/data_gap_matrix.csv L1-3; datasets/WALLET_INDEX.md L32-42; integrations/forensic-intelligence/tests/test_coverage_dates.py L91-97"
+  },
+  {
+   "sub": "C18e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "archive.query_dataset (L198-238) filters catalogued tables with bounded scan; test_archive.py L212-242 assert exact returned rows, counts, max_scan cut and refusals; tier 3 holds.",
+   "checked": "phi_forensics/archive.py L178-238; phi_forensics/tests/test_archive.py L205-245"
+  },
+  {
+   "sub": "C19a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "PROTOCOL.lock (frozen 2026-11-28 14:32:27, sha256 per file) checked by recheck.py check_lock L70-90 and realtime verify.py L64-74, run in CI; tier 3 holds, no independent timestamp for tier 4.",
+   "checked": "investigations/ledger-benchmark-20261128/sources/PROTOCOL.lock (head); scripts/recheck.py L60-195; research_notes/realtime-intelligence-2026-11-14/verify.py L60-80"
+  },
+  {
+   "sub": "C19b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "stats.permutation_test/bootstrap_ci/cluster_bootstrap_ci (L74-131) with test_stats.py L71-116 asserting planted-effect p, null uniformity, interval width; tier 3 holds.",
+   "checked": "phi_forensics/stats.py function list; phi_forensics/tests/test_stats.py L71-116"
+  },
+  {
+   "sub": "C19d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "stats.walk_forward_splits with embargo (L188-205) and test_stats.py L156-165 asserting no train time after test start minus embargo and disjoint sets; split.py hash rule; tier 3 holds.",
+   "checked": "phi_forensics/stats.py L188-205; phi_forensics/tests/test_stats.py L156-168; investigations/ledger-benchmark-20261128/sources/code/split.py; README.md L50-56"
+  },
+  {
+   "sub": "C19e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "power_two_proportions/minimum_detectable_effect tested at test_stats.py L145-154 (power=alpha with no effect, MDE reaches 0.80); EDGE_VERDICT.md publishes negatives; tier 3 holds.",
+   "checked": "phi_forensics/tests/test_stats.py L145-154; EDGE_VERDICT.md L1-5"
+  },
+  {
+   "sub": "C20c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster.is_service (L29-42) refuses unknown/service/high fan-out; test_cluster.py L32-65 and test_compare.py L133-146 negative control on batched redemptions assert no link; tier 3 holds.",
+   "checked": "phi_forensics/cluster.py L25-45; phi_forensics/tests/test_cluster.py test list; phi_forensics/tests/test_compare.py L125-146"
+  },
+  {
+   "sub": "C21a",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "recheck.py (new) reruns the three frozen commands on archived held-out inputs and compares six outputs byte for byte with the archived outputs (tier 3 holds, in CI), but the only external comparison is the truth wallet_position_summary.csv.gz built by the same author from Polygon logs whose raw sources/ledger are all local_only in data-completion-20261123/data_manifest.json; 250 frozen files and 17 inputs are not the frozen originals; no independent source archived in this row's evidence (the Nobel receipts of C22c are not cited here).",
+   "checked": "investigations/ledger-benchmark-20261128/scripts/recheck.py L60-195; sources/code/run_10_pnl_positions.py L30-60; investigations/data-completion-20261123/data_manifest.json statuses; ls of both trees"
+  },
+  {
+   "sub": "C21b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "new requirements/build.txt (hashed exact pin), pyproject build pin, scripts/check_pins.py; test_check_pins.py asserts each rule's failures on unpinned twins and c.check(ROOT)==[] on the real checkout (L55-56); rests on new files; tier 3 holds.",
+   "checked": "scripts/test_check_pins.py L1-70; requirements/build.txt; pyproject.toml L1-5, L20-26; .github/workflows/phi-forensics.yml L78-81"
+  },
+  {
+   "sub": "C21d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "README L91-103 (changed) documents reproduction from a clone; new recheck.py asserts byte-identical outputs (REPRODUCED/exit 1) and is newly run by CI on a fresh actions/checkout (repository-integrity.yml diff adds L139-142) followed by git diff --exit-code; rests on new files; tier 3 holds.",
+   "checked": "investigations/ledger-benchmark-20261128/README.md L88-106; diff of .github/workflows/repository-integrity.yml between trees; repository-integrity.yml L15-26, L139-171"
+  },
+  {
+   "sub": "C22b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster.py four link grades, evidence._conclude CONFIRMED/SEEN_ON_ONE_NODE/AMBIGUOUS/NOT_IN_RECEIPT; test_evidence.py L56-59 and test_cluster.py L21-75 assert the grade outputs on fixtures; tier 3 holds.",
+   "checked": "phi_forensics/cluster.py L1-21; phi_forensics/evidence.py L64-95; phi_forensics/tests/test_evidence.py L50-62"
+  },
+  {
+   "sub": "C22c",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "Nobel note archives 333+52+32 raw Blockscout/RPC/Relay pages gzip in tree with sha256_body in manifest.jsonl, verify.py A1-A3 (L119-140) re-checks every page hash offline, relay_check.csv compares Relay records with chain txs; independent sources archived; tier 4 holds.",
+   "checked": "research_notes/nobel-funder-exit-2026-11-20/verify.py L88-140; case/manifest.jsonl L1-2; counts of case/raw, native/raw, relay/raw; relay/relay_check.csv L1-3"
+  },
+  {
+   "sub": "C22d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "every test cited for tier 3 existed unchanged at dc96e27 (test_investigate.py identical; test_compare.py::test_statement_and_limits at old L62-66; test_funding.py L149 limits assertion and test_archive.py L154 present before; the diff of test_funding/test_compare adds batch/recycling tests with no limits assertion); the only new file is roles/README.md, a doc. Higher tier rests on unchanged tests: back to reviewed tier 2.",
+   "checked": "diff of phi_forensics/tests/test_compare.py and test_funding.py between trees; test_compare.py L60-76 (head) and L62-66 (dc96e27); test_funding.py L140-152; test_archive.py L154 (dc96e27); research_notes/toolkit-validation-20261129/roles/README.md L38-58; cmp of investigate.py, test_investigate.py, READMEs"
+  },
+  {
+   "sub": "C23a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "new measure_footprint.py times ledger/index steps; test_measure_footprint.py L56-58 and L74-77 assert measured seconds under bounds and real-index lookup counts; tier 3 holds.",
+   "checked": "scripts/test_measure_footprint.py L1-81"
+  },
+  {
+   "sub": "C23b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "new monitoring/tests/test_store_indexes.py asserts every declared index exists on its columns (pragma index_info) and EXPLAIN QUERY PLAN of the code's verbatim lookups uses an index, with scan negative control; store.py schemas changed; rests on new files; tier 3 holds.",
+   "checked": "monitoring/tests/test_store_indexes.py L1-30, L125-175; monitoring/phi_monitor/store.py L1"
+  },
+  {
+   "sub": "C23c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "net.py retries 429/5xx with Retry-After; test_investigate.py L352-361 asserts 429 retried once then read and 410 not retried; test_mcp_protocol.py L190-206 asserts rate-limit refusal and recovery; tier 3 holds (livecollect concurrency untested).",
+   "checked": "phi_forensics/tests/test_investigate.py L350-362; phi_forensics/tests/test_mcp_protocol.py L188-210; monitoring/phi_monitor/net.py L1-45 (grep)"
+  },
+  {
+   "sub": "C23d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "new measure_footprint.py records tracemalloc peak and max RSS; test_measure_footprint.py L56-61 asserts 0 < peak < 65 MB and RSS < 2 GB on a real held-out account, L42-48 input bytes; rests on new files; weak bound checks but concern the output; tier 3 holds.",
+   "checked": "scripts/test_measure_footprint.py L1-81; cmp of measure_footprint.py/docs/performance.md (new)"
+  },
+  {
+   "sub": "C24b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "docs/architecture.md tested by scripts/test_architecture_doc.py L51-66 (every module/folder of the checkout described, omission reported), run in CI; tier 3 holds.",
+   "checked": "scripts/test_architecture_doc.py L50-66"
+  },
+  {
+   "sub": "C24c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/README quickstart; scripts/test_phi_forensics_install.py (CI) builds and installs the wheel offline in a fresh venv and asserts phi-forensics tools/server_status/list_investigations and MCP initialize/tools/list/tools/call outputs (L73-103); tier 3 holds.",
+   "checked": "scripts/test_phi_forensics_install.py L36-140; .github/workflows/phi-forensics.yml L125-127"
+  },
+  {
+   "sub": "C24d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "docs/mcp.md per-tool reference; test_server_tools.py L267-283 asserts tool list equals documented NAMES (21) and every named tool exists; tier 3 holds.",
+   "checked": "phi_forensics/tests/test_server_tools.py L265-290"
+  },
+  {
+   "sub": "C24e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "build_nobel_funding_example.py --check (CI viewer-image.yml L23-24) fails if the committed example differs from its published sources; keyless README worked example; tier 3 holds (already below prior 4).",
+   "checked": "docs/examples/build_nobel_funding_example.py (grep --check); .github/workflows/viewer-image.yml L20-26"
+  },
+  {
+   "sub": "C25a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "pyproject setuptools packaging with console scripts and Dockerfile; install test asserts wheel contents and offline install, viewer-image.yml builds and health-checks the image; tier 3 holds.",
+   "checked": "scripts/test_phi_forensics_install.py L36-140; .github/workflows/viewer-image.yml L20-26; pyproject.toml"
+  },
+  {
+   "sub": "C25b",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "new test_keyless.py supports tier 3 (child run with env={}, asserts env empty and core function/CLI answers, L104-121; source scan L139). Tier 4 not supported: one live run of one account whose keylessness rests on collect.py's own run.json record; the raw live HTTP/RPC answers are not archived (only their hashes inside answer.json); the run used a wheel with uncommitted edits (README Method 1); and the comparison (6/6 markets) is with wallet_position_summary.csv.gz built by the same author from Polygon logs that are local_only in data-completion-20261123/data_manifest.json, and it validates ledger values (C09/C10), not the credential-free operation itself.",
+   "checked": "research_notes/toolkit-validation-20261129/keyless/README.md, run.json, comparison.json, verify.py L21-85; phi_forensics/tests/test_keyless.py L1-30, L95-145; investigations/data-completion-20261123/data_manifest.json statuses"
+  },
+  {
+   "sub": "C26a",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "cli.py and test_cli.py identical to dc96e27 (tier 3 holds via test_cli L36-104). The tier-4 claim reuses the keyless single-account run: answer.json is CLI JSON, but its comparison is with the same-author truth table whose raw logs are local_only, raw live responses not archived, wheel built with uncommitted edits, and it validates ledger figures rather than the machine-readable interface; no independent source.",
+   "checked": "cmp of phi_forensics/cli.py and tests/test_cli.py between trees; test_cli.py test list; keyless/README.md, run.json, comparison.json, verify.py"
+  },
+  {
+   "sub": "C26b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "stdio JSON-RPC MCP core and 21-tool registry; test_mcp_protocol.py (38 tests) and test_server_tools.py assert initialize/tools/list/tools/call answers, plus official-SDK client test in CI phi-forensics.yml L129-142; tier 3 holds.",
+   "checked": "phi_forensics/tests/test_mcp_protocol.py (test count, L188-210); scripts/test_mcp_client.py; .github/workflows/phi-forensics.yml L125-146"
+  },
+  {
+   "sub": "C26d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "docs/mcp.md plus test_server_tools.py L267-283 (documented list equals served tools) and scripts/test_mcp_client.py with the official SDK in CI; tier 3 holds.",
+   "checked": "phi_forensics/tests/test_server_tools.py L265-290; scripts/test_mcp_client.py; phi-forensics.yml L129-146"
+  },
+  {
+   "sub": "C27c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "viz.server serves pages; test_viz.py L207-220 asserts loopback bind, 200 and CSP header; viewer-image.yml builds and health-checks the container; tier 3 holds.",
+   "checked": "phi_forensics/tests/test_viz.py L205-222"
+  },
+  {
+   "sub": "C27d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "report.py Markdown report with tx/log/block and verify_transfer commands; test_report.py L38-56 asserts exact report lines including tx and check command; tier 3 holds.",
+   "checked": "phi_forensics/tests/test_report.py L36-58"
+  },
+  {
+   "sub": "C28b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "dependencies=[] and setuptools==84.2.1 hashed; check_pins.py with test_check_pins.py asserting rule failures and a clean real checkout (L55-56), CI phi-forensics.yml L80-81; tier 3 holds.",
+   "checked": "scripts/test_check_pins.py L1-70; requirements/build.txt; pyproject.toml; phi-forensics.yml L18-36, L80-81"
+  },
+  {
+   "sub": "C28e",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "LICENSE is MIT and pyproject declares license=MIT with license-files; no test asserts it; tier 2 holds.",
+   "checked": "LICENSE L1-3; pyproject.toml L11-12"
+  }
+ ],
+ "lowered": 5,
+ "not_checked": "",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/head-refute-2/result.json"
+}

@@ -1,0 +1,945 @@
+{
+ "snapshots": {
+  "baseline": {
+   "a_named_five_only": {
+    "BEHIND": 1,
+    "FIRST": 22,
+    "LEAD_NOT_ROBUST": 4,
+    "TIED": 1,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   },
+   "b_no_optimistic_adjustment": {
+    "BEHIND": 10,
+    "FIRST": 11,
+    "LEAD_NOT_ROBUST": 0,
+    "TIED": 7,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   },
+   "c_tier4_counted_as_3": {
+    "BEHIND": 11,
+    "FIRST": 1,
+    "LEAD_NOT_ROBUST": 8,
+    "TIED": 8,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   },
+   "categories": {
+    "C01": {
+     "best_as_scored": 2.4,
+     "best_optimistic": 3.0,
+     "name": "On-chain investigation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.4,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 48,
+     "verdict": "FIRST"
+    },
+    "C02": {
+     "best_as_scored": 1.8,
+     "best_optimistic": 3.0,
+     "name": "Funding tracing",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 22,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C03": {
+     "best_as_scored": 1.5,
+     "best_optimistic": 3.0,
+     "name": "Withdrawal tracing",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 3,
+     "verdict": "FIRST"
+    },
+    "C04": {
+     "best_as_scored": 1.0,
+     "best_optimistic": 3.0,
+     "name": "Cross-chain analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 4.0,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 1,
+     "verdict": "FIRST"
+    },
+    "C05": {
+     "best_as_scored": 1.0,
+     "best_optimistic": 1.5,
+     "name": "Bridge identification",
+     "score_needed_for_FIRST": 1.75,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 1,
+     "verdict": "FIRST"
+    },
+    "C06": {
+     "best_as_scored": 2.75,
+     "best_optimistic": 3.0,
+     "name": "Exchange and intermediary analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.5,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 5,
+     "verdict": "BEHIND"
+    },
+    "C07": {
+     "best_as_scored": 2.6,
+     "best_optimistic": 3.0,
+     "name": "Wallet clustering",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 30,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C08": {
+     "best_as_scored": 2.25,
+     "best_optimistic": 3.0,
+     "name": "Detection of recently funded accounts",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 67,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C09": {
+     "best_as_scored": 2.2,
+     "best_optimistic": 3.0,
+     "name": "Reconstruction of real positions",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 33,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C10": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "P&L computation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 114,
+     "verdict": "BEHIND"
+    },
+    "C11": {
+     "best_as_scored": 2.25,
+     "best_optimistic": 3.0,
+     "name": "Behavioural analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 190,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C12": {
+     "best_as_scored": 2.6667,
+     "best_optimistic": 3.0,
+     "name": "Detection of synchronised transactions",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6667,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 28,
+     "verdict": "TIED"
+    },
+    "C13": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Anomaly detection",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 204,
+     "verdict": "BEHIND"
+    },
+    "C14": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Order-book analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 78,
+     "verdict": "BEHIND"
+    },
+    "C15": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Analysis of pre-announcement movements",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 32,
+     "verdict": "TIED"
+    },
+    "C16": {
+     "best_as_scored": 2.8,
+     "best_optimistic": 3.0,
+     "name": "Real-time monitoring",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.8,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 237,
+     "verdict": "TIED"
+    },
+    "C17": {
+     "best_as_scored": 2.5,
+     "best_optimistic": 3.0,
+     "name": "Historical coverage",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.5,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 72,
+     "verdict": "TIED"
+    },
+    "C18": {
+     "best_as_scored": 2.4,
+     "best_optimistic": 3.0,
+     "name": "Dataset quality and availability",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.2,
+     "tier_points_missing": 6.0,
+     "unread_or_optimistic_leaders": 34,
+     "verdict": "TIED"
+    },
+    "C19": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Statistical rigour",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 57,
+     "verdict": "TIED"
+    },
+    "C20": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "False-positive control",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 26,
+     "verdict": "BEHIND"
+    },
+    "C21": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Reproducibility",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 40,
+     "verdict": "BEHIND"
+    },
+    "C22": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Quality of evidence",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 31,
+     "verdict": "FIRST"
+    },
+    "C23": {
+     "best_as_scored": 2.5,
+     "best_optimistic": 3.0,
+     "name": "Computational performance",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.5,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 62,
+     "verdict": "TIED"
+    },
+    "C24": {
+     "best_as_scored": 2.6,
+     "best_optimistic": 3.0,
+     "name": "Documentation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 374,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C25": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Ease of installation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.25,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 293,
+     "verdict": "BEHIND"
+    },
+    "C26": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "API and AI-agent integration",
+     "score_needed_for_FIRST": 3.25,
+     "self": 1.5,
+     "tier_points_missing": 7.0,
+     "unread_or_optimistic_leaders": 123,
+     "verdict": "BEHIND"
+    },
+    "C27": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Investigation visualisation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.25,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 162,
+     "verdict": "BEHIND"
+    },
+    "C28": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Security and maintainability",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.4,
+     "tier_points_missing": 5.0,
+     "unread_or_optimistic_leaders": 184,
+     "verdict": "BEHIND"
+    }
+   },
+   "plan": {
+    "BEHIND": 10,
+    "FIRST": 5,
+    "LEAD_NOT_ROBUST": 6,
+    "TIED": 7,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   }
+  },
+  "final": {
+   "a_named_five_only": {
+    "BEHIND": 0,
+    "FIRST": 23,
+    "LEAD_NOT_ROBUST": 5,
+    "TIED": 0,
+    "overall": "REFERENCE_CLAIM_SUPPORTED"
+   },
+   "b_no_optimistic_adjustment": {
+    "BEHIND": 6,
+    "FIRST": 11,
+    "LEAD_NOT_ROBUST": 0,
+    "TIED": 11,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   },
+   "c_tier4_counted_as_3": {
+    "BEHIND": 7,
+    "FIRST": 1,
+    "LEAD_NOT_ROBUST": 8,
+    "TIED": 12,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   },
+   "categories": {
+    "C01": {
+     "best_as_scored": 2.4,
+     "best_optimistic": 3.0,
+     "name": "On-chain investigation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.4,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 48,
+     "verdict": "FIRST"
+    },
+    "C02": {
+     "best_as_scored": 1.8,
+     "best_optimistic": 3.0,
+     "name": "Funding tracing",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 22,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C03": {
+     "best_as_scored": 1.5,
+     "best_optimistic": 3.0,
+     "name": "Withdrawal tracing",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 3,
+     "verdict": "FIRST"
+    },
+    "C04": {
+     "best_as_scored": 1.0,
+     "best_optimistic": 3.0,
+     "name": "Cross-chain analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 4.0,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 1,
+     "verdict": "FIRST"
+    },
+    "C05": {
+     "best_as_scored": 1.0,
+     "best_optimistic": 1.5,
+     "name": "Bridge identification",
+     "score_needed_for_FIRST": 1.75,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 1,
+     "verdict": "FIRST"
+    },
+    "C06": {
+     "best_as_scored": 2.75,
+     "best_optimistic": 3.0,
+     "name": "Exchange and intermediary analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 5,
+     "verdict": "TIED"
+    },
+    "C07": {
+     "best_as_scored": 2.6,
+     "best_optimistic": 3.0,
+     "name": "Wallet clustering",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 30,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C08": {
+     "best_as_scored": 2.25,
+     "best_optimistic": 3.0,
+     "name": "Detection of recently funded accounts",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 67,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C09": {
+     "best_as_scored": 2.2,
+     "best_optimistic": 3.0,
+     "name": "Reconstruction of real positions",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 33,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C10": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "P&L computation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 114,
+     "verdict": "TIED"
+    },
+    "C11": {
+     "best_as_scored": 2.25,
+     "best_optimistic": 3.0,
+     "name": "Behavioural analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 190,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C12": {
+     "best_as_scored": 2.6667,
+     "best_optimistic": 3.0,
+     "name": "Detection of synchronised transactions",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6667,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 28,
+     "verdict": "TIED"
+    },
+    "C13": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Anomaly detection",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 204,
+     "verdict": "BEHIND"
+    },
+    "C14": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Order-book analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 78,
+     "verdict": "BEHIND"
+    },
+    "C15": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Analysis of pre-announcement movements",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 32,
+     "verdict": "TIED"
+    },
+    "C16": {
+     "best_as_scored": 2.8,
+     "best_optimistic": 3.0,
+     "name": "Real-time monitoring",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.8,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 237,
+     "verdict": "TIED"
+    },
+    "C17": {
+     "best_as_scored": 2.5,
+     "best_optimistic": 3.0,
+     "name": "Historical coverage",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.5,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 72,
+     "verdict": "TIED"
+    },
+    "C18": {
+     "best_as_scored": 2.4,
+     "best_optimistic": 3.0,
+     "name": "Dataset quality and availability",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 34,
+     "verdict": "TIED"
+    },
+    "C19": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Statistical rigour",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 57,
+     "verdict": "TIED"
+    },
+    "C20": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "False-positive control",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 26,
+     "verdict": "BEHIND"
+    },
+    "C21": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Reproducibility",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 40,
+     "verdict": "BEHIND"
+    },
+    "C22": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Quality of evidence",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 31,
+     "verdict": "FIRST"
+    },
+    "C23": {
+     "best_as_scored": 2.5,
+     "best_optimistic": 3.0,
+     "name": "Computational performance",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.5,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 62,
+     "verdict": "TIED"
+    },
+    "C24": {
+     "best_as_scored": 2.6,
+     "best_optimistic": 3.0,
+     "name": "Documentation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 374,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C25": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Ease of installation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 293,
+     "verdict": "BEHIND"
+    },
+    "C26": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "API and AI-agent integration",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 123,
+     "verdict": "TIED"
+    },
+    "C27": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Investigation visualisation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 162,
+     "verdict": "TIED"
+    },
+    "C28": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Security and maintainability",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 184,
+     "verdict": "BEHIND"
+    }
+   },
+   "plan": {
+    "BEHIND": 6,
+    "FIRST": 5,
+    "LEAD_NOT_ROBUST": 6,
+    "TIED": 11,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   }
+  },
+  "head": {
+   "a_named_five_only": {
+    "BEHIND": 0,
+    "FIRST": 23,
+    "LEAD_NOT_ROBUST": 5,
+    "TIED": 0,
+    "overall": "REFERENCE_CLAIM_SUPPORTED"
+   },
+   "b_no_optimistic_adjustment": {
+    "BEHIND": 3,
+    "FIRST": 13,
+    "LEAD_NOT_ROBUST": 0,
+    "TIED": 12,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   },
+   "c_tier4_counted_as_3": {
+    "BEHIND": 4,
+    "FIRST": 1,
+    "LEAD_NOT_ROBUST": 11,
+    "TIED": 12,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   },
+   "categories": {
+    "C01": {
+     "best_as_scored": 2.4,
+     "best_optimistic": 3.0,
+     "name": "On-chain investigation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.2,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 48,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C02": {
+     "best_as_scored": 1.8,
+     "best_optimistic": 3.0,
+     "name": "Funding tracing",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 22,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C03": {
+     "best_as_scored": 1.5,
+     "best_optimistic": 3.0,
+     "name": "Withdrawal tracing",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 3,
+     "verdict": "FIRST"
+    },
+    "C04": {
+     "best_as_scored": 1.0,
+     "best_optimistic": 3.0,
+     "name": "Cross-chain analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 4.0,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 1,
+     "verdict": "FIRST"
+    },
+    "C05": {
+     "best_as_scored": 1.0,
+     "best_optimistic": 1.5,
+     "name": "Bridge identification",
+     "score_needed_for_FIRST": 1.75,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 1,
+     "verdict": "FIRST"
+    },
+    "C06": {
+     "best_as_scored": 2.75,
+     "best_optimistic": 3.0,
+     "name": "Exchange and intermediary analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 5,
+     "verdict": "TIED"
+    },
+    "C07": {
+     "best_as_scored": 2.6,
+     "best_optimistic": 3.0,
+     "name": "Wallet clustering",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 30,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C08": {
+     "best_as_scored": 2.25,
+     "best_optimistic": 3.0,
+     "name": "Detection of recently funded accounts",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 67,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C09": {
+     "best_as_scored": 2.2,
+     "best_optimistic": 3.0,
+     "name": "Reconstruction of real positions",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 33,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C10": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "P&L computation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.8,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 114,
+     "verdict": "TIED"
+    },
+    "C11": {
+     "best_as_scored": 2.25,
+     "best_optimistic": 3.0,
+     "name": "Behavioural analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 190,
+     "verdict": "FIRST"
+    },
+    "C12": {
+     "best_as_scored": 2.6667,
+     "best_optimistic": 3.0,
+     "name": "Detection of synchronised transactions",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 28,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C13": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Anomaly detection",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 204,
+     "verdict": "BEHIND"
+    },
+    "C14": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Order-book analysis",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 78,
+     "verdict": "TIED"
+    },
+    "C15": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Analysis of pre-announcement movements",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 32,
+     "verdict": "TIED"
+    },
+    "C16": {
+     "best_as_scored": 2.8,
+     "best_optimistic": 3.0,
+     "name": "Real-time monitoring",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 237,
+     "verdict": "TIED"
+    },
+    "C17": {
+     "best_as_scored": 2.5,
+     "best_optimistic": 3.0,
+     "name": "Historical coverage",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 72,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C18": {
+     "best_as_scored": 2.4,
+     "best_optimistic": 3.0,
+     "name": "Dataset quality and availability",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 34,
+     "verdict": "TIED"
+    },
+    "C19": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Statistical rigour",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 57,
+     "verdict": "TIED"
+    },
+    "C20": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "False-positive control",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.75,
+     "tier_points_missing": 2.0,
+     "unread_or_optimistic_leaders": 26,
+     "verdict": "BEHIND"
+    },
+    "C21": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Reproducibility",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 40,
+     "verdict": "TIED"
+    },
+    "C22": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Quality of evidence",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.25,
+     "tier_points_missing": 0,
+     "unread_or_optimistic_leaders": 31,
+     "verdict": "FIRST"
+    },
+    "C23": {
+     "best_as_scored": 2.5,
+     "best_optimistic": 3.0,
+     "name": "Computational performance",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 62,
+     "verdict": "LEAD_NOT_ROBUST"
+    },
+    "C24": {
+     "best_as_scored": 2.6,
+     "best_optimistic": 3.0,
+     "name": "Documentation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.8,
+     "tier_points_missing": 3.0,
+     "unread_or_optimistic_leaders": 374,
+     "verdict": "TIED"
+    },
+    "C25": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Ease of installation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 293,
+     "verdict": "TIED"
+    },
+    "C26": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "API and AI-agent integration",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 123,
+     "verdict": "TIED"
+    },
+    "C27": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Investigation visualisation",
+     "score_needed_for_FIRST": 3.25,
+     "self": 3.0,
+     "tier_points_missing": 1.0,
+     "unread_or_optimistic_leaders": 162,
+     "verdict": "TIED"
+    },
+    "C28": {
+     "best_as_scored": 3.0,
+     "best_optimistic": 3.0,
+     "name": "Security and maintainability",
+     "score_needed_for_FIRST": 3.25,
+     "self": 2.6,
+     "tier_points_missing": 4.0,
+     "unread_or_optimistic_leaders": 184,
+     "verdict": "BEHIND"
+    }
+   },
+   "plan": {
+    "BEHIND": 3,
+    "FIRST": 5,
+    "LEAD_NOT_ROBUST": 8,
+    "TIED": 12,
+    "overall": "REFERENCE_CLAIM_NOT_SUPPORTED"
+   }
+  }
+ },
+ "systems": {
+  "dropped": 0,
+  "full": 42,
+  "screen": 392
+ }
+}

@@ -140,6 +140,8 @@ jobs:
         run: |
           python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py
           python3 -I investigations/ledger-benchmark-20261128/scripts/coverage.py
+      - name: Recompute the verdicts of the capability study from its evidence table offline
+        run: python3 -I investigations/capability-matrix-20261127/scripts/verify.py
       - name: Recheck the toolkit validation notes offline (maker and taker roles against the chain, recycled funds, a run without any key)
         run: |
           python3 -B research_notes/toolkit-validation-20261129/roles/verify.py

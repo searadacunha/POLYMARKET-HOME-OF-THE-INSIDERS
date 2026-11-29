@@ -1,0 +1,456 @@
+{
+ "reviewer": "refute-4",
+ "rows": [
+  {
+   "snapshot": "baseline",
+   "sub": "C22a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "evidence_edges.csv has tx hash/block/log_index per edge; test_value_trace L139-166 asserts log-exact replay; Nobel case/raw holds 141 Blockscout pages + 96 rpc0 + 96 rpc1 receipts with sha256 manifest, verify.py A1/A3/B3/C4 re-checks offline in CI L132.",
+   "checked": "integrations/forensic-intelligence/ledger.py L14-30,68-92; tests/test_value_trace.py L110-170; research_notes/nobel-funder-exit-2026-11-20/verify.py L1-210, case/manifest.jsonl, case/replay.json, case/evidence_edges.csv L1-2; CI L132"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C22a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "evidence.verify_transfer returns block/log_index/receipt digest, test_evidence L48-54 asserts them; x-history SHA256SUMS lists 310 files all present, polygon_receipts/{publicnode,drpc} archived, verify.py A0/A3 offline. Nobel package also identical in final.",
+   "checked": "phi_forensics/evidence.py L14-95; phi_forensics/tests/test_evidence.py L40-60; research_notes/x-history-2026-11-06/verification/verify.py L1-100, SHA256SUMS.txt (310 entries, all present), evidence/polygon_receipts/"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C22b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_lib LEVELS 5 grades, validate_evidence L104-122 errors on malformed heading/unknown level; test_phi L53-62 parses level, test_integrity_regressions L125-130 asserts malformed level reported.",
+   "checked": "scripts/phi_lib.py L12-16,284-290; scripts/validate_evidence.py L100-124; scripts/test_phi.py L50-64; scripts/test_integrity_regressions.py L120-132"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C22b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "archive.findings L96-110 filters by level and refuses unknown; test_archive L124-147 asserts per-level counts, filter and refusal; same phi_lib/validate_evidence as baseline also present.",
+   "checked": "phi_forensics/archive.py L83-110; phi_forensics/tests/test_archive.py L124-147"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C22c",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "value_trace.Archive L61-86 saves gzip bodies + sha256 manifest and re-hashes on load; tests L116-138; Nobel 333 raw pages with manifest/SHA256SUMS, cross-checked vs rpc receipts, verify.py offline in CI.",
+   "checked": "integrations/forensic-intelligence/value_trace.py L61-86; tests/test_value_trace.py L116-138; nobel verify.py L82-161; case/manifest.jsonl (333 entries: 141 blockscout, 96 rpc0, 96 rpc1)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C22c",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "cited phi_forensics/sources.py keeps only digests (no body), but x-history package archives raw receipts/Etherscan/Relay bodies with SHA256SUMS checked offline (A0) and two-node agreement (A3); integrations/forensic-intelligence identical to baseline (diff -rq empty), so same tier.",
+   "checked": "phi_forensics/sources.py L60-90; phi_forensics/tests/test_sources.py L38-47; x-history verification/verify.py L58-82, SHA256SUMS.txt; diff -rq integrations/forensic-intelligence (identical)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C22d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "validate_evidence L120-122 makes Limits bullet mandatory per finding and build_master_report L84 prints it; alternatives only a constant list (alerts.py L55) and fixed report text; no test.",
+   "checked": "scripts/validate_evidence.py L100-124; scripts/build_master_report.py L53-90; integrations/quantitative_engine/alerts.py L50-58"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C22d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "report.py 'What is not established' L61-65 is three constant lines identical for every wallet, not alternative explanations per finding; tests assert the limits list lines but never the alternatives; same gap as baseline -> 2.",
+   "checked": "phi_forensics/report.py L20-80; phi_forensics/tests/test_report.py L30-112"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C23a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "bench.py times builds/lookups with perf_counter; bench.json recorded; registry-pilot verify.py L31-36 asserts stored runtime medians recomputed from per-row timings (CI). Identical in final.",
+   "checked": "integrations/phi_registry/bench/bench.py (grep perf_counter L49-108); research_notes/registry-pilot-2026-11-18/verify.py L1-80"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C23a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same bench.py/bench.json/verify.py as baseline (diff empty); verify asserts the runtime medians.",
+   "checked": "same files, diff -q identical"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C23b",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "SQLite indexes exist (migration L36,64,75; phi_registry WAL), but test_address_index L47-58 asserts which addresses appear in which files (extraction content), not that an index exists or is used; data-completion parquet check is skipped without duckdb and is a replay, not an index test. Same as final scorer's reading of identical phi_registry -> 2.",
+   "checked": "integrations/phi_registry/phi_registry.py L54-68; supabase/migrations/20261118000100_registry_core.sql (grep CREATE INDEX); tests/test_registry.py L36-60; investigations/data-completion-20261123/verify.py L30-36,100-120"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C23b",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "phi_monitor/store.py L12-19 and polysentinel db.py L21-28 create SQLite indexes; no test asserts them.",
+   "checked": "monitoring/phi_monitor/store.py L10-20; investigations/polysentinel/sources/polysentinel/db.py (grep CREATE INDEX L21-28)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C23c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_experiment_c L48-75 asserts 429/529 stop after retries and Etherscan rate limit is never an empty list (CI L33).",
+   "checked": "research_notes/github-tooling-audit-2026-11-06/scripts/test_experiment_c.py L48-90"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C23c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_investigate L352-362 asserts a 429 is retried once then read, 410 not retried.",
+   "checked": "phi_forensics/tests/test_investigate.py L350-363; test_mcp_protocol.py L190 (grep)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C23d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "bench.py L39,59 records ru_maxrss and db_file_bytes; experiment_a_offline tracemalloc; verify only prints them.",
+   "checked": "integrations/phi_registry/bench/bench.py (grep L39,59); experiment_a_offline.py (grep L20-27,75); registry-pilot verify.py L60-80"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C23d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "same bench.py; no assertion on footprint.",
+   "checked": "same bench.py and verify.py"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C24a",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "README L7-25 purpose/scope, L276 limits read; doc only, no test.",
+   "checked": "README.md L5-26,270-310"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C24a",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "same README plus phi_forensics/README; no test.",
+   "checked": "README.md (same text); not re-opened phi_forensics/README.md"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C24b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "PIPELINE.md generated from pipeline.json; test_pipeline_manifest L22-33 asserts every listed module path exists, listed functions are defined (ast) and the md equals render(json); CI L34. NOTE: identical files exist in final (diff -rq empty), final row at 2 is understated but cannot be raised.",
+   "checked": "integrations/forensic-intelligence/tests/test_pipeline_manifest.py L1-40; PIPELINE.md L1-20; CI L34"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C24b",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "cited README/mcp.md prose, no test cited; cannot raise.",
+   "checked": "not opened beyond existence check; integrations/forensic-intelligence identical to baseline"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C24c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "every README L280-304 command appears in repository-integrity.yml (grep count >=1 each), ubuntu + macos run_all_checks.",
+   "checked": "README.md L278-308; .github/workflows/repository-integrity.yml L1-26,155-180 and grep of each README command"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C24c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_phi_forensics_install L85-138 builds wheel, installs offline in venv, runs tools/server_status/MCP and asserts output; exits 1 on any fail; CI install job.",
+   "checked": "scripts/test_phi_forensics_install.py L80-140 and tail; .github/workflows/phi-forensics.yml L36-130"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C24d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_registry README L9-38 command reference; test_registry CommandLine L323-340 runs the documented build/digest/check/task/brief commands and asserts JSON; PIPELINE.md function tables checked by test_pipeline_manifest.",
+   "checked": "integrations/phi_registry/README.md L9-38; tests/test_registry.py L312-342; tests/test_pipeline_manifest.py L1-40"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C24d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "docs/mcp.md tool reference generated by build_mcp_docs.py; --check in CI coverage job fails on drift (phi-forensics.yml L78).",
+   "checked": ".github/workflows/phi-forensics.yml L78; scripts/build_mcp_docs.py, docs/mcp.md (existence)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C24e",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "casebook 8 cases incl Nobel (L44-54); Nobel REPORT verified offline by verify.py (D checks quoted figures; C4 48/48 receipts on 2 endpoints, raw archived with sha256). NOTE: identical in final; final row at 3 understated, cannot raise.",
+   "checked": "FORENSIC_CASEBOOK.md L1-20,44-56 and headings; nobel REPORT.md L1-12; nobel verify.py L1-210"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C24e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "docs/examples builder --check compares with repo files only; kept, cannot raise.",
+   "checked": "diff -q FORENSIC_CASEBOOK.md and nobel folder (identical to baseline)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C25a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "pyproject setuptools package with console scripts; install test builds and installs the wheel in CI.",
+   "checked": "scripts/test_phi_forensics_install.py L80-140; pyproject.toml (existence)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C25b",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "CI runs only offline verifiers (no network) so they do not exercise keyless live access; weekly-funding capture job (identical in final) has no assertion and its run records are GitHub artifacts, not in the tree; net.py keyless endpoints = implemented. Same as final -> 2.",
+   "checked": ".github/workflows/weekly-funding.yml (full); repository-integrity.yml L1-26"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C25b",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "keyless public endpoints in net.py and sources.py; tests stub the network.",
+   "checked": "weekly-funding.yml identical (diff -q)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C25c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "one stdlib command sequence (README L280-304), all run in CI on fresh checkout, ubuntu-24.04 + macos run_all_checks.",
+   "checked": "README.md L278-308; repository-integrity.yml L1-26,155-180"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C25c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics README quickstart + install test in CI (phi-forensics.yml install job).",
+   "checked": "scripts/test_phi_forensics_install.py L80-140; phi-forensics.yml L106-118"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C25d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "repository-integrity.yml ubuntu-24.04 job + macos-latest job running every step.",
+   "checked": "repository-integrity.yml L11-14,160-180"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C25d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi-forensics.yml unit matrix ubuntu 3.11-3.13 + macos 3.12.",
+   "checked": "phi-forensics.yml L38-58"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C26a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_registry CommandLine L323-340 runs CLI as subprocess and asserts parsed JSON outputs.",
+   "checked": "integrations/phi_registry/tests/test_registry.py L318-342"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C26a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_cli.py L36+ test of the JSON listing exists.",
+   "checked": "phi_forensics/tests/test_cli.py L36 (grep)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C26b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "MCP stdio server; test_mcp_protocol tests incl L155, L190; install test asserts initialize/tools/list/tools/call.",
+   "checked": "phi_forensics/tests/test_mcp_protocol.py L155,190 (grep); scripts/test_phi_forensics_install.py L120-138"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C26c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_fund_flow L575-583 asserts eth_sendRawTransaction and other hosts raise ValueError; ledger.validate_edge L70-90 input validation.",
+   "checked": "investigations/polysentinel/sources/tests/test_fund_flow.py L573-584; integrations/forensic-intelligence/ledger.py L68-92"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C26c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_sources L32 only listed hosts reached; test_mcp_protocol L155 invalid arguments refused; install test asserts readOnlyHint on all tools.",
+   "checked": "phi_forensics/tests/test_sources.py L32 (grep); test_mcp_protocol.py L155 (grep); phi_forensics/sources.py L60-90"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C26d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "docs/mcp.md + build_mcp_docs.py --check in CI coverage job, SDK client test in CI.",
+   "checked": ".github/workflows/phi-forensics.yml L78,112-129; scripts/build_mcp_docs.py, scripts/test_mcp_client.py (existence)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C27a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_viz L57-80 asserts edges, nodes, grades, clusters of the graph document.",
+   "checked": "phi_forensics/tests/test_viz.py L57-80"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C27b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "weekly_funding SVG time series; verify.py rebuilds offline and compares every output byte incl chart.",
+   "checked": "investigations/weekly-funding-intelligence/verify.py L1-35 (final copy); weekly-funding.yml"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C27b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same weekly-funding chart and verify in final; viz timeline asserted in test_viz L60.",
+   "checked": "phi_forensics/tests/test_viz.py L57-60; weekly-funding verify.py L1-35"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C27c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "dashboard.py ThreadingHTTPServer on 127.0.0.1 (L3,217); DashboardDownloadTests L106-125 starts the dashboard server and asserts status, content type and bytes; same style as final viz serve test.",
+   "checked": "investigations/polysentinel/sources/tests/test_quality.py L106-126; polysentinel/dashboard.py (grep L3,153,217)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C27c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "viz.server loopback, test_viz L207-220 asserts bind address, 200 and CSP headers.",
+   "checked": "phi_forensics/tests/test_viz.py L205-222"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C27d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "build_master_report links only to investigation README files; test_report_sections L159-165 asserts 'provisional', the Links text 'y:F-002' and a contradiction, nothing about evidence links -> 2.",
+   "checked": "scripts/build_master_report.py L53-90; scripts/test_phi.py L155-167"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C27d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "report.py gives tx hash, log index, block and verify_transfer command; test_report asserts those lines (L48-53); rests on phi_forensics only in final.",
+   "checked": "phi_forensics/report.py L20-80; phi_forensics/tests/test_report.py L38-55"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C28a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_scan L20-31 asserts detection and non-detection of secret patterns; .gitignore excludes .env/.pem/.key.",
+   "checked": "scripts/test_phi.py L20-42"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C28a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_audit_public_repository L42 chunk-boundary detection test; scan in CI.",
+   "checked": "scripts/test_audit_public_repository.py L42 (grep)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C28b",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "actions pinned by SHA, polysentinel hash lock, websockets pinned; no test.",
+   "checked": "repository-integrity.yml L18-26 (actions pinned by SHA)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C28b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "pyproject dependencies=[] (final only); install test installs with --no-deps --no-index and imports outside the checkout, asserting no third-party dependency is needed.",
+   "checked": "scripts/test_phi_forensics_install.py L92-95; phi-forensics.yml L60-70,118-124"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C28c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "repository-integrity.yml runs unit tests and verifiers on push/PR (read).",
+   "checked": ".github/workflows/repository-integrity.yml L1-26,155-180"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C28c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi-forensics.yml unit/coverage jobs (read L40-78).",
+   "checked": ".github/workflows/phi-forensics.yml L36-78"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C28d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "activity fact; scheduled weekly job; kept.",
+   "checked": "none beyond weekly-funding.yml cron"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C28d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "git log -1 on final: dc96e27 2026-11-28; kept.",
+   "checked": "git log -1 (read-only): dc96e27 2026-11-28T15:02:00Z"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C28e",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "LICENSE MIT, LICENSE-CONTENT.md CC BY-NC-ND 4.0 read.",
+   "checked": "LICENSE L1-3; LICENSE-CONTENT.md L1-3"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C28e",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "same LICENSE files.",
+   "checked": "LICENSE L1-3"
+  }
+ ],
+ "lowered": 4,
+ "not_checked": "none",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/refute-4/result.json"
+}
