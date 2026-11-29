@@ -21,7 +21,11 @@ Nothing below is on the default branch until those pull requests are merged.
   sub-capabilities frozen before any other project was read, an adversarial review in both directions, and its
   verdict: the reference claim is not supported.
 - **Toolkit validation** (`research_notes/toolkit-validation-20261129`): maker and taker roles against on-chain logs,
-  recycled funds among the benchmark accounts, one run with an empty environment.
+  recycled funds among the benchmark accounts, one run with an empty environment, cash flows set next to the trading
+  result on the 108 held-out accounts, deposit-address classification against earlier case work, and time-shifted
+  controls of the co-timing test. The last three were added after the capability study had been scored.
+- **`phi_forensics.reconcile`**, **`phi_forensics.addresses`** and **`phi_forensics.calibration`**, with offline unit
+  tests, and a generated register of this repository's own corrections (`docs/corrections.md`).
 - In the toolkit: maker and taker roles of a wallet (`behaviour.roles`), its place in a reference population
   (`behaviour.standing`), recycled funds between wallets (`funding.recycling`).
 - In the monitor: a crossed or locked book is flagged and logged; `quantitative_engine.book_integrity` counts the
@@ -33,6 +37,14 @@ Nothing below is on the default branch until those pull requests are merged.
   index use of the SQLite lookups asserted with `EXPLAIN QUERY PLAN`; footprint bounds (`docs/performance.md`); the
   architecture document tied to the tree (`docs/architecture.md`); operation with an empty environment; a weekly
   live smoke test without any secret.
+
+### Fixed
+
+- Capability-study public pages: the adversarial review can only lower this repository's rows, but the paired
+  adjudication of amendment 003 raised five of them at `dc96e27` (which made that commit FIRST in 5 categories
+  rather than 3). FIRST at 3.25 requires two validated rows in a five-sub-capability category, not one. The
+  exploratory overall ranking is labelled as such on `docs/benchmarks.md`.
+
 
 ### Fixed
 

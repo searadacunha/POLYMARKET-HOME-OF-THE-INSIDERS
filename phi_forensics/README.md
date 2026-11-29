@@ -126,15 +126,20 @@ The table of arguments is in [docs/mcp.md](https://github.com/searadacunha/POLYM
   can be run again offline from a checkout: `python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py`.
   Results, limits and the two audits made after the run:
   [investigations/ledger-benchmark-20261128](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/main/investigations/ledger-benchmark-20261128/README.md).
-- **Three acceptance checks on real data**, each archived with its hashes and re-checked offline in continuous
-  integration: maker and taker roles against the on-chain logs of 40 fills (40 agree), recycled funds among the
-  benchmark accounts (none found), one run with an empty environment against the published on-chain table (6 of 6
-  markets equal):
+- **Acceptance and calibration checks on real data**, each archived with its hashes and re-checked offline in
+  continuous integration: maker and taker roles against the on-chain logs of 40 fills (40 agree), recycled funds
+  among the benchmark accounts (none found), one run with an empty environment against the published on-chain table
+  (6 of 6 markets equal), cash flows set next to the trading result on the 108 held-out accounts (107 of 108 close
+  within one cent), deposit-address labels against earlier case work, and time-shifted controls of the co-timing
+  test. The last three were added after the capability study had been scored and are not an independent confirmatory
+  validation:
   [research_notes/toolkit-validation-20261129](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/main/research_notes/toolkit-validation-20261129/README.md).
 - **A comparison with other public projects**, on a rubric frozen before any of them was read: 28 categories, 121
-  sub-capabilities, an adversarial review in both directions. Under its own rule the claim that this repository is
-  the reference is **not supported**: it is first with a margin that survives the unread projects in 5 of the 28
-  categories, where the rule asks for 20:
+  sub-capabilities, an adversarial review in both directions (the later paired adjudication of amendment 003 also
+  raised five rows of this repository at one earlier commit; the latest-commit counts do not depend on those raises).
+  Under its own rule the claim that this repository is the reference is **not supported**: it is first with a margin
+  that survives the unread projects in 5 of the 28 categories, where the rule asks for 20, and another project is
+  ahead in 3:
   [investigations/capability-matrix-20261127](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/main/investigations/capability-matrix-20261127/README.md).
 - **Footprint**: time and memory measured on published accounts, with what was not measured:
   [docs/performance.md](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/main/docs/performance.md).
