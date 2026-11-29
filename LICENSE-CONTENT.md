@@ -12,6 +12,8 @@ You may copy and share covered content with attribution, a link to this reposito
 
 **Separate code license.** Original scripts, source code, tests, configuration, and software-related documentation are under the MIT License in [LICENSE](LICENSE), wherever located in this repository. The permissive code license does not apply to research narratives merely because they contain technical descriptions.
 
+**Separate data notice.** The datasets of this repository have their own notice, [LICENSE-DATA.md](LICENSE-DATA.md): CC BY 4.0 for the data the author produced, and nothing granted on public blockchain records or on material and data that belong to others.
+
 **Excluded material.** This notice grants no rights over public blockchain records as such, third-party data, external screenshots, news extracts, provider logos, trademarks, official documents, datasets, or materials whose rights are held by someone else. Such material remains subject to its own terms. AI-generated artwork may not be copyrightable in every jurisdiction; this notice does not claim rights that do not exist.
 
 The license of a piece of content does not certify the accuracy of the investigation, establish a wallet owner's identity, or authorize use of protected marks.

@@ -63,7 +63,7 @@ class Catalogue(unittest.TestCase):
         by_path = {e["path"]: e for e in catalog.build(self.root)}
         self.assertEqual(by_path["top.csv"], {"path": "top.csv", "format": "csv", "bytes": len(CSV.encode()),
                                               "sha256": hashlib.sha256(CSV.encode()).hexdigest(), "columns": ["a", "b"], "rows": 2,
-                                              "owner": ".", "owner_title": None, "note": None})
+                                              "owner": ".", "owner_title": None, "rights": "author", "third_party_columns": [], "note": None})
         shapes = {p: (e["format"], e["columns"], e["rows"], e["owner"], e["owner_title"], e["note"]) for p, e in by_path.items()}
         self.assertEqual(shapes, {
             "edge_research/data/p.parquet": ("parquet", None, None, "edge_research", None, catalog.PARQUET_NOTE),
@@ -99,6 +99,25 @@ class Catalogue(unittest.TestCase):
         run(self.root, "add", *(f"n{i:02d}.csv" for i in range(25)))
         code, out = quiet(["--check"], self.root)
         self.assertEqual((code, out.count(", ") + 1, out.rstrip().endswith("and 5 more")), (1, 20, True))
+
+    def test_rights_follow_the_column_names_and_err_on_the_side_of_the_third_party(self):
+        # chain facts and computed values only: the author's table
+        self.assertEqual(catalog.rights(["tx", "block", "wallet", "usd", "grade"]), ("author", []))
+        # platform text and a profile field: named, any case, and the table is licensed for its other columns only
+        self.assertEqual(catalog.rights(["tx", "Title", "outcome", "usd", "handle"]), ("author_and_third_party_fields", ["Title", "handle", "outcome"]))
+        # a label is treated as a third party's even when the author may have written it
+        self.assertEqual(catalog.rights(["address", "label"]), ("author_and_third_party_fields", ["label"]))
+        # no column names read (parquet, JSON arrays, an empty header): nothing is asserted and nothing is licensed
+        self.assertEqual((catalog.rights(None), catalog.rights([])), (("not_reviewed", []), ("not_reviewed", [])))
+
+    def test_every_entry_carries_its_rights_and_the_licence_names_the_three_classes(self):
+        entries = catalog.build(self.root)
+        self.assertTrue(entries)
+        for entry in entries:
+            self.assertEqual((entry["rights"], entry["third_party_columns"]), catalog.rights(entry["columns"]))
+        notice = (catalog.ROOT / "LICENSE-DATA.md").read_text(encoding="utf-8")
+        for needed in ("CC-BY-4.0", "`author`", "`author_and_third_party_fields`", "`not_reviewed`", "datasets/PROVENANCE.md"):
+            self.assertIn(needed, notice)
 
     def test_owner_of_a_path(self):
         paths = ("a.csv", "investigations/x/a.csv", "investigations/a.csv", "research_notes/n/d/a.csv", "edge_research/d/a.csv")

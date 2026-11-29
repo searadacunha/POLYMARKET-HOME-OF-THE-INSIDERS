@@ -4,6 +4,7 @@
 One entry per file that `git ls-files` lists with a tabular extension (.csv, .csv.gz, .tsv, .jsonl, .jsonl.gz,
 .parquet), sorted by path. Columns are the CSV header or the keys of the first JSON line; rows are counted by reading
 the file to its end. The standard library cannot read parquet, so its columns and rows are null and a note says so.
+Each entry also carries the rights class of LICENSE-DATA.md, computed from the column names (see `rights`).
 The catalogue describes files, not what they prove: what a table means is in the report of its owner.
 
 --check recomputes path, size and SHA-256 of every tracked table and fails when the catalogue differs. It counts no
@@ -25,6 +26,14 @@ CATALOG = Path("datasets") / "catalog.json"
 FORMATS = ("csv.gz", "jsonl.gz", "csv", "tsv", "jsonl", "parquet")
 PARQUET_NOTE = "the standard library cannot read parquet: columns and rows not read"
 ARRAY_NOTE = "lines are JSON arrays: no column names"
+# Columns that hold material written by others: text and media of the trading platform, public profile fields, quoted
+# posts and claims, labels of third-party registries. LICENSE-DATA.md licenses a table that has one of them for its
+# other columns only. The list errs on the side of the third party: a label the author wrote is not licensed either.
+THIRD_PARTY_COLUMNS = frozenset({
+    "title", "question", "description", "slug", "event_slug", "event_title", "group_item_title", "market_slug", "market_title", "event_name",
+    "question_title", "outcome", "outcomes", "category", "tags", "image", "icon", "name", "pseudonym", "handle", "x_username", "user_name",
+    "username", "display_name", "author", "content", "headline", "text", "tweet", "quote", "quotes", "excerpt", "bio", "profile_image",
+    "registry_label", "label", "labels", "public_label", "reported_claim", "source_claim", "what_the_source_records", "source_reported_result"})
 
 
 def table_format(path):
@@ -76,13 +85,22 @@ def shape(path, fmt):
         return next(reader, []), sum(1 for _ in reader)
 
 
+def rights(columns):
+    """(rights class of LICENSE-DATA.md, columns holding third-party material) of one table, from its column names alone."""
+    if not columns:
+        return "not_reviewed", []   # no column names were read: nothing is asserted, and nothing is licensed, for this table
+    theirs = sorted({c for c in columns if c.strip().lower() in THIRD_PARTY_COLUMNS})
+    return ("author_and_third_party_fields" if theirs else "author"), theirs
+
+
 def build(root):
     out = []
     for path in tracked_tables(root):
         fmt, folder = table_format(path), owner(path)
         columns, rows = shape(root / path, fmt)
+        licensed, theirs = rights(columns)
         out.append({"path": path, "format": fmt, "bytes": (root / path).stat().st_size, "sha256": digest(root / path), "columns": columns,
-                    "rows": rows, "owner": folder, "owner_title": title(root, folder),
+                    "rows": rows, "owner": folder, "owner_title": title(root, folder), "rights": licensed, "third_party_columns": theirs,
                     "note": PARQUET_NOTE if fmt == "parquet" else ARRAY_NOTE if columns is None else None})
     return out
 
