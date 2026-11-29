@@ -321,5 +321,28 @@
       "controles/inject_*.json",
       "logs/"
     ]
+  },
+  "ledger-benchmark-20261128": {
+    "local_only": [
+      "data/api_rows/",
+      "data/chain_rows/",
+      "data/catalogue/",
+      "data/chain_deltas/",
+      "data/collateral_full/",
+      "data/counterparties/",
+      "data/dev/",
+      "data/col_*.log",
+      "audit/exposure_scan_20261127.json",
+      "audit/exposure_scan_20261128.json",
+      "audit/exposure_scan_final.json",
+      "audit/prefreeze_stats_20261128.txt",
+      "audit/prefreeze_protocol_20261128.txt",
+      "audit/prefreeze_silent_20261128.txt",
+      "audit/final_leakage_20261128.md",
+      "audit/final_protocol_20261128.md",
+      "derived/dev_failures_api.jsonl",
+      "derived/dev_failures_chain.jsonl"
+    ],
+    "local_only_reason": "archived inputs that the frozen collectors can collect again, development copies of published tables, and audit working files that quote local paths"
   }
 }
