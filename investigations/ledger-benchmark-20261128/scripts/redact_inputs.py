@@ -10,7 +10,8 @@ The ledger never reads `name`; `recheck.py` shows it by reproducing the publishe
 
 Run by the maintainer, who holds the frozen originals:
     python3 redact_inputs.py <frozen study folder>
-writes redacted/api_rows/<account>.json.gz and REDACTIONS.json next to this file, and prints the paths to keep local.
+writes results/redacted_inputs/api_rows/<account>.json.gz and results/REDACTIONS.json, and prints the paths to keep
+local.
 """
 import gzip
 import hashlib
@@ -21,6 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+RESULTS = HERE.parent / "results"
 ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}(-\d+)?$")   # the platform's default name is the wallet address: not a profile field
 TABLES = ("activity", "trades_taker", "trades_all")
 
@@ -54,12 +56,12 @@ def main(study):
         keep_local.append(f"data/api_rows/{path.name}")
         if split_of(account) != "TEST":   # development inputs are not published at all
             continue
-        target = HERE / "redacted" / "api_rows" / path.name
+        target = RESULTS / "redacted_inputs" / "api_rows" / path.name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(copy)
         table[f"data/api_rows/{path.name}"] = {"frozen_sha256": hashlib.sha256(frozen).hexdigest(), "redacted_sha256": hashlib.sha256(copy).hexdigest(),
                                                "rows_with_the_name_emptied": changed, "field": "name"}
-    (HERE / "REDACTIONS.json").write_text(json.dumps({
+    (RESULTS / "REDACTIONS.json").write_text(json.dumps({
         "what": "API-row archives of held-out accounts published with the row field `name` emptied where it held a display name",
         "why": "profile fields stay out of this repository; the ledger does not read the field",
         "how_to_check": "recheck.py reproduces the published outputs from these copies; a holder of the frozen originals regenerates them with redact_inputs.py",

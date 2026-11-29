@@ -8,8 +8,8 @@ A chain transaction is captured when the API lists at least one row with its has
 the API does not list is recounted here from the inputs and compared with the counter the package itself reported
 during the frozen run (sources/derived/test/reports.json): two counts by two pieces of code.
 
-Prints the totals. Without an argument, also compares them with coverage.json next to this file and exits 1 on a
-difference; `--write` rewrites that file. Standard library only, no network.
+Prints the totals. Without an argument, also compares them with results/coverage.json and exits 1 on a difference;
+`--write` rewrites that file. Standard library only, no network.
 
 usage: coverage.py [--write]
 """
@@ -22,13 +22,14 @@ sys.dont_write_bytecode = True
 
 HERE = Path(__file__).resolve().parent
 SOURCES = HERE.parent / "sources"
+RESULTS = HERE.parent / "results"
 
 
 def load(family, account):
     """The frozen archive, or its publication copy when the frozen one is not published (see REDACTIONS.json)."""
     path = SOURCES / "data" / family / f"{account}.json.gz"
     if not path.is_file():
-        path = HERE / "redacted" / family / f"{account}.json.gz"
+        path = RESULTS / "redacted_inputs" / family / f"{account}.json.gz"
     with gzip.open(path, "rt") as f:
         return json.load(f)
 
@@ -68,14 +69,14 @@ def main(argv):
     result = measure()
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"
     print(json.dumps(result["totals"], indent=1, sort_keys=True))
-    target = HERE / "coverage.json"
+    target = RESULTS / "coverage.json"
     if "--write" in argv:
         target.write_text(text)
         return 0
     if not target.is_file() or target.read_text() != text:
-        print("DIFFERENT from coverage.json")
+        print("DIFFERENT from results/coverage.json")
         return 1
-    print("identical to coverage.json")
+    print("identical to results/coverage.json")
     return 0
 
 

@@ -13,7 +13,7 @@
 | `sources/code/exposed_accounts.json` | 2160384aa1bc9ac8f244fd5dca8fc42f1420d0570dffe35a7140298835bf7e74 | Accounts scored apart and accounts named by the audits |
 | `sources/controles/synthetic.md` | 6ea732597c5d495fbe0825c3158428861e6248d6eaa4066e2c069e637b3b54a8 | Output of the positive controls |
 | `sources/data/MANIFEST.json` | 6f4b7f9537910220846facecf5b31cd2cb3d057428816b8b6817570da434eba1 | Size and hash of the archived inputs |
-| `recheck/recheck.py` | 0c6c769187d5fb63af7df9863492b1fdce78d0c33166d6b1471c8c2f409c132b | Runs the three frozen commands again offline and compares the six outputs |
-| `recheck/REDACTIONS.json` | 144fc27bc341ff055e482209992ff111c89488bfcc819b49859629396ff51b05 | The 17 publication copies: frozen hash and published hash of each |
-| `recheck/coverage.py` | 03848c60a83a4480038159ba74a41765a95da522514623ae5c3f1592b3189e66 | Recount of the chain transactions the activity API lists, from the published inputs |
-| `recheck/coverage.json` | a6a5bcc63b9ee309307c0c889c3e3ccf78528f1ec3594078d5cae035187a8797 | Its result, per account and in total |
+| `scripts/recheck.py` | 0eefca2386fe438fcdfedc8caea210f429fab181320a21bb40e397c8458487f4 | Runs the three frozen commands again offline and compares the six outputs |
+| `results/REDACTIONS.json` | 144fc27bc341ff055e482209992ff111c89488bfcc819b49859629396ff51b05 | The 17 publication copies: frozen hash and published hash of each |
+| `scripts/coverage.py` | fcfe4ca8a9127a7b482170be93f67bbffd3227fd699749d0b0a5716f30b8019a | Recount of the chain transactions the activity API lists, from the published inputs |
+| `results/coverage.json` | a6a5bcc63b9ee309307c0c889c3e3ccf78528f1ec3594078d5cae035187a8797 | Its result, per account and in total |

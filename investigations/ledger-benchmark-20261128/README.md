@@ -54,13 +54,13 @@ amounts add over what a simple tracker computes. The plan tries to destroy the c
 | `sources/results.md` | Generated results, then the reading, the limits and the deviations |
 | `sources/data/MANIFEST.json` | Size and SHA-256 of the 918 archived input files |
 | `sources/data/` | The frozen inputs of the 108 held-out accounts (six families of archives) and the catalogue records of the 45 development accounts |
-| `recheck/recheck.py` | Runs the three frozen commands again offline and compares their outputs with the published ones |
-| `recheck/redacted/`, `recheck/REDACTIONS.json` | Publication copies of 17 held-out API-row archives, with both hashes of each |
+| `scripts/recheck.py` | Runs the three frozen commands again offline and compares their outputs with the published ones |
+| `results/redacted_inputs/`, `results/REDACTIONS.json` | Publication copies of 17 held-out API-row archives, with both hashes of each |
 
 Not archived here (`data_manifest.json` lists each file with its hash, marked `local_only`): the other inputs of
 the 45 development accounts, which the run on the held-out accounts does not read; 17 held-out API-row archives in
 their frozen form, because one field of their rows holds the display name the account chose on the platform (they
-are published under `recheck/redacted/` with that field emptied); the development copies of the truth; the exposure
+are published under `results/redacted_inputs/` with that field emptied); the development copies of the truth; the exposure
 scans of the session transcripts and the five audit reports, which quote local paths. A `local_only` file exists on
 the original machine only.
 
@@ -69,7 +69,7 @@ the original machine only.
 From the root of a clone, with Python 3.11 or later and no network:
 
 ```
-python3 -I investigations/ledger-benchmark-20261128/recheck/recheck.py
+python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py
 ```
 
 The script checks every published frozen file against `sources/PROTOCOL.lock`, checks the inputs of the 108 held-out
@@ -90,7 +90,7 @@ python3 -B -I code/ana_90_verdict.py derived/test
 Two things differ from the run of 2026-11-28, and the script reports both. The freeze guard of the frozen scripts
 looks for all 989 frozen files; here it is answered by the script's own check of the lock, because 250 frozen files
 are not published. And 17 of the 648 held-out input archives are publication copies: the input manifest handed to
-the frozen run carries their hashes, and `recheck/REDACTIONS.json` gives the frozen and the published hash of each.
+the frozen run carries their hashes, and `results/REDACTIONS.json` gives the frozen and the published hash of each.
 The ledger does not read the emptied field; the identical outputs show it.
 
 What this does not show: that the frozen inputs are what the public sources returned. The collectors are published
@@ -100,8 +100,8 @@ archived one if a source changed. Nor is a reproduction a new test: the held-out
 
 ### What the activity API lists of what the chain records
 
-`python3 -I investigations/ledger-benchmark-20261128/recheck/coverage.py` recounts it from the published inputs of the
-108 held-out accounts and compares the result with `recheck/coverage.json`. The chain records 172,765 transactions
+`python3 -I investigations/ledger-benchmark-20261128/scripts/coverage.py` recounts it from the published inputs of the
+108 held-out accounts and compares the result with `results/coverage.json`. The chain records 172,765 transactions
 in which an outcome token enters or leaves one of these accounts; the activity API lists 172,645 of them (99.93 %)
 and does not list 120, in 7 accounts. The package counted 117 of those 120 during the frozen run. The 3 others, in
 two accounts, happen 9 and 25 days after the account's last activity row, outside the block window the evaluated

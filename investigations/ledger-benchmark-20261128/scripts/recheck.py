@@ -6,7 +6,7 @@ What it does, in order:
    every frozen file this repository holds. A frozen file that is not published is counted with the reason the data
    manifest gives; none of them is read by the run on the held-out accounts.
 2. Checks the inputs of every held-out account: each archive is either the frozen file (same hash as the lock) or one
-   of the publication copies listed in REDACTIONS.json, in which the row field `name` was emptied. The catalogue
+   of the publication copies listed in results/REDACTIONS.json, in which the row field `name` was emptied. The catalogue
    records of the development accounts are checked too: one variant of the verdict sets apart the markets they hold.
 3. Copies the frozen scripts to a temporary folder and runs the three frozen commands unchanged
    (run_10_pnl_positions.py, run_20_flows_links.py, ana_90_verdict.py). Two things differ from the original run and
@@ -34,6 +34,7 @@ sys.dont_write_bytecode = True   # this script imports one frozen module: no cac
 HERE = Path(__file__).resolve().parent
 INVESTIGATION = HERE.parent
 SOURCES = INVESTIGATION / "sources"
+RESULTS = INVESTIGATION / "results"
 REPO = INVESTIGATION.parents[1]
 FAMILIES = ("api_rows", "chain_rows", "catalogue", "collateral_full", "counterparties", "chain_deltas")
 OUTPUTS = ("pairs.jsonl.gz", "accounts.json", "reports.json", "summary.json", "flows_links.json", "verdict.json")
@@ -93,7 +94,7 @@ def held_out_inputs(lock):
     the catalogue records of the development accounts, which is everything the three commands read."""
     sys.path.insert(0, str(SOURCES / "code"))
     from split import split_of
-    redactions = json.loads((HERE / "REDACTIONS.json").read_text())["files"]
+    redactions = json.loads((RESULTS / "REDACTIONS.json").read_text())["files"]
     accounts = sorted({rel.split("/")[-1][:-8] for rel in lock["fichiers"] if rel.startswith("data/api_rows/0x")})
     held_out = [a for a in accounts if split_of(a) == "TEST"]
     files, problems, frozen, redacted = {}, [], 0, 0
@@ -106,7 +107,7 @@ def held_out_inputs(lock):
                     problems.append(f"{rel}: differs from the frozen hash")
                 files[rel], frozen = path, frozen + 1
             elif rel in redactions:
-                copy = HERE / "redacted" / family / f"{account}.json.gz"
+                copy = RESULTS / "redacted_inputs" / family / f"{account}.json.gz"
                 entry = redactions[rel]
                 if entry["frozen_sha256"] != lock["fichiers"][rel]:
                     problems.append(f"{rel}: REDACTIONS.json names another frozen file")

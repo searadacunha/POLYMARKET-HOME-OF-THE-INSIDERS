@@ -13,7 +13,7 @@ Measure on accounts never used to develop it whether `phi_forensics` at commit `
 
 ## Actual state
 
-Done. The protocol was frozen on 2026-11-28 at 14:32:27 UTC (989 files). The held-out accounts were scored once, by three frozen commands, and the run was reproduced twice from fresh copies with identical outputs. An independent audit recounted every figure of the results from the run's outputs. Since 2026-11-29 the inputs of the held-out accounts are published and `recheck/recheck.py` runs the three frozen commands again offline: the six outputs are identical byte for byte (Python 3.11, 3.12 and 3.14), and continuous integration repeats it.
+Done. The protocol was frozen on 2026-11-28 at 14:32:27 UTC (989 files). The held-out accounts were scored once, by three frozen commands, and the run was reproduced twice from fresh copies with identical outputs. An independent audit recounted every figure of the results from the run's outputs. Since 2026-11-29 the inputs of the held-out accounts are published and `scripts/recheck.py` runs the three frozen commands again offline: the six outputs are identical byte for byte (Python 3.11, 3.12 and 3.14), and continuous integration repeats it.
 
 ## Conclusions
 

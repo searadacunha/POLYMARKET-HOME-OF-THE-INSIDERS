@@ -138,8 +138,8 @@ jobs:
           python3 -I research_notes/f2020-bet-reconstruction-2026-11-22/verify.py
       - name: Run the frozen ledger benchmark again on the held-out accounts offline
         run: |
-          python3 -I investigations/ledger-benchmark-20261128/recheck/recheck.py
-          python3 -I investigations/ledger-benchmark-20261128/recheck/coverage.py
+          python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py
+          python3 -I investigations/ledger-benchmark-20261128/scripts/coverage.py
       - name: Test central utilities
         run: |
           python3 scripts/test_phi.py
