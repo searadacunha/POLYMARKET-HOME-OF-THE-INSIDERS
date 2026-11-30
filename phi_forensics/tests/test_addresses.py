@@ -1,8 +1,12 @@
 """Deposit address or shared wallet, on hand-built histories whose answer is known by construction."""
+import csv
 import unittest
+from pathlib import Path
 
 from phi_forensics import addresses
-from phi_forensics.addresses import DEPOSIT, NOT_SHOWN, SHARED, classify, exclude_contracts, fan_in, protocol_contract_addresses
+from phi_forensics.addresses import DEPOSIT, NOT_SHOWN, SHARED, classify, exclude_contracts, fan_in, identity, protocol_contract_addresses
+
+IRAN_LABELS = Path(__file__).resolve().parents[2] / "research_notes/iran-solana-beneficiary-2026-11-05/labels.csv"
 
 D, C, A, B, G, P, Q = "0xd0", "0xc0", "0xa0", "0xb0", "0x90", "0x70", "0x80"
 _n = iter(range(10 ** 9))
@@ -225,6 +229,66 @@ class ContractExclusion(unittest.TestCase):
         self.assertEqual(got["kind"], NOT_SHOWN)
         self.assertTrue(got["features"]["destinations"][self.EXCHANGE]["known_contract"])
 
+
+class Identity(unittest.TestCase):
+    """Base58 case is significant; 0x-hex is not. Locked on archived Solana addresses and fixtures."""
+
+    BYBIT_DEPOSIT = "Agnhk1VsurW1ic3YNDtp3NeLTGYCiaaUwpRSKag9PdpV"
+    BYBIT_HOT = "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu"
+
+    def archived_solana(self):
+        self.assertTrue(IRAN_LABELS.is_file(), IRAN_LABELS)
+        found = []
+        with IRAN_LABELS.open(newline="") as fh:
+            for rec in csv.DictReader(fh):
+                if rec.get("network") == "solana" and rec.get("address"):
+                    found.append(rec["address"])
+        self.assertGreaterEqual(len(found), 8)
+        self.assertTrue(any(any(c.isupper() for c in a) and any(c.islower() for c in a) for a in found))
+        return found
+
+    def test_evm_addresses_are_still_lowercased(self):
+        self.assertEqual(identity("0xABC"), "0xabc")
+        self.assertEqual(identity("0xd0"), "0xd0")
+        self.assertEqual(identity("0xD0"), "0xd0")
+        self.assertEqual(identity(D.upper().replace("X", "x")), D)
+        self.assertIsNone(identity(None))
+
+    def test_solana_addresses_that_differ_only_by_case_must_not_merge(self):
+        a, flipped = self.BYBIT_DEPOSIT, self.BYBIT_DEPOSIT.swapcase()
+        self.assertNotEqual(a, flipped)
+        self.assertEqual(identity(a), a)
+        self.assertEqual(identity(flipped), flipped)
+        self.assertNotEqual(identity(a), identity(flipped))
+        # two senders that differ only by case stay two senders; two destinations stay two destinations
+        rows = [row(a, self.BYBIT_HOT, 1, 0), row(flipped, self.BYBIT_HOT, 1, 1),
+                row(self.BYBIT_HOT, a, 1, 2), row(self.BYBIT_HOT, flipped, 1, 3)]
+        self.assertEqual(fan_in(rows), {self.BYBIT_HOT: 2, a: 1, flipped: 1})
+        paid = classify(self.BYBIT_HOT, rows)
+        self.assertEqual(paid["features"]["senders"], 2)
+        self.assertEqual(paid["features"]["recipients"], 2)
+        self.assertIn(a, paid["features"]["destinations"])
+        self.assertIn(flipped, paid["features"]["destinations"])
+        self.assertNotIn(a.lower(), paid["features"]["destinations"])
+
+    def test_archived_solana_addresses_round_trip_through_identity(self):
+        found = self.archived_solana()
+        self.assertIn(self.BYBIT_DEPOSIT, found)
+        self.assertIn(self.BYBIT_HOT, found)
+        for address in found:
+            self.assertEqual(identity(address), address)
+            self.assertTrue(address[0] != "0" or address[1] != "x")  # not 0x-hex
+        # classify keeps the archived spelling as the destination key
+        rows = [row(self.BYBIT_DEPOSIT, self.BYBIT_HOT, 1, 0), row(self.BYBIT_HOT, self.BYBIT_DEPOSIT, 1, 1)]
+        got = classify(self.BYBIT_HOT, rows)
+        self.assertEqual(got["address"], self.BYBIT_HOT)
+        self.assertEqual(list(got["features"]["destinations"]), [self.BYBIT_DEPOSIT])
+
+    def test_historical_lowercased_collects_keys_still_resolve(self):
+        # older callers lowercased every destination, including Base58
+        rows = [row(self.BYBIT_DEPOSIT, self.BYBIT_HOT, 100, 0), row(self.BYBIT_HOT, self.BYBIT_DEPOSIT, 100, 30)]
+        got = classify(self.BYBIT_HOT, rows, {self.BYBIT_DEPOSIT.lower(): 80})
+        self.assertEqual(got["features"]["destinations"][self.BYBIT_DEPOSIT]["collects_from"], 80)
 
 
 if __name__ == "__main__":

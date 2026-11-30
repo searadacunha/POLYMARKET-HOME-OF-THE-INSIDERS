@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
-from phi_forensics.addresses import DEPOSIT, NOT_SHOWN, SHARED, classify, fan_in  # noqa: E402
+from phi_forensics.addresses import DEPOSIT, NOT_SHOWN, SHARED, classify, fan_in, identity  # noqa: E402
 
 IRAN = "research_notes/iran-solana-beneficiary-2026-11-05"
 PROOF = "investigations/changenow-proof/sources"
@@ -108,11 +108,12 @@ def solana_cases(tokens):
     """Every archived Solana address, classified on the rows of `tokens`, with fan-in from the archived destinations."""
     rows = {a: solana_rows(a) for a in SOLANA}
     kept = {a: [r for r in found if r["token"] in tokens] for a, (found, _) in rows.items()}
-    # fan_in lowercases; Solana addresses are case-sensitive, so the map is rebuilt with the original spelling
+    # Keys follow identity(): Base58 case is preserved so two addresses that
+    # differ only by case do not collapse. Senders are counted the same way.
     collects = {}
     for address, found in kept.items():
-        senders = {r["from"] for r in found if r["to"] == address}
-        collects[address.lower()] = len(senders)
+        senders = {identity(r["from"]) for r in found if identity(r["to"]) == identity(address)}
+        collects[identity(address)] = len(senders)
     out = []
     for address, (kind, by, expected) in SOLANA.items():
         got = classify(address, kept[address], collects)
@@ -170,6 +171,17 @@ def benchmark_cases():
              classify(account, rows, collects), "fan-in counted among the benchmark accounts only, a lower bound") for account, rows in accounts.items()]
 
 
+def table_addr(address):
+    """Spelling used in the frozen comparison table: every address is lowercased.
+
+    `classify` now preserves Base58 case in its API. The published table is left
+    unchanged so this offline recheck stays a byte-identical rebuild of kinds
+    and counts; only typography of destinations, gas payers and named addresses
+    in the rule would otherwise change.
+    """
+    return address.lower() if address else address
+
+
 def line(case):
     """One row of comparison.csv."""
     group, address, chain, established, by, expected, got, note = case
@@ -180,12 +192,17 @@ def line(case):
     tokens = ";".join(f"{t}:{info['forwarded_share']:.4f}" if info["forwarded_share"] is not None else f"{t}:sent_only"
                       for t, info in sorted(f["tokens"].items()))
     largest = sorted(f["destinations"].items(), key=lambda d: -sum(d[1]["paid_raw"].values()))[:3]
+    rule = got["rule"]
+    for named in list(f.get("destinations") or {}) + list(f.get("gas_payers") or []) + [got.get("address") or ""]:
+        if named and named != table_addr(named):
+            rule = rule.replace(named, table_addr(named))
     return {"group": group, "address": address, "chain": chain, "established_kind": established, "established_by": by,
             "expected": expected or "", "kind": got["kind"],
             "agree": "not scored" if expected is None else ("yes" if got["kind"] == expected else "no"),
-            "rule": got["rule"] + (f" [{note}]" if note else ""), "receipts": f["receipts"], "payments": f["payments"],
-            "senders": f["senders"], "recipients": f["recipients"], "gas_payers": ";".join(f["gas_payers"] or []), "tokens": tokens,
-            "destinations": ";".join(f"{to}:{info['collects_from']}" for to, info in largest),
+            "rule": rule + (f" [{note}]" if note else ""), "receipts": f["receipts"], "payments": f["payments"],
+            "senders": f["senders"], "recipients": f["recipients"],
+            "gas_payers": ";".join(sorted(table_addr(a) for a in (f["gas_payers"] or []))), "tokens": tokens,
+            "destinations": ";".join(f"{table_addr(to)}:{info['collects_from']}" for to, info in largest),
             "median_delay_seconds": "" if not f["delay_seconds"] or f["delay_seconds"]["median"] is None else f["delay_seconds"]["median"]}
 
 

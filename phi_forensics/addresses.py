@@ -14,6 +14,27 @@ from statistics import median
 
 from .cluster import MAX_PERSONAL_FANOUT
 from .funding import TIGHT_SECONDS, TIGHT_SHARE
+from .identity import identity
+
+
+def _collected(collects, address):
+    """Fan-in of `address` in `collects`.
+
+    Keys are compared with `identity`. A historical map that lowercased every key,
+    including Base58, is still found via a lowercase fallback so existing callers
+    keep their answers; two Base58 keys that differ only by case stay distinct
+    when both are present under their original spelling.
+    """
+    if collects is None:
+        return None
+    key = identity(address)
+    if key in collects:
+        return collects[key]
+    lowered = key.lower()
+    if lowered in collects:
+        return collects[lowered]
+    return None
+
 
 DEPOSIT, SHARED, NOT_SHOWN = "SINGLE_CUSTOMER_DEPOSIT_ADDRESS", "SHARED_COLLECTOR_OR_HOT_WALLET", "NOT_SHOWN"
 # Shared from this many distinct senders or recipients: the changenow-outflows plan calls a payout wallet one that pays
@@ -47,15 +68,15 @@ def exclude_contracts(collects, contracts):
     exchange or pool contract: a caller who knows which destinations are
     contracts leaves them out of `collects`.
     """
-    skip = {c.lower() for c in contracts}
-    return {address: n for address, n in collects.items() if address.lower() not in skip}
+    skip = {identity(c) for c in contracts}
+    return {address: n for address, n in collects.items() if identity(address) not in skip}
 
 
 def fan_in(rows):
     """{receiver: number of distinct senders} over the rows, the measure of how many addresses a destination collects from."""
     senders = defaultdict(set)
     for row in rows:
-        senders[row["to"].lower()].add(row["from"].lower())
+        senders[identity(row["to"])].add(identity(row["from"]))
     return {address: len(found) for address, found in senders.items()}
 
 
@@ -63,11 +84,11 @@ def _own(address, rows):
     """Receipts and payments of the address, each log once, self-transfers left out."""
     seen, got, sent = set(), [], []
     for row in rows:
-        identity = (row["tx"], row.get("log_index"))
-        sender, receiver = row["from"].lower(), row["to"].lower()
-        if identity in seen or sender == receiver:
+        log_id = (row["tx"], row.get("log_index"))
+        sender, receiver = identity(row["from"]), identity(row["to"])
+        if log_id in seen or sender == receiver:
             continue
-        seen.add(identity)
+        seen.add(log_id)
         if receiver == address:
             got.append(row)
         elif sender == address:
@@ -91,7 +112,7 @@ def _gas_payers(got, times):
 
     payers = defaultdict(list)
     for row in got:
-        payers[row["from"].lower()].append(row)
+        payers[identity(row["from"])].append(row)
     return sorted(sender for sender, rows in payers.items() if all(map(topped_up, rows)))
 
 
@@ -110,15 +131,15 @@ def _delays(got, times):
 def features(address, rows, collects=None, contracts=None):
     """Measured behaviour of one address from its own rows and, when given, the fan-in of the addresses it pays.
 
-    collects: {destination: distinct senders}, lowercase keys as `fan_in` gives them over each destination's own history.
+    collects: {destination: distinct senders}, keys in the form `identity` / `fan_in` give over each destination's own history.
     contracts: optional iterable of addresses that must not be treated as collectors, even when they appear in
       `collects` with many senders (an exchange, CTF, adapter or collateral contract). A personal wallet that
       empties itself into such a contract cannot be told apart from a deposit address by rows; the caller who
       knows the destinations are contracts leaves them out of the collector test. Default None: no address is
       excluded, so existing answers stay unchanged.
     """
-    address = address.lower()
-    excluded = {c.lower() for c in contracts} if contracts is not None else set()
+    address = identity(address)
+    excluded = {identity(c) for c in contracts} if contracts is not None else set()
     got, sent = _own(address, rows)
     timed = all("ts" in r for r in got + sent)
     times = _payment_times(sent) if timed else None
@@ -126,23 +147,23 @@ def features(address, rows, collects=None, contracts=None):
     tokens = defaultdict(lambda: {"received_raw": 0, "sent_raw": 0, "to_collectors_raw": 0, "gas_only": True})
     for row in got:
         tokens[row["token"]]["received_raw"] += row["amount_raw"]
-        tokens[row["token"]]["gas_only"] &= row["from"].lower() in (gas or ())
+        tokens[row["token"]]["gas_only"] &= identity(row["from"]) in (gas or ())
     destinations = defaultdict(lambda: {"paid_raw": defaultdict(int)})
     for row in sent:
-        to = row["to"].lower()
+        to = identity(row["to"])
         destinations[to]["paid_raw"][row["token"]] += row["amount_raw"]
         tokens[row["token"]]["sent_raw"] += row["amount_raw"]
-        if collects is not None and collects.get(to, 0) >= MANY and to not in excluded:
+        if collects is not None and (_collected(collects, to) or 0) >= MANY and to not in excluded:
             tokens[row["token"]]["to_collectors_raw"] += row["amount_raw"]
     for token in tokens.values():
         token["kept_raw"] = token["received_raw"] - token["sent_raw"]
         token["forwarded_share"] = float(Fraction(token["sent_raw"], token["received_raw"])) if token["received_raw"] else None
     for to, info in destinations.items():
         info["paid_raw"] = dict(info["paid_raw"])
-        info["collects_from"] = None if collects is None else collects.get(to)
+        info["collects_from"] = None if collects is None else _collected(collects, to)
         if contracts is not None:
             info["known_contract"] = to in excluded
-    return {"receipts": len(got), "payments": len(sent), "senders": len({r["from"].lower() for r in got}),
+    return {"receipts": len(got), "payments": len(sent), "senders": len({identity(r["from"]) for r in got}),
             "recipients": len(destinations), "gas_payers": gas, "tokens": dict(tokens), "destinations": dict(destinations),
             "delay_seconds": _delays(got, times) if timed else None}
 
@@ -212,6 +233,6 @@ def classify(address, rows, collects=None, contracts=None):
     else:
         kind, rule = DEPOSIT, (f"forwards at least {float(FORWARD_SHARE):.0%} of what it receives to destinations that collect from "
                                f"{MANY} senders or more, from {found['senders']} senders")
-    return {"address": address.lower(), "kind": kind, "rule": rule, "features": found,
+    return {"address": identity(address), "kind": kind, "rule": rule, "features": found,
             "thresholds": {"many": MANY, "max_destinations": MAX_DESTINATIONS, "forward_share": float(FORWARD_SHARE),
                            "gas_seconds": GAS_SECONDS}}
