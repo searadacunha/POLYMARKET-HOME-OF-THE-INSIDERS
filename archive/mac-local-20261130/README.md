@@ -14,7 +14,7 @@ Open pull-request heads #114, #115, #116, #120, #125 and #128 were compared the 
 
 ## Redaction
 
-Four `refus_garde.jsonl` logs still contained the home-directory token `benjamindacunha` inside local scratch paths of the form `/private/tmp/claude-501/-Users-benjamindacunha/...`. That token was replaced with `$HOME` before commit. No other preserved file was edited. A scan of the placed files found no remaining `/Users/benjamindacunha`, private key, or token prefix.
+Four `refus_garde.jsonl` logs still contained a home-directory username inside local scratch paths of the form `/private/tmp/claude-501/-Users-.../`. That username was replaced with `$HOME` before commit. No other preserved file was edited. A scan of the placed files found no remaining home-directory path, private key, or token prefix.
 
 ## Counts
 
