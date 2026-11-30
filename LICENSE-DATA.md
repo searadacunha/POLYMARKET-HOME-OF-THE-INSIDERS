@@ -56,6 +56,19 @@ rights stay with their owners, the terms of each source keep applying, and this 
 - labels taken from third-party registries, token lists and logos;
 - quotations from reports, court documents and the press.
 
+Named sources that this notice does **not** license, and that this repository
+does not present as redistributable:
+
+- **Polymarket** (activity rows, fills, positions, catalogue records, order
+  books, market titles and other platform text): the platform's terms of use
+  keep applying; this notice does not grant a right to redistribute them.
+- **Etherscan** and other block explorers: verbatim pages and API answers
+  remain their owners'; this notice grants nothing on them.
+- **Hop** (including lists such as `eliminatedSybilAttackers.csv`): cited and
+  verified only, not vendored in this repository; no redistribution licence
+  was demonstrated, so none is claimed.
+- **Pendulum** material offered under CC BY-NC: it stays out of git.
+
 For every table, `datasets/catalog.json` gives `rights` and `third_party_columns`:
 
 - `author`: no column of the table holds material of the kinds listed above;
