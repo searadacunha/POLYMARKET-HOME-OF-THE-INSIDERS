@@ -186,6 +186,19 @@ Generated from each `STATUS.md` and manifest. An id is a folder `investigations/
 - **Links with other investigations**: - `research_notes/c5-c7-recovery-overlaps-2026-11-07/REPORT.md`, `research_notes/c1-c7-primary-anchors-2026-11-07/REPORT.md` (case C7). - `investigations/ballon-dor-flow-trace/` (F-003, F-004, F-012) and `investigations/changenow-proof/` (F-013). - Branch `research/global-insider-forensics-20261102` (commit `34ff284`), which already holds the funder in machine-generated tables.
 - **Data**: 21 files published (0.2 MB), 0 duplicates pointing to another investigation, 0 files NOT archived (0.0 MB), 0 refused by the scan.
 
+## fresh-wallet-clusters
+
+- **Title**: Fresh wallet clusters on information-sensitive Polymarket markets
+- **Original location**: `Public Gamma catalogue, Polymarket data API tapes, and Polygon receipts read on 2026-11-25 and 2026-11-26`
+- **Actual state**: Done
+- **Last commit and version**: 2026-11-26 confirmatory run, amendment 005
+- **Snapshot**: 2026-11-26T08:30:00Z
+- **Objective**: Test whether fresh wallets that each commit at least 1,000 USD to the same outcome share a private funder, a private cash-out, or co-timing beyond a matched control.
+- **Conclusions**: The central answer on this sample is no. Shared services and co-timed fresh wallets without a private counterparty are recorded as negative results, not as common ownership. Amendment 002 does not change that answer. Amendment 003 raises coverage to 260 complete information-market tapes, 1.0 percent of the 25,789-market catalogue, refutes the 17 direct-handoff pairs, and does not find a new information-market cluster. The parent verdict is not a census. Amendment 004 requests all 25,789 information markets at a 100 USD floor. 24,822 (96.25 percent) are complete within three pages and 967 are partial. H6 on the 29 headline wallets is NOT_OBSERVED. No new information-market cluster was confirmed. Amendment 005 completes 806 of those 967 markets within 15 pages, leaving 161 partial, and reconstructs the Maduro NO position as a cash loss of 59,035.93 USD. H7 is NOT_OBSERVED.
+- **Limits**: The pre-registered sample is not every market. Amendment 004 does request every information market, at a 100 USD floor and at most three pages. Amendment 005 extends the partials to 15 pages. 161 markets still have more fills of at least 100 USD. Fills under 100 USD were not re-read for the 44,752 near-threshold wallet-outcomes. The Maduro position was reconstructed from its 51 fills. Wallet-level sells, redemptions and buys were summed, and open inventory was left unmarked. No new path off Polygon was verified. The Safe signing key on the funding path was not recovered.
+- **Links with other investigations**: The Nobel pipeline check uses the published accounting in NEW_LEADS.md and research_notes/realtime-intelligence-2026-11-14/FINANCIAL_LINKS.md. It does not reopen those files.
+- **Data**: 0 files published (0.0 MB), 0 duplicates pointing to another investigation, 0 files NOT archived (0.0 MB), 0 refused by the scan.
+
 ## hacks-parallel
 
 - **Title**: Tracing Polymarket security incidents
@@ -198,6 +211,19 @@ Generated from each `STATUS.md` and manifest. An id is a folder `investigations/
 - **Limits**: Press articles are allegations, not checked here, and are not redistributed: `sources/evidence/web/MANIFEST.csv` lists them.
 - **Links with other investigations**: No verified link with the other investigations.
 - **Data**: 185 files published (47.9 MB), 0 duplicates pointing to another investigation, 6118 files NOT archived (98.5 MB), 0 refused by the scan.
+
+## ledger-benchmark-20261128
+
+- **Title**: Ledger benchmark, phi_forensics against the on-chain ledger on held-out accounts
+- **Original location**: `~/Projects/Polymarket-benchmark-study-20261127`
+- **Actual state**: Done
+- **Last commit and version**: no git; protocol frozen 2026-11-28T14:32:27Z, freeze fingerprint 6607272d6790c5e0
+- **Snapshot**: 2026-11-28T14:50:00Z
+- **Objective**: Measure on accounts never used to develop it whether `phi_forensics` at commit `ef18117` rebuilds the trading result and the holdings of a Polymarket wallet, market by market, as the on-chain ledger of `data-completion-20261123` records them, with a protocol frozen before any held-out row was scored.
+- **Conclusions**: See `FINDINGS.md`. The frozen verdict is `EXACT_MODE_VALIDATED_OUT_OF_SAMPLE`: on the 93 primary accounts with resolved pairs the exact mode is within one cent on 47,503 of 47,504 resolved pairs. Two strict checks fail, as the plan predicted. The verdict is an acceptance check on these accounts and is not a statement about other wallets.
+- **Limits**: One cohort of small accounts selected by one payment route, one period (89 % of the primary markets end between April and July 2026). The pooled share weighs a few large accounts. On about 62 % of the pairs the exact mode adds the same chain transfers the truth adds, so agreement there tests the list of transactions and the payout, not the ledger's arithmetic. The truth was built by the same author with separate code. The archived inputs are not published. The corrections made to the package after the run are not validated by this benchmark.
+- **Links with other investigations**: Truth and cohort: investigation `data-completion-20261123`. Package under test: [pull request 121](https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/pull/121).
+- **Data**: 83 files published (27.5 MB), 0 duplicates pointing to another investigation, 939 files NOT archived (174.1 MB), 0 refused by the scan.
 
 ## maduro-iran
 

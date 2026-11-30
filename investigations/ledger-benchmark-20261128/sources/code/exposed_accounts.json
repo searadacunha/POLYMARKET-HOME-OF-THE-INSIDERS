@@ -1,0 +1,22 @@
+{
+ "note": "Held-out accounts kept out of the primary figures, fixed before the freeze. 'accounts': a result of the account (a row of a truth table, of an older table, or per-market results published by this repository) was displayed in a session transcript, main loop or sub-agent, before the protocol was frozen. They are scored apart, as the stratum 'exposed', and never pooled into a primary figure. Evidence: audit/exposure_scan_20261127.json and audit/exposure_scan_20261128.json. 'named_in_a_pre_freeze_audit': accounts of the primary set that a blind pre-freeze audit report names with facts counted on their archived inputs, never on the truth. They stay in the primary set; one declared variant leaves them out.",
+ "accounts": {
+  "0x00af67cf261dffb1941eff04d099a05ba8a941f3": "summary row of the truth table (markets, fills, trading P&L, non-trading cash) displayed on 2026-11-27 at 08:19:54 and 08:27:47 UTC, before the split was written, and again at 09:03:37 UTC",
+  "0x01877dcb26eacb3c796aeec9ffea7b3ee148c490": "fills and trading P&L of its summary row displayed on 2026-11-27 at 09:03:37 UTC by a trial of the query_dataset tool",
+  "0x2139eb85": "prefix of the account whose row of the older archived table pm_traders.csv (trade count, volume, dates; no on-chain truth value) was displayed to a mapping sub-agent on 2026-11-27 at 08:24:56 UTC",
+  "0xadd9ab62b2c22151c661b99821cbb7433df98df9": "focus wallet W4 of the note research_notes/f2020-bet-reconstruction-2026-11-22, which this repository published on 2026-11-22 with 911 per-market result rows of this account (results/positions_after_funding.csv, computed by the note's own reconstruction code); lines of that note's report were displayed to two scoring sub-agents on 2026-11-28 at 09:09:45 and 09:10:26 UTC",
+  "0x9fed84d86211d077277426db9831d74756531d1b": "focus wallet W1 of the same note, published with 39 per-market result rows; its files were listed to a scoring sub-agent on 2026-11-28 at 09:10:26 UTC"
+ },
+ "named_in_a_pre_freeze_audit": {
+  "0x500f656b": "single-row account, replay window (silent-failure audit B2, protocol audit B1)",
+  "0x57517ab6": "single-row account, replay window, and a token transfer after the quiet cut (B2, M2)",
+  "0x83007945": "single-row account, replay window (B2)",
+  "0xda899638": "single-row account, replay window (B2)",
+  "0xe437e092": "single-row account, replay window (B2)",
+  "0xe725c941": "single-row account, replay window (B2)",
+  "0xfca218f9": "grouped redemptions that leave a balance on chain (silent-failure audit M1)",
+  "0x7dd600d1": "a redemption that leaves a balance on chain (M1)",
+  "0xe227610a": "a redemption that leaves a balance on chain (M1)",
+  "0xafd88b3e": "token transfers after the quiet cut (M2)"
+ }
+}
