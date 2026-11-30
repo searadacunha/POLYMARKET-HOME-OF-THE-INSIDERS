@@ -20,20 +20,16 @@ from .identity import identity
 def _collected(collects, address):
     """Fan-in of `address` in `collects`.
 
-    Keys are compared with `identity`. A historical map that lowercased every key,
-    including Base58, is still found via a lowercase fallback so existing callers
-    keep their answers; two Base58 keys that differ only by case stay distinct
-    when both are present under their original spelling.
+    Keys are compared with `identity` only. An exact key is required: there is
+    no case-insensitive fallback. Two Base58 identifiers that differ only by
+    case remain distinct. A historical map that lowercased Base58 keys will
+    not resolve a mixed-case lookup; that typography loss stays on the archive
+    and is not repaired by a join. 0x-hex keys still match across case because
+    `identity` lowercases them before the lookup.
     """
     if collects is None:
         return None
-    key = identity(address)
-    if key in collects:
-        return collects[key]
-    lowered = key.lower()
-    if lowered in collects:
-        return collects[lowered]
-    return None
+    return collects.get(identity(address))
 
 
 DEPOSIT, SHARED, NOT_SHOWN = "SINGLE_CUSTOMER_DEPOSIT_ADDRESS", "SHARED_COLLECTOR_OR_HOT_WALLET", "NOT_SHOWN"
@@ -140,6 +136,9 @@ def features(address, rows, collects=None, contracts=None):
     """
     address = identity(address)
     excluded = {identity(c) for c in contracts} if contracts is not None else set()
+    # 0x-hex keys are folded by identity; Base58 keys stay distinct spellings.
+    if collects is not None:
+        collects = {identity(k): v for k, v in collects.items()}
     got, sent = _own(address, rows)
     timed = all("ts" in r for r in got + sent)
     times = _payment_times(sent) if timed else None

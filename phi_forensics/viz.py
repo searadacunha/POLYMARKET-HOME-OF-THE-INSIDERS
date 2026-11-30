@@ -78,7 +78,7 @@ def verify_command(edge):
 
 def _edge(row, investigated):
     sender, receiver, raw = identity(row["from"]), identity(row["to"]), row.get("amount_raw")
-    token = str(row["token"]).lower() if row.get("token") else None
+    token = identity(row["token"]) if row.get("token") else None
     direction = {(True, True): "between_investigated", (False, True): "deposit", (True, False): "withdrawal",
                  (False, False): "outside"}[(sender in investigated, receiver in investigated)]
     edge = {"id": f"{identity(row['tx'])}:{row.get('log_index')}", "tx": identity(row["tx"]), "log_index": row.get("log_index"),

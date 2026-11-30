@@ -284,11 +284,31 @@ class Identity(unittest.TestCase):
         self.assertEqual(got["address"], self.BYBIT_HOT)
         self.assertEqual(list(got["features"]["destinations"]), [self.BYBIT_DEPOSIT])
 
-    def test_historical_lowercased_collects_keys_still_resolve(self):
-        # older callers lowercased every destination, including Base58
+    def test_missing_mixed_case_key_does_not_inherit_lowercase_lookalike_fan_in(self):
+        # only a lowercase lookalike is in collects; the archived mixed-case
+        # key must not inherit that fan-in
         rows = [row(self.BYBIT_DEPOSIT, self.BYBIT_HOT, 100, 0), row(self.BYBIT_HOT, self.BYBIT_DEPOSIT, 100, 30)]
-        got = classify(self.BYBIT_HOT, rows, {self.BYBIT_DEPOSIT.lower(): 80})
+        lookalike = self.BYBIT_DEPOSIT.lower()
+        self.assertNotEqual(self.BYBIT_DEPOSIT, lookalike)
+        got = classify(self.BYBIT_HOT, rows, {lookalike: 80})
+        dest = got["features"]["destinations"]
+        self.assertIn(self.BYBIT_DEPOSIT, dest)
+        self.assertNotIn(lookalike, dest)
+        self.assertIsNone(dest[self.BYBIT_DEPOSIT]["collects_from"])
+
+    def test_exact_base58_collects_key_still_resolves(self):
+        rows = [row(self.BYBIT_DEPOSIT, self.BYBIT_HOT, 100, 0), row(self.BYBIT_HOT, self.BYBIT_DEPOSIT, 100, 30)]
+        got = classify(self.BYBIT_HOT, rows, {self.BYBIT_DEPOSIT: 80})
         self.assertEqual(got["features"]["destinations"][self.BYBIT_DEPOSIT]["collects_from"], 80)
+
+    def test_evm_collects_keys_still_match_across_case(self):
+        dest_mixed = "0x" + "AB" * 20
+        dest = identity(dest_mixed)
+        self.assertNotEqual(dest_mixed, dest)
+        rows = [row(dest_mixed, D, 100, 0), row(D, dest_mixed, 100, 30)]
+        got = classify(D, rows, {dest_mixed: 80})
+        self.assertEqual(got["features"]["destinations"][dest]["collects_from"], 80)
+        self.assertEqual(classify(dest_mixed, rows)["address"], dest)
 
 
 if __name__ == "__main__":
