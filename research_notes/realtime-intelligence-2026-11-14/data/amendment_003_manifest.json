@@ -1,0 +1,32 @@
+{
+ "what": "Amendment 003 (every funding transfer behind every deposit of a link, one row per log) and the ratification of amendment 001. The copy of the study in study/ keeps the lock as of amendment 001: the freeze guard refuses to rewrite a PROTOCOL.lock, and it is not worked around. This manifest records the lock of the study folder after amendment 003.",
+ "study_lock_after_amendment_003_sha256": "329cb22cff638cb0a728702d7ee0ab067b1a5736089e211bac20547eb496e666",
+ "study_lock_after_amendment_002_sha256": "6149a578934fbb84072cbd1b349848ed048e27f86a17aa97caa96de5ef56ed3b",
+ "published_study_lock_sha256": "2bf040a54e373137f909122743d76ddc82663c965047570cd26311ec547ec078",
+ "frozen_at_utc": "2026-11-14 17:12:40",
+ "addition": {
+  "t_utc": "2026-11-15 00:06:32",
+  "fichiers": [
+   "code/ana_100_links_transfer_logs.py"
+  ],
+  "raison": "amendment 003: every funding transfer behind every deposit of a link, each identified by its own log (transaction hash and log index); no test",
+  "controles": null,
+  "sans_controles_raison": "computes no test and writes no registry line: reruns feat_40.build_links with the evidence store of ana_99, reads the receipts of the funding transactions and lists their Transfer logs; its selftest runs the frozen feat_40.main and ana_99.main on a synthetic study",
+  "lock_sha_avant": "6149a578934fbb84072cbd1b349848ed048e27f86a17aa97caa96de5ef56ed3b"
+ },
+ "frozen_hashes_before_003": 40,
+ "frozen_hashes_before_003_sha256": "5b8307569cb32316c3efe6f6d7b165c63b335033e150ce68c2398fcc97f0ec92",
+ "files": {
+  "study/code/ana_100_links_transfer_logs.py": "3fbdb42ac086896fad652aad31db53462e462c86fc355a0d4a552537fcb1061a",
+  "study/amendements/003-2026-11-15.md": "527fb59a06c24cd670749666a7c68cafeee6ddd99f3c6809e49d93564554ea7a",
+  "study/amendements/001-ratification-2026-11-14.md": "8a5f81b6edac7e223cd724640b9b3bdc5bb0d717f823046792acbdfcd346b4ac"
+ },
+ "outputs_in_the_study_folder": {
+  "derived/export/financial_links_transfer_logs.csv": "1dc6d92c0daef42b695c293a670cde6c56553bac16e2c98429f444f44fdbb29e",
+  "derived/export/financial_links_transfer_logs_summary.json": "d2a607c1a323cbe161f64c1f64420c84af56525a684cb19d754e4461829cb2b9"
+ },
+ "published_outputs": {
+  "data/study_export/financial_links_transfer_logs.csv": "9a565b78c252b39600f4a25df5397c36cc43098d242792b0149061b2d2ab12ef",
+  "data/study_export/financial_links_transfer_logs_summary.json": "1e607f7ea9803949cef8d0be7211751a0ca4ddf4efeaafd10c78ccf2fadb9e18"
+ }
+}

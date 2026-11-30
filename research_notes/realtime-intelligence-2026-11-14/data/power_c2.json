@@ -1,0 +1,340 @@
+{
+ "inputs": {
+  "alert_events_validation_info": 154,
+  "validation_weeks": 30.571429,
+  "alert_events_per_week": 5.037383,
+  "null_variance": 0.17919,
+  "past_estimate": 0.046477,
+  "share_of_alerts_before_the_freeze_104_weeks": 0.078608,
+  "weeks": 104,
+  "alpha_one_sided": 0.05,
+  "min_excess_of_the_verdict": 0.05
+ },
+ "published_reproduced": {
+  "power_for_own_estimate_after_104_weeks_at_0.05": 0.807362,
+  "power_for_own_estimate_after_52_weeks_at_0.05": 0.55257,
+  "mde_80_at_0.05_after_52_weeks": 0.065033,
+  "share_of_alerts_before_the_freeze_52_weeks": 0.156042
+ },
+ "scenarios": [
+  {
+   "scenario": "published assumption: VALIDATION rate, no alert lost before the freeze",
+   "alert_events": 524,
+   "of_which_with_the_advantage": 524,
+   "mde_80_T1_normal": 0.045986,
+   "by_advantage": {
+    "3": {
+     "advantage": 0.03,
+     "T1_power_normal": 0.4909,
+     "T1_power_exact": 0.48,
+     "supported_upper_bound": 0.1381
+    },
+    "4.6 (past estimate)": {
+     "advantage": 0.046477,
+     "T1_power_normal": 0.8074,
+     "T1_power_exact": 0.8018,
+     "supported_upper_bound": 0.4237
+    },
+    "5": {
+     "advantage": 0.05,
+     "T1_power_normal": 0.8551,
+     "T1_power_exact": 0.8511,
+     "supported_upper_bound": 0.4999
+    },
+    "6.5": {
+     "advantage": 0.065,
+     "T1_power_normal": 0.9692,
+     "T1_power_exact": 0.9691,
+     "supported_upper_bound": 0.7949
+    },
+    "8": {
+     "advantage": 0.08,
+     "T1_power_normal": 0.9963,
+     "T1_power_exact": 0.9966,
+     "supported_upper_bound": 0.9512
+    }
+   },
+   "T1_size_exact": 0.0468,
+   "supported_upper_bound_with_nothing_planted": 0.0033
+  },
+  {
+   "scenario": "central: VALIDATION rate minus the share made before the freeze",
+   "alert_events": 483,
+   "of_which_with_the_advantage": 483,
+   "mde_80_T1_normal": 0.047907,
+   "by_advantage": {
+    "3": {
+     "advantage": 0.03,
+     "T1_power_normal": 0.465,
+     "T1_power_exact": 0.4279,
+     "supported_upper_bound": 0.1474
+    },
+    "4.6 (past estimate)": {
+     "advantage": 0.046477,
+     "T1_power_normal": 0.7786,
+     "T1_power_exact": 0.7519,
+     "supported_upper_bound": 0.4258
+    },
+    "5": {
+     "advantage": 0.05,
+     "T1_power_normal": 0.829,
+     "T1_power_exact": 0.8066,
+     "supported_upper_bound": 0.4991
+    },
+    "6.5": {
+     "advantage": 0.065,
+     "T1_power_normal": 0.9581,
+     "T1_power_exact": 0.9515,
+     "supported_upper_bound": 0.7848
+    },
+    "8": {
+     "advantage": 0.08,
+     "T1_power_normal": 0.9939,
+     "T1_power_exact": 0.9931,
+     "supported_upper_bound": 0.9439
+    }
+   },
+   "T1_size_exact": 0.0406,
+   "supported_upper_bound_with_nothing_planted": 0.00452
+  },
+  {
+   "scenario": "rate 25 % lower",
+   "alert_events": 362,
+   "of_which_with_the_advantage": 362,
+   "mde_80_T1_normal": 0.055318,
+   "by_advantage": {
+    "3": {
+     "advantage": 0.03,
+     "T1_power_normal": 0.3835,
+     "T1_power_exact": 0.3417,
+     "supported_upper_bound": 0.1819
+    },
+    "4.6 (past estimate)": {
+     "advantage": 0.046477,
+     "T1_power_normal": 0.6716,
+     "T1_power_exact": 0.6324,
+     "supported_upper_bound": 0.4353
+    },
+    "5": {
+     "advantage": 0.05,
+     "T1_power_normal": 0.7266,
+     "T1_power_exact": 0.6909,
+     "supported_upper_bound": 0.4988
+    },
+    "6.5": {
+     "advantage": 0.065,
+     "T1_power_normal": 0.8992,
+     "T1_power_exact": 0.8819,
+     "supported_upper_bound": 0.7522
+    },
+    "8": {
+     "advantage": 0.08,
+     "T1_power_normal": 0.9745,
+     "T1_power_exact": 0.9699,
+     "supported_upper_bound": 0.9153
+    }
+   },
+   "T1_size_exact": 0.0392,
+   "supported_upper_bound_with_nothing_planted": 0.01187
+  },
+  {
+   "scenario": "rate 25 % higher",
+   "alert_events": 603,
+   "of_which_with_the_advantage": 603,
+   "mde_80_T1_normal": 0.042849,
+   "by_advantage": {
+    "3": {
+     "advantage": 0.03,
+     "T1_power_normal": 0.5382,
+     "T1_power_exact": 0.5117,
+     "supported_upper_bound": 0.1287
+    },
+    "4.6 (past estimate)": {
+     "advantage": 0.046477,
+     "T1_power_normal": 0.8536,
+     "T1_power_exact": 0.8396,
+     "supported_upper_bound": 0.4321
+    },
+    "5": {
+     "advantage": 0.05,
+     "T1_power_normal": 0.8955,
+     "T1_power_exact": 0.8849,
+     "supported_upper_bound": 0.5141
+    },
+    "6.5": {
+     "advantage": 0.065,
+     "T1_power_normal": 0.9833,
+     "T1_power_exact": 0.9816,
+     "supported_upper_bound": 0.821
+    },
+    "8": {
+     "advantage": 0.08,
+     "T1_power_normal": 0.9986,
+     "T1_power_exact": 0.9986,
+     "supported_upper_bound": 0.9651
+    }
+   },
+   "T1_size_exact": 0.0431,
+   "supported_upper_bound_with_nothing_planted": 0.002
+  },
+  {
+   "scenario": "bound, dilution: central, plus as many alert events again with no advantage",
+   "alert_events": 966,
+   "of_which_with_the_advantage": 483,
+   "mde_80_T1_normal": null,
+   "by_advantage": {
+    "3": {
+     "advantage": 0.03,
+     "T1_power_normal": 0.2934,
+     "T1_power_exact": 0.2871,
+     "supported_upper_bound": 0.0054
+    },
+    "4.6 (past estimate)": {
+     "advantage": 0.046477,
+     "T1_power_normal": 0.5245,
+     "T1_power_exact": 0.5179,
+     "supported_upper_bound": 0.0259
+    },
+    "5": {
+     "advantage": 0.05,
+     "T1_power_normal": 0.5756,
+     "T1_power_exact": 0.5694,
+     "supported_upper_bound": 0.0347
+    },
+    "6.5": {
+     "advantage": 0.065,
+     "T1_power_normal": 0.7708,
+     "T1_power_exact": 0.7673,
+     "supported_upper_bound": 0.1032
+    },
+    "8": {
+     "advantage": 0.08,
+     "T1_power_normal": 0.9018,
+     "T1_power_exact": 0.9013,
+     "supported_upper_bound": 0.2389
+    }
+   },
+   "T1_size_exact": 0.048,
+   "supported_upper_bound_with_nothing_planted": 0.00013
+  },
+  {
+   "scenario": "bound, dilution: central, plus a third as many again with no advantage",
+   "alert_events": 644,
+   "of_which_with_the_advantage": 483,
+   "mde_80_T1_normal": null,
+   "by_advantage": {
+    "3": {
+     "advantage": 0.03,
+     "T1_power_normal": 0.3836,
+     "T1_power_exact": 0.3819,
+     "supported_upper_bound": 0.0535
+    },
+    "4.6 (past estimate)": {
+     "advantage": 0.046477,
+     "T1_power_normal": 0.6718,
+     "T1_power_exact": 0.6716,
+     "supported_upper_bound": 0.1924
+    },
+    "5": {
+     "advantage": 0.05,
+     "T1_power_normal": 0.7268,
+     "T1_power_exact": 0.7271,
+     "supported_upper_bound": 0.2389
+    },
+    "6.5": {
+     "advantage": 0.065,
+     "T1_power_normal": 0.8993,
+     "T1_power_exact": 0.9011,
+     "supported_upper_bound": 0.4883
+    },
+    "8": {
+     "advantage": 0.08,
+     "T1_power_normal": 0.9745,
+     "T1_power_exact": 0.976,
+     "supported_upper_bound": 0.7443
+    }
+   },
+   "T1_size_exact": 0.0492,
+   "supported_upper_bound_with_nothing_planted": 0.00152
+  },
+  {
+   "scenario": "bound, price mix: central, every price at 0.50 (largest variance)",
+   "alert_events": 483,
+   "of_which_with_the_advantage": 483,
+   "mde_80_T1_normal": 0.056586,
+   "by_advantage": {
+    "3": {
+     "advantage": 0.03,
+     "T1_power_normal": 0.372,
+     "T1_power_exact": 0.3408,
+     "supported_upper_bound": 0.193
+    },
+    "4.6 (past estimate)": {
+     "advantage": 0.046477,
+     "T1_power_normal": 0.6545,
+     "T1_power_exact": 0.6242,
+     "supported_upper_bound": 0.4442
+    },
+    "5": {
+     "advantage": 0.05,
+     "T1_power_normal": 0.7096,
+     "T1_power_exact": 0.6816,
+     "supported_upper_bound": 0.5061
+    },
+    "6.5": {
+     "advantage": 0.065,
+     "T1_power_normal": 0.8871,
+     "T1_power_exact": 0.8723,
+     "supported_upper_bound": 0.7517
+    },
+    "8": {
+     "advantage": 0.08,
+     "T1_power_normal": 0.9693,
+     "T1_power_exact": 0.9645,
+     "supported_upper_bound": 0.9111
+    }
+   },
+   "T1_size_exact": 0.0418,
+   "supported_upper_bound_with_nothing_planted": 0.01443
+  }
+ ],
+ "dependence": [
+  {
+   "design_effect": 1.175763,
+   "effective_alert_events": 410.5,
+   "real_size_of_unadjusted_T1_normal": 0.0646,
+   "power_of_an_adjusted_test_normal": {
+    "3": 0.4173,
+    "4.6 (past estimate)": 0.719,
+    "5": 0.7729,
+    "6.5": 0.9287,
+    "8": 0.9855
+   }
+  },
+  {
+   "design_effect": 1.598066,
+   "effective_alert_events": 302.1,
+   "real_size_of_unadjusted_T1_normal": 0.0966,
+   "power_of_an_adjusted_test_normal": {
+    "3": 0.3398,
+    "4.6 (past estimate)": 0.6039,
+    "5": 0.6584,
+    "6.5": 0.847,
+    "8": 0.9495
+   }
+  }
+ ],
+ "negative_control": {
+  "alert_events_validation_public_process": 36,
+  "expected_alert_events_104_weeks_no_loss": 122.5,
+  "null_variance": 0.190029,
+  "mde_80_T1_normal_at_0.05": 0.097945
+ },
+ "positive_control_sizes": {
+  "events_validation_info": 1924,
+  "info_events_expected_104_weeks_at_the_frozen_floors": 6545,
+  "c2_alert_events_central": 483,
+  "c2_alert_events_low": 362,
+  "c2_alert_events_high": 603
+ }
+}

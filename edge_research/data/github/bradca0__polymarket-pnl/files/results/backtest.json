@@ -1,0 +1,43 @@
+{
+  "cut_timestamp": 1774705691,
+  "elapsed_seconds": 78.51644391599984,
+  "min_trades_for_signal": 10,
+  "n_activity_rows": 28929,
+  "n_eval_markets": 1805,
+  "n_markets": 4512,
+  "n_markets_with_metadata": 4953,
+  "n_resolved_bets": 16039,
+  "n_train_markets": 2707,
+  "n_wallets_with_prior": 123,
+  "skill_population": {
+    "mean_calibration_gap": -0.07138499662943414,
+    "mean_raw_edge": -0.2614989049240313,
+    "mean_shrunk_edge": -0.212550941608024,
+    "median_trades": 13.0,
+    "n_significant_t2": 78.0,
+    "n_trades": 7000.0,
+    "n_wallets": 195.0,
+    "sd_raw_edge": 0.5791933739752809,
+    "sd_shrunk_edge": 0.19476669755226445,
+    "top10_overlap": 4.0
+  },
+  "train_fraction": 0.6,
+  "with_costs": {
+    "brier_improvement": -0.004185295553640972,
+    "cost_per_share": 0.01,
+    "hit_rate": 0.4807692307692308,
+    "market_brier": 0.20457387508527483,
+    "min_divergence": 0.05,
+    "model_brier": 0.2087591706389158,
+    "n_candidates": 567,
+    "n_traded": 104,
+    "pnl_usdc": -346.86398893131,
+    "roi": -0.03335230662801058
+  },
+  "without_costs": {
+    "brier_improvement": -0.004185295553640972,
+    "n_traded": 104,
+    "pnl_usdc": -136.71170849356707,
+    "roi": -0.01314535658591991
+  }
+}
