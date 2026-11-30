@@ -3,7 +3,7 @@
 Five parts, always: MARKET, WALLETS, ANOMALY, EVIDENCE, VALIDATION. The score is a set of separate readings, each with
 its explanation; there is no single number and no probability of anything. What a class was worth out of sample comes
 from reference/validation_status.json, written from the frozen study: a class that did not pass is marked EXPLORATORY."""
-import hashlib, json, os, platform, time
+import hashlib, json, math, os, platform, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WHAT = {
@@ -108,7 +108,7 @@ def build(con, e, m, cls, a, w, ctx, score, detected_at):
     med = v["prior_trade_median"]
     body = {
         "id": hashlib.sha256(f"{e['wallet']}|{e['condition_id']}|{e['oi']}|{cls}".encode()).hexdigest()[:16],
-        "class": cls, "t_alert": a["t"], "t_alert_utc": utc(a["t"]), "detected_at_utc": utc(detected_at), "seconds_from_trade_to_alert": int(detected_at - a["t"]),
+        "class": cls, "t_alert": a["t"], "t_alert_utc": utc(a["t"]), "detected_at_utc": utc(detected_at), "seconds_from_trade_to_alert": math.floor(detected_at - a["t"]),   # floor, not int(): half a second BEFORE the trade must stay negative
         "market": {"title": m["title"], "condition_id": e["condition_id"], "event_slug": m["event_slug"], "outcome": outs[e["oi"]] if len(outs) > e["oi"] else str(e["oi"]),
                    "family": m["family"], "protocol_version": m["version"], "price_at_alert": round(a["price"], 4), "scheduled_end_utc": utc(m["end_ts"])},
         "wallets": {"wallet": e["wallet"], "entry_usd": round(e["cash"], 2), "net_bought_usd": w["net_buy"],

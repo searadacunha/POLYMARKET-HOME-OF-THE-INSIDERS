@@ -136,5 +136,27 @@ class Clusters(unittest.TestCase):
         self.assertEqual(text.count("["), 2)
 
 
+
+class SolanaCase(unittest.TestCase):
+    """Two Base58 addresses that differ only by case must not join as one wallet."""
+
+    A = "Agnhk1VsurW1ic3YNDtp3NeLTGYCiaaUwpRSKag9PdpV"
+    B = "Agnhk1VsurW1ic3YNDtp3NeLTGYCiaaUwpRSKag9PdpV".swapcase()
+
+    def test_solana_addresses_that_differ_only_by_case_are_not_one_wallet(self):
+        wallets = (self.A, self.B)
+        found = cluster.links(wallets, [move(1, self.A, self.B, 5_000_000)],
+                              {self.A: {"kind": "key"}, self.B: {"kind": "key"}})
+        self.assertEqual(grades(found), [(self.B, self.A, "DIRECT_TRANSFER", cluster.FINANCIAL)]
+                         if self.B < self.A else [(self.A, self.B, "DIRECT_TRANSFER", cluster.FINANCIAL)])
+        # they form a two-member cluster, not a self-transfer that disappeared
+        groups = cluster.clusters(wallets, found)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(set(groups[0]["members"]), {self.A, self.B})
+        # EVM keys that differ only by case still merge
+        evm = cluster.links([W["a"], W["b"]], [move(1, W["a"].upper().replace("0X", "0x"), W["b"])], CLASSES)
+        self.assertEqual(grades(evm), [(W["a"], W["b"], "DIRECT_TRANSFER", cluster.FINANCIAL)])
+
+
 if __name__ == "__main__":
     unittest.main()

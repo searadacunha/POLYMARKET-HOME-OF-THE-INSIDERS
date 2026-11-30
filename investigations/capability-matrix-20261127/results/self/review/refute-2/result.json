@@ -1,0 +1,472 @@
+{
+ "reviewer": "refute-2",
+ "rows": [
+  {
+   "snapshot": "baseline",
+   "sub": "C08a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "freshness() computes first_activity_ts; test_f1_and_f2 asserts F2_24h derived from it; asof.view first_ts asserted in _selftest l.213 run by test_engine l.504",
+   "checked": "checked fwc/logic.py 96-143, tests/test_logic.py 45-76, monitoring/phi_engine/asof.py 28-54,167-229, monitoring/tests/test_engine.py 503-504"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C08a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "asof.py identical to baseline; wallet_funding first_trade_utc asserted test_investigate l.262",
+   "checked": "checked phi_forensics/investigate.py 159-176, phi_forensics/tests/test_investigate.py 243-275, asof.py"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C08b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "delay measured as bins: F2 delta=threshold-first activity (deposit in test) asserted F2_24h; asof dep_24h (deposit within 24h before entry) asserted fresh/not-fresh in _selftest l.178,190 and test_engine 367-380",
+   "checked": "checked fwc/logic.py 120-129, asof.py 42-47,186-191, test_engine.py 367-380"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C08b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "seconds_from_first_deposit_to_first_trade computed investigate.py l.171-172 and asserted 400000/36400000 test_investigate l.263,273",
+   "checked": "checked investigate.py 159-176, test_investigate.py 243-275"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C08c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "view reads ts<t; selftest asserts cut history same alert and C1 needs nothing after entry (l.184-185); test_engine chain transfer after entry excluded",
+   "checked": "checked asof.py 28-54,167-229, test_engine.py 367-412"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C08c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same code as baseline (asof.py, test_engine.py identical)",
+   "checked": "checked asof.py, test_engine.py 367-412 (diff identical)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C08d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "family_permutation compares fresh-wallet hit rate INFO vs PUBLIC_PROCESS control population, test asserts observed>0.5 and p<0.02",
+   "checked": "checked fwc/logic.py 290-333, tests/test_logic.py 148-154"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C08d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "tests_lib.split alerts vs control entries; verify.py (identical in baseline, CI l.128) recomputes T2 difference vs control base cells and asserts equality",
+   "checked": "checked realtime verify.py 76-109, study/code/tests_lib.py 63-100, repository-integrity.yml l.128"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C09a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "decode_fill + Position/book net shares per token from decoded OrderFilled logs; test_multiple_fills_one_transaction asserts qty/cost, test_partial_sale asserts qty",
+   "checked": "checked data-completion scripts/ledger_build.py 152-171,284-450, tests/test_ledger.py 69-123 (identical in final)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C09a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics ledger.build signed shares per token; Trades tests assert signed_shares (l.52,80,86)",
+   "checked": "checked phi_forensics/ledger.py 41-139,288-418, phi_forensics/tests/test_ledger.py 35-88"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C09b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "legs() handles SPLIT/MERGE/REDEEM/transfer/burn; test_split_merge_redeem asserts kinds and qty 0, transfer and burn tests assert kinds and qty",
+   "checked": "checked ledger_build.py 257-396, tests/test_ledger.py 94-203"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C09b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "build() SPLIT/MERGE/REDEEM rows and CHAIN_ONLY transfers; tests assert status, sets, shares",
+   "checked": "checked phi_forensics/ledger.py 146-284,369-391, tests/test_ledger.py 90-140,193-264,334-382"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C09c",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "ledger_build legs() books CONVERT pro-rata with CONVERSION flag on real data; no test of that path (position-ledger CONVERT test is a different code); tier 2 not exceeded",
+   "checked": "checked ledger_build.py 355-395, position-ledger/scripts/ledger.py 116-120"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C09c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "with_chain_amounts places CONVERT_OUT/IN per market from chain deltas, build carries cost; test_a_conversion_is_placed_market_by_market asserts per-market shares/net; phi_forensics absent from baseline tree (ls) so higher row allowed",
+   "checked": "checked phi_forensics/ledger.py 206-219,285-332, tests/test_ledger.py 265-312, tests/test_investigate.py 218-226"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C09d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "snapshot(wallet,cid,T) uses bisect on ts<=T and seen_ts<=T; test_no_lookahead_random asserts full==cut snapshots, late-observed test asserts flows",
+   "checked": "checked position-ledger/scripts/ledger.py 314-403, tests/test_ledger.py 110-185"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C09d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "build(as_of) filters rows <= as_of; PointInTime test asserts signed shares at past times; wallet_ledger as_of asserted",
+   "checked": "checked phi_forensics/ledger.py 293-302, tests/test_ledger.py 384-396, tests/test_investigate.py 103-119"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C09e",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "ledger_report share balance sample vs ERC-1155 balanceOf and collateral balance reconciliation implemented; no unit test",
+   "checked": "checked data-completion scripts/ledger_report.py 245-262,316-332"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C09e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "reconcile_positions rebuilt vs platform positions per token, test asserts agree/differ (2,2); phi_forensics only in final tree",
+   "checked": "checked phi_forensics/investigate.py 44-63, tests/test_investigate.py 228-232"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C10a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "Position realised at average cost, fee inside cash; test_buy_with_fee_then_win asserts net with fee once, test_partial_sale asserts realized",
+   "checked": "checked ledger_build.py 284-318,399-450, tests/test_ledger.py 69-92,216-224"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C10a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "Market.trade realises at signed average cost on usdc_size incl. fees; tests assert realised 10.0 and chain-restored fees",
+   "checked": "checked phi_forensics/ledger.py 41-139,177-284, tests/test_ledger.py 47-53,153-165"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C10b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "value_inventory settlement payout or timestamped mark; tests assert mark value 5.5 and UNKNOWN when missing, select_mark no future",
+   "checked": "checked ledger_build.py 453-485, tests/test_ledger.py 185-190,227-239"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C10b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "summary() unrealised = value - sets - cost; tests assert unrealised with mark and resolution, identity on random histories",
+   "checked": "checked phi_forensics/ledger.py 109-139,392-418, tests/test_ledger.py 36-77,398-420"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C10c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "split/merge/redeem/transfer legs adjust cost; tests assert transfer_in cost 0 and split/merge/redeem net 0",
+   "checked": "checked ledger_build.py 321-396, tests/test_ledger.py 94-149"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C10c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "merge/redeem/conversion release cost; tests assert arbitrage realised 1.0, conversion passes cost, shares received at no cost",
+   "checked": "checked phi_forensics/ledger.py 63-107,305-391, tests/test_ledger.py 108-121,282-289,354-359"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C10d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "ledger_report collateral balance change vs sum of deltas next to non_trading cash in/out and trading pnl; reconciliation untested",
+   "checked": "checked ledger_report.py 160-171,240-262, tests/test_ledger.py 140-143"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C10d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cash_flows separates deposits/withdrawals from trading legs, collateral_check closes or not; tests assert difference 5.0/closes False and closes True; phi_forensics only in final",
+   "checked": "checked phi_forensics/funding.py 37-115, investigate.py 159-176, tests/test_investigate.py 243-275"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C10e",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "ledger_report independent checks (API trades on chain, redeem vs payout, Gamma vs chain payout) implemented; no test",
+   "checked": "checked ledger_report.py 265-310,358-367"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C10e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "ledger-benchmark score.py compares package P&L with on-chain ledger truth; ctl_10_synthetic.py asserts classification and end-to-end scoring on hand-computed accounts, output recorded in controles/synthetic.md; directory absent from baseline (ls)",
+   "checked": "checked ledger-benchmark sources/code/ctl_10_synthetic.py 1-82, sources/controles/synthetic.md 1-40"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C11a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "wallet_profile computes size_ratio, frequency_ratio, event_share_of_spend, markets_traded; test_baseline_insufficient asserts profile fields and test_rare_combination asserts new_and_concentrated finding built from age and event share",
+   "checked": "checked polysentinel signal_engine/wallet_behavior.py 28-116, tests/test_signal_engine.py 151-164,253-269"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C11a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "behaviour.profile sizes, quartiles, largest-market share, hours, holding time; test_a_hand_computed_wallet asserts each value; track record asserted",
+   "checked": "checked phi_forensics/tests/test_behaviour.py 35-90 (behaviour.py 57-143 cited)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C11b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "rank CUSUM scan_wallet; test_sustained_rise_alarms_once asserts one alarm after index 39, future values cannot change past alarms",
+   "checked": "checked polysentinel tests/test_signal_experimental.py 27-67, signal_engine/experimental/sequential.py defs"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C11b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "behaviour.changes permutation change point; test asserts change_index 40, p, Holm, decision",
+   "checked": "checked phi_forensics/tests/test_behaviour.py 105-150"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C11c",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "counterparty_graph.summarize (identical in final) counts maker buy/sell legs per maker-taker edge of an execution graph and drops exchange-taker legs; tests assert dedup and leg counts, not a maker vs taker behaviour metric; popstats role_info (taker vs maker capital) has no test; one standard with final row 2",
+   "checked": "checked counterparty-network scripts/counterparty_graph.py 1-86, tests/test_counterparty.py 49-80, maduro-iran popstats.py 1-29 (both trees identical)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C11c",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "same code as baseline; popstats role_info and ledger_report fill role implemented on real fills, no test of a maker/taker behaviour metric",
+   "checked": "checked counterparty_graph.py 24-86, test_counterparty.py 49-80, popstats.py 4-14, ledger_report.py 130"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C11d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "comparators.tail ranks a wallet value against stratum population; test_falls_back_and_says_so asserts tail 1/251 and fallback stratum; comparators.py identical in final tree so the final row is under-rated (cannot raise)",
+   "checked": "checked polysentinel signal_engine/wallet_behavior.py 90-116, tests/test_signal_engine.py 120-135, diff comparators.py baseline/final identical"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C11d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "popstats percentile ranks vs market population implemented on real fills, untested; cannot raise (note: identical tested comparators.py exists in final tree, not cited by the scorer)",
+   "checked": "checked popstats.py 38-46"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C12a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "synchronized_pairs over 5..3600 s windows; test_all_windows_and_first_delta asserts windows and min delta 3",
+   "checked": "checked integrations/forensic-intelligence/temporal.py 41-65, tests/test_integration.py 76-102"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C12a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "compare._pair bought_within_60/600s; test_pair_overlap_counts asserts counts; temporal.py identical to baseline",
+   "checked": "checked phi_forensics/compare.py 25-62, phi_forensics/tests/test_compare.py 40-53"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C12b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "circular_shift_null shifts wallet trains; tests assert reproducibility, p in (0,1], observed_pairs 0 and p 1 for mixed-case wallet",
+   "checked": "checked temporal.py 68-105, test_integration.py 104-109,148-155"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C12b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "compare_traders runs circular_shift_null; test_co_timing_null asserts observed_pairs 1, null_ge 40, p 0.205",
+   "checked": "checked phi_forensics/compare.py 99-110, tests/test_compare.py 55-60"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C12c",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "exclusion is partial: signals.py drops protocol contract addresses (infra) and windows labelled C_TECHNICAL, but same-transaction co-makers are kept as counterparties (counterparties() l.210-232) and temporal.py keeps same-tx pairs (test l.98-102 asserts it); relayer batches not handled; test_infra checks contract addresses only, test_technical_events_only checks a position-ledger label, neither asserts that a listed mechanical co-occurrence is removed from the synchronisation output; one standard with final row 2 (exposure-signals identical in both trees)",
+   "checked": "checked exposure-signals scripts/signals.py 120-152,205-232, params.json 1-30, tests/test_signals.py 130-150, position-ledger tests/test_ledger.py 195-199, test_integration.py 98-102"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C12c",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "compare.py lists shared transactions apart graded NOT_A_LINK but still counts them in bought_within_*; partial exclusion implemented, not tested as exclusion",
+   "checked": "checked phi_forensics/compare.py 35-62"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C13a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "detect.LEVELS from frozen ignition/tape features; test_replay asserts LONELY_THIN level on Nobel fixture, selftests of ignition/tapefeat",
+   "checked": "checked monitoring/phi_monitor/detect.py 1-62, monitoring/tests/test_units.py 15-30, monitoring/tests/test_replay.py 25-60"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C13a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "asof documented constants and classes; _selftest and test_engine assert classes fire at thresholds (HEAVY 10,000, FRESH 24 h, OOC x10, 19 vs 20 trades)",
+   "checked": "checked asof.py 14-25,57-117,167-229, test_engine.py 383-412"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C13b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "comparators thresholds as empirical tail of stratum population; test asserts tail 1/251; bench refuses a threshold without chance target",
+   "checked": "checked tests/test_signal_engine.py 120-135, tests/test_signal_experimental.py 145-152"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C13b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "models.rarity_score is an empirical tail on the reference rows, selftest asserts outlier above max and isolation score above 99th percentile of base, run by test_engine l.504 (models.py identical in baseline)",
+   "checked": "checked monitoring/phi_engine/models.py 34-78,131-159"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C13c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "the cited test_replay asserts evidence_tx only, but the polysentinel-harness verifier (identical in baseline tree) attaches alternative explanations and test_harness asserts public_before_entry, two_sided_or_sold_back, basket_or_hedge; same tier as final",
+   "checked": "checked detect.py 9-62, test_replay.py 41, polysentinel-harness sources/harness/verify.py 280-300, sources/tests/test_harness.py 430-500"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C13c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "harness alternatives check per alert bundle asserted in test_harness; test_engine asserts rendered alert sections and funder",
+   "checked": "checked harness/verify.py 280-300, tests/test_harness.py 430-500, test_engine.py 383-405"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C13d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "positive-control FP count on synthetic null tables and bench chance rate on real rows implemented; recorded outputs, no test asserting the rate",
+   "checked": "checked row evidence list; test_final_audit.py (same in both trees) read for the final row"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C13d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "every cited file (collective-exposure-shifts tests/audit/test_final_audit.py, realtime verify.py, quantitative_engine/pass4.py) is byte-identical in the baseline tree (diff), so by the one-standard rule the final row cannot stay above the baseline row (2); also the labels are market outcomes, not a truth of the alert",
+   "checked": "checked tests/audit/test_final_audit.py 1-70, diff of pass4.py and verify.py between trees"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C14a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "livecollect subscribes WS and fetches /books; collector stores via frame_account (l.522) and decode_market, tested on real recorded WS messages and frame accounting",
+   "checked": "checked monitoring/livecollect/__main__.py grep 25-32,357-415,522, decode.py 224-252, quantitative_engine tests/test_engine.py 319-353,573-615 (all identical in both trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C14a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same code and tests as baseline",
+   "checked": "checked decode.py 224-252, test_engine.py 573-615"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C14b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "score_events spread, touch depth, depth consumption from causal book; test asserts spread_1e4 2000 and depth_1e6",
+   "checked": "checked integrations/quantitative_engine/microstructure.py defs 21-131, tests/test_engine.py 84-123"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C14b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical code and test",
+   "checked": "checked tests/test_engine.py 84-123"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C14c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "apply_levels/book_from_row rebuild book from snapshot and deltas; test on real messages asserts best bid/ask after each delta",
+   "checked": "checked decode.py 196-222, tests/test_engine.py 319-353"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C14c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical code and test",
+   "checked": "checked decode.py 196-222, tests/test_engine.py 321-353"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C14d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "concordance/level_diffs/classify_divergence implemented; cannot raise (note: test_divergence_classes in the identical baseline test_engine.py l.617-628 does assert it, so the baseline row is under-rated)",
+   "checked": "checked decode.py 255-353 (identical), test_engine.py 617-628"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C14d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "decode.py, test_engine.py and research_notes/book-feed-integrity-20261119/recheck.py are all present and identical in the baseline tree, so the final row cannot stay above the baseline row (2) under the one-standard rule",
+   "checked": "checked test_engine.py 617-628, diff of decode.py/__main__.py/test_engine.py, ls of book-feed-integrity in both trees"
+  }
+ ],
+ "lowered": 4,
+ "not_checked": "",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/refute-2/result.json"
+}

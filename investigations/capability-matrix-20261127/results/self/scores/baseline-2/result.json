@@ -1,0 +1,795 @@
+{
+ "scorer": "baseline-2",
+ "commit": "f1bdbbc8fda4b10e770c99820d2e78b9727712f3",
+ "categories": [
+  "C08",
+  "C09",
+  "C10",
+  "C11",
+  "C12",
+  "C13",
+  "C14"
+ ],
+ "rows": [
+  {
+   "sub": "C08a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/fresh-wallet-clusters/scripts/fwc/logic.py",
+     "lines": "96-143",
+     "note": "freshness(): first_activity_ts from activity API rows, F1 no prior trade, F3 dormancy gap, F0 nonce-0 EOA"
+    },
+    {
+     "path": "monitoring/phi_engine/asof.py",
+     "lines": "28-54",
+     "note": "view(): first_ts, age_h, first_trade_ts, first_dep_ts from rows strictly before t"
+    },
+    {
+     "path": "investigations/fresh-wallet-clusters/tests/test_logic.py",
+     "lines": "45-76",
+     "note": "Freshness tests assert labels, first activity and F0"
+    }
+   ],
+   "why_not_higher": "No recorded run comparing computed wallet ages with an independent source (e.g. on-chain first transaction) archived with hashes and an offline re-check script.",
+   "test_or_run": "investigations/fresh-wallet-clusters/tests/test_logic.py Freshness.test_f1_and_f2, test_f0_requires_an_eoa_with_nonce_zero; monitoring/tests/test_engine.py test_selftests_of_the_code_shared_with_the_study (asof._selftest)"
+  },
+  {
+   "sub": "C08b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/fresh-wallet-clusters/scripts/fwc/logic.py",
+     "lines": "120-129",
+     "note": "F2 labels from delta = threshold_ts - first activity (deposit) in 24h/72h/7d/30d bins"
+    },
+    {
+     "path": "monitoring/phi_engine/asof.py",
+     "lines": "17,42-47,57-64",
+     "note": "FRESH_S: deposit or on-chain collateral inflow within 24 h before the entry; dep_24h, first_dep_ts"
+    },
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "22,28",
+     "note": "funding_latency_s summarised per group (hard-coded case)"
+    },
+    {
+     "path": "investigations/fresh-wallet-clusters/tests/test_logic.py",
+     "lines": "46-52",
+     "note": "deposit at 100, trade at 130 -> F2_24h asserted"
+    },
+    {
+     "path": "monitoring/tests/test_engine.py",
+     "lines": "367-383",
+     "note": "money received on chain counts as fresh; fresh funded bet fires at the entry"
+    }
+   ],
+   "why_not_higher": "Delay is measured as windowed bins, not validated against independent on-chain funding timestamps with archived inputs and an offline re-check.",
+   "test_or_run": "fresh-wallet-clusters tests/test_logic.py Freshness.test_f1_and_f2; monitoring/tests/test_engine.py test_money_received_on_the_chain_without_a_deposit_row_is_fresh"
+  },
+  {
+   "sub": "C08c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/phi_engine/asof.py",
+     "lines": "1-13,28-54,67-98",
+     "note": "point-in-time rule: view reads rows strictly before t; watch advances only to the alert moment"
+    },
+    {
+     "path": "monitoring/phi_engine/asof.py",
+     "lines": "167-215",
+     "note": "_selftest asserts C1 needs nothing after the entry"
+    },
+    {
+     "path": "monitoring/tests/test_account_kind_asof.py",
+     "lines": "20-130",
+     "note": "historical account kind/nonce at the block, no fallback to latest state"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/wallet_behavior.py",
+     "lines": "28-31",
+     "note": "rows with observed_at <= now only; test_a_row_not_yet_observed_does_not_exist"
+    }
+   ],
+   "why_not_higher": "No archived real-data run checking as-of freshness against an independent historical source with hashes and an offline re-check script.",
+   "test_or_run": "monitoring/tests/test_account_kind_asof.py (11 tests); monitoring/tests/test_engine.py:503-504 asof._selftest; investigations/polysentinel/sources/tests/test_signal_engine.py:161-164"
+  },
+  {
+   "sub": "C08d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/fresh-wallet-clusters/scripts/fwc/logic.py",
+     "lines": "290-333",
+     "note": "family_permutation: information markets minus public-process control markets, permutation null"
+    },
+    {
+     "path": "investigations/fresh-wallet-clusters/FINDINGS.md",
+     "lines": "11-30",
+     "note": "control stratum and H2 fresh-wallet co-timing INFO minus control, p=0.25"
+    },
+    {
+     "path": "investigations/fresh-wallet-clusters/tests/test_logic.py",
+     "lines": "148-154",
+     "note": "test_family_permutation_detects_a_one_sided_gap"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/comparators.py",
+     "lines": "24-95",
+     "note": "wallet_maturity strata and population tail for young/concentrated wallets"
+    }
+   ],
+   "why_not_higher": "Base-rate comparison results are not compared with an independent source; inputs (tapes) not archived for offline re-check.",
+   "test_or_run": "fresh-wallet-clusters tests/test_logic.py Statistics.test_family_permutation_detects_a_one_sided_gap"
+  },
+  {
+   "sub": "C09a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_build.py",
+     "lines": "152-171,284-318,321-396",
+     "note": "decode_fill and Position: net shares per token from decoded OrderFilled logs"
+    },
+    {
+     "path": "investigations/data-completion-20261123/tests/test_ledger.py",
+     "lines": "69-123",
+     "note": "fee once, partial sale, multiple fills per tx"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/position_anomalies.py",
+     "lines": "",
+     "note": "reconstruct_from_fills"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_engine.py",
+     "lines": "167-207",
+     "note": "ChainReconstruction: 30 real decoded tx (tests/fixtures/chain_receipts_sample.json) net shares vs Data API trades"
+    }
+   ],
+   "why_not_higher": "Real-data comparison exists only as a test fixture of decoded fills (no raw receipts or hash manifest); the 153-account ledger raw inputs are local_only.",
+   "test_or_run": "data-completion tests/test_ledger.py; polysentinel tests/test_signal_engine.py ChainReconstruction.test_positions_match_the_reported_trades"
+  },
+  {
+   "sub": "C09b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_build.py",
+     "lines": "257-279,321-396",
+     "note": "classify and legs: split, merge, redeem, share transfers, burns"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/scripts/ledger.py",
+     "lines": "91-129",
+     "note": "token_delta for SPLIT/MERGE/REDEEM/TRANSFER"
+    },
+    {
+     "path": "investigations/data-completion-20261123/tests/test_ledger.py",
+     "lines": "94-115,145-149,171-178,192-203",
+     "note": "split/merge/redeem, share transfer, burn sink, batched burn"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/tests/test_ledger.py",
+     "lines": "47-57,278-282",
+     "note": "split/merge direction, transfer flagged"
+    }
+   ],
+   "why_not_higher": "Ledger outputs on real data not archived with raw inputs for offline re-check (raw is local_only).",
+   "test_or_run": "data-completion tests/test_ledger.py test_split_merge_redeem, test_batched_burn_across_markets_follows_official_payouts"
+  },
+  {
+   "sub": "C09c",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_build.py",
+     "lines": "384-395",
+     "note": "CONVERT pro-rata, flagged CONVERSION; used on real data (1 tx in results/ledger_results.json)"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/scripts/ledger.py",
+     "lines": "116-120",
+     "note": "CONVERT_OUT/CONVERT_IN in token_delta"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/tests/test_ledger.py",
+     "lines": "262-275",
+     "note": "test_neg_risk_conversion_keeps_family_shape (synthetic events)"
+    }
+   ],
+   "why_not_higher": "The code run on real data (data-completion) has no conversion test; the tested position-ledger code has no real producer of CONVERT events."
+  },
+  {
+   "sub": "C09d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/scripts/ledger.py",
+     "lines": "314-403",
+     "note": "snapshot(wallet,cid,T) with _asof seen_ts"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/tests/test_ledger.py",
+     "lines": "110-119,162-185",
+     "note": "late-observed event not used; random no-lookahead"
+    }
+   ],
+   "why_not_higher": "No archived real-data as-of positions compared with an independent historical balance.",
+   "test_or_run": "position-ledger tests/test_ledger.py test_no_lookahead_random, test_late_observed_event_is_not_used_before_it_is_seen"
+  },
+  {
+   "sub": "C09e",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_report.py",
+     "lines": "245-262,316-332",
+     "note": "collateral balance and ERC-1155 balance-sample reconciliation vs on-chain balanceOf"
+    },
+    {
+     "path": "investigations/data-completion-20261123/results/ledger_results.json",
+     "lines": "",
+     "note": "153 collateral reconciled, 600 position sample pass (raw local_only)"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_engine.py",
+     "lines": "175-189",
+     "note": "positions from real decoded fills vs Data API trade rows (trades, not reported positions)"
+    }
+   ],
+   "why_not_higher": "Reconciliation code has no unit test; verify.py replay is skipped without local_only raw data."
+  },
+  {
+   "sub": "C10a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_build.py",
+     "lines": "284-318,399-450",
+     "note": "Position realised P&L with fees in cash"
+    },
+    {
+     "path": "investigations/data-completion-20261123/tests/test_ledger.py",
+     "lines": "69-92,216-224",
+     "note": "fee counted once, partial sale identity, v1 fee"
+    }
+   ],
+   "why_not_higher": "No archived real-data P&L re-checkable offline against an independent figure.",
+   "test_or_run": "data-completion tests/test_ledger.py test_buy_with_fee_then_win_counts_fee_once"
+  },
+  {
+   "sub": "C10b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_build.py",
+     "lines": "453-485",
+     "note": "payout_units, select_mark, value_inventory: settlement or mark"
+    },
+    {
+     "path": "investigations/data-completion-20261123/tests/test_ledger.py",
+     "lines": "185-190,228-239",
+     "note": "missing mark UNKNOWN; future price never used"
+    }
+   ],
+   "why_not_higher": "Same as C10a: no independent validation archived with raw inputs.",
+   "test_or_run": "data-completion tests/test_ledger.py test_missing_price_point_is_unknown_not_zero, test_future_price_point_is_never_used"
+  },
+  {
+   "sub": "C10c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_build.py",
+     "lines": "321-396",
+     "note": "legs: split/merge/redeem/transfer into cost basis"
+    },
+    {
+     "path": "investigations/data-completion-20261123/tests/test_ledger.py",
+     "lines": "94-115,145-149",
+     "note": "split/merge/redeem; share transfer in zero cost"
+    }
+   ],
+   "why_not_higher": "No real-data validation archived with raw inputs.",
+   "test_or_run": "data-completion tests/test_ledger.py test_split_merge_redeem, test_share_transfer_in_is_flagged_zero_cost"
+  },
+  {
+   "sub": "C10d",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_report.py",
+     "lines": "160-171,245-262",
+     "note": "identity cash+inventory, collateral deltas vs on-chain balance change incl. deposits"
+    },
+    {
+     "path": "investigations/data-completion-20261123/tests/test_ledger.py",
+     "lines": "140-143",
+     "note": "deposit classified as non_trading_cash_in, not P&L"
+    }
+   ],
+   "why_not_higher": "The reconciliation itself (ledger_report) is untested; the test covers only the separation of a deposit."
+  },
+  {
+   "sub": "C10e",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_report.py",
+     "lines": "267-310,358-367",
+     "note": "API trades vs chain, redeem vs payout, gamma vs chain payout"
+    },
+    {
+     "path": "investigations/data-completion-20261123/results/ledger_results.json",
+     "lines": "",
+     "note": "reconciliation results"
+    },
+    {
+     "path": "investigations/data-completion-20261123/results/archived_vs_chain.json",
+     "lines": "",
+     "note": "vs Data API archived pnl"
+    },
+    {
+     "path": "investigations/data-completion-20261123/results/regression_pr111.json",
+     "lines": "",
+     "note": "vs project's own earlier work"
+    }
+   ],
+   "why_not_higher": "No automated test of the verification; raw inputs local_only so the comparison is not re-checkable offline."
+  },
+  {
+   "sub": "C11a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/wallet_behavior.py",
+     "lines": "33-71",
+     "note": "wallet_profile: size_ratio, frequency_ratio, event_share_of_spend, markets_traded, burst"
+    },
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "19-29",
+     "note": "capital, vwap, delay, win rate per group (hard-coded case)"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_engine.py",
+     "lines": "151-164",
+     "note": "WalletBehaviour tests on profile output"
+    }
+   ],
+   "why_not_higher": "No real-data validation of profile features against an independent source.",
+   "test_or_run": "polysentinel tests/test_signal_engine.py WalletBehaviour.test_baseline_insufficient_is_stated"
+  },
+  {
+   "sub": "C11b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/experimental/sequential.py",
+     "lines": "42-95",
+     "note": "rank CUSUM change detection per wallet stream (experimental module)"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/wallet_behavior.py",
+     "lines": "113-115",
+     "note": "concentration_shift"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_experimental.py",
+     "lines": "27-67",
+     "note": "sustained rise alarms once, future values cannot change past alarms"
+    }
+   ],
+   "why_not_higher": "Experimental; recorded bench (evidence/experimental_bench_20261101) uses synthetic injections, no independent validation.",
+   "test_or_run": "polysentinel tests/test_signal_experimental.py RankCusum.test_sustained_rise_alarms_once"
+  },
+  {
+   "sub": "C11c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/counterparty-network/scripts/counterparty_graph.py",
+     "lines": "24-86",
+     "note": "maker buy/sell legs per maker-taker pair from V2 fills"
+    },
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "4-14,29",
+     "note": "maker vs taker capital per wallet (hard-coded case)"
+    },
+    {
+     "path": "investigations/counterparty-network/tests/test_counterparty.py",
+     "lines": "50-75",
+     "note": "asserts unique_maker_legs, maker_sell_legs"
+    }
+   ],
+   "why_not_higher": "Descriptive leg counts only; no validated maker/taker behaviour analysis against an independent source.",
+   "test_or_run": "investigations/counterparty-network/tests/test_counterparty.py test_synthetic_and_repeat_dedup, test_self_match_kept_separate"
+  },
+  {
+   "sub": "C11d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/comparators.py",
+     "lines": "32-95",
+     "note": "strata and empirical tail vs stratum population"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/wallet_behavior.py",
+     "lines": "90-116",
+     "note": "wallet_anomalies vs comparators"
+    },
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "39-46",
+     "note": "percentile ranks vs market population (hard-coded case)"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_engine.py",
+     "lines": "120-135",
+     "note": "tail 1/251 asserted, insufficient comparator"
+    }
+   ],
+   "why_not_higher": "No archived real-data comparison validated against an independent source.",
+   "test_or_run": "polysentinel tests/test_signal_engine.py ComparatorsBehaviour.test_falls_back_and_says_so"
+  },
+  {
+   "sub": "C12a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/collective-exposure-shifts/scripts/build_alerts.py",
+     "lines": "102-216",
+     "note": "exposure shifts of >= 3 wallets on one side within W=3600"
+    },
+    {
+     "path": "integrations/forensic-intelligence/temporal.py",
+     "lines": "",
+     "note": "synchronized_pairs over 5..3600 s windows"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/tests/test_exposure.py",
+     "lines": "75-99",
+     "note": "planted shift detected, null tapes quiet"
+    },
+    {
+     "path": "integrations/forensic-intelligence/tests/test_integration.py",
+     "lines": "76-102",
+     "note": "windows and min delta asserted"
+    }
+   ],
+   "why_not_higher": "No real-data validation against an independent source.",
+   "test_or_run": "collective-exposure-shifts tests/test_exposure.py test_planted_shift_detected; forensic-intelligence tests/test_integration.py TemporalTest.test_all_windows_and_first_delta"
+  },
+  {
+   "sub": "C12b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "integrations/forensic-intelligence/temporal.py",
+     "lines": "",
+     "note": "circular_shift_null (seeded circular shift of wallet trains)"
+    },
+    {
+     "path": "investigations/fresh-wallet-clusters/scripts/fwc/logic.py",
+     "lines": "256-333",
+     "note": "shuffle_labels, family_permutation"
+    },
+    {
+     "path": "integrations/forensic-intelligence/tests/test_integration.py",
+     "lines": "104-109,147-156",
+     "note": "null reproducible, p in (0,1], mixed-case wallet p=1"
+    },
+    {
+     "path": "investigations/fresh-wallet-clusters/tests/test_logic.py",
+     "lines": "121-154",
+     "note": "planted funder rare under shuffle; one-sided gap detected"
+    }
+   ],
+   "why_not_higher": "Null-model results are not validated against an independent source with archived inputs.",
+   "test_or_run": "forensic-intelligence tests/test_integration.py test_null_is_reproducible_and_not_insider_probability; fresh-wallet-clusters tests/test_logic.py test_family_permutation_detects_a_one_sided_gap"
+  },
+  {
+   "sub": "C12c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/collective-exposure-shifts/exposure-signals/scripts/signals.py",
+     "lines": "125-150,210-232",
+     "note": "infra contracts skipped; excluded ledger classes; same-tx opposite moves treated as counterparties"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/exposure-signals/params.json",
+     "lines": "8,20-27",
+     "note": "excluded_classes C_TECHNICAL, C_MARKET_MAKING, C_COMPLETE_SET; infra exchange/adapter addresses"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/scripts/ledger.py",
+     "lines": "510-560",
+     "note": "classify: C_TECHNICAL for redeem/split/merge-only windows, market making, complete sets"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/exposure-signals/tests/test_signals.py",
+     "lines": "146-149",
+     "note": "infra wallets never contribute"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/tests/test_ledger.py",
+     "lines": "195,225",
+     "note": "technical events only; market making and complete set"
+    },
+    {
+     "path": "integrations/forensic-intelligence/tests/test_integration.py",
+     "lines": "98-102",
+     "note": "counter-evidence: temporal.py keeps same-transaction pairs"
+    }
+   ],
+   "why_not_higher": "Not applied uniformly (temporal.py keeps same-tx pairs; relayer batches not explicit); no real-data validation.",
+   "test_or_run": "exposure-signals tests/test_signals.py test_infra_wallets_never_contribute; position-ledger tests/test_ledger.py test_technical_events_only"
+  },
+  {
+   "sub": "C13a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/phi_monitor/detect.py",
+     "lines": "9-63",
+     "note": "LONELY/THIN levels from frozen ignition and tape features"
+    },
+    {
+     "path": "PATTERN_RESEARCH.md",
+     "lines": "17-26",
+     "note": "rule table with thresholds"
+    },
+    {
+     "path": "monitoring/phi_engine/asof.py",
+     "lines": "14-25",
+     "note": "documented constants"
+    },
+    {
+     "path": "monitoring/tests/test_units.py",
+     "lines": "22-23",
+     "note": "ignition/tapefeat selftests"
+    }
+   ],
+   "why_not_higher": "No precision measured on labelled real data with an independent source.",
+   "test_or_run": "monitoring/tests/test_units.py test_selftests_of_the_frozen_functions; monitoring/tests/test_replay.py"
+  },
+  {
+   "sub": "C13b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/comparators.py",
+     "lines": "67-95",
+     "note": "thresholds as empirical tail of stratum population"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/experimental/bench.py",
+     "lines": "33,133-148",
+     "note": "choose_threshold on shuffled development wallets vs chance target"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_engine.py",
+     "lines": "127-135",
+     "note": "tail value asserted"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_experimental.py",
+     "lines": "145-152",
+     "note": "bench reproducible, no threshold without chance target"
+    }
+   ],
+   "why_not_higher": "Calibration not validated against independent labelled data.",
+   "test_or_run": "polysentinel tests/test_signal_engine.py ComparatorsBehaviour.test_falls_back_and_says_so"
+  },
+  {
+   "sub": "C13c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/phi_monitor/detect.py",
+     "lines": "10-12,43-62",
+     "note": "alert body: reasons, evidence_tx, funding, competing_explanations, reading"
+    },
+    {
+     "path": "monitoring/tests/test_replay.py",
+     "lines": "41",
+     "note": "evidence_tx asserted on the Nobel fixture"
+    }
+   ],
+   "why_not_higher": "Test asserts evidence tx but not the alternative explanations; no independent validation.",
+   "test_or_run": "monitoring/tests/test_replay.py"
+  },
+  {
+   "sub": "C13d",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "research_notes/early-detection-2026-11-13/study/code/ctrl_10_positive_controls.py",
+     "lines": "1-56",
+     "note": "synthetic null tables, FP count"
+    },
+    {
+     "path": "research_notes/early-detection-2026-11-13/study/controles/positive_controls.md",
+     "lines": "1-40",
+     "note": "2 SUPPORTED in 600 null tables (test-level FP)"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/experimental/bench.py",
+     "lines": "92-112",
+     "note": "chance rate per 1000 wallet-days under shuffle, Wilson"
+    },
+    {
+     "path": "investigations/polysentinel/sources/evidence/experimental_bench_20261101/seq_20261103.json",
+     "lines": "",
+     "note": "recorded bench run on real rows, rows_sha256"
+    }
+   ],
+   "why_not_higher": "No automated test asserts the measured rate; no labelled precision (BACKTEST_RESULTS.md says not possible)."
+  },
+  {
+   "sub": "C14a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/livecollect/__main__.py",
+     "lines": "142-200,382-450",
+     "note": "WS market channel and REST /books collection to market.jsonl"
+    },
+    {
+     "path": "edge_research/data/books.jsonl.gz",
+     "lines": "",
+     "note": "archived book stream"
+    },
+    {
+     "path": "integrations/quantitative_engine/tests/test_engine.py",
+     "lines": "318-356",
+     "note": "decode_market on real WS fixture monitoring/livecollect/fixtures/market_messages.json"
+    }
+   ],
+   "why_not_higher": "Collection loop itself untested; no archived comparison with an independent book source.",
+   "test_or_run": "integrations/quantitative_engine/tests/test_engine.py MarketDecodeTests.test_real_price_change_fills_each_level_and_rebuilds_the_book"
+  },
+  {
+   "sub": "C14b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "integrations/quantitative_engine/microstructure.py",
+     "lines": "33-131",
+     "note": "spread, touch depth, depth consumption, mid from last book before print"
+    },
+    {
+     "path": "integrations/quantitative_engine/tests/test_engine.py",
+     "lines": "98-99",
+     "note": "spread_1e4 and depth_1e6 asserted"
+    }
+   ],
+   "why_not_higher": "No real-data validation against an independent source.",
+   "test_or_run": "integrations/quantitative_engine/tests/test_engine.py"
+  },
+  {
+   "sub": "C14c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/livecollect/decode.py",
+     "lines": "196-215",
+     "note": "apply_levels, book_from_row: rebuild book from snapshot and deltas"
+    },
+    {
+     "path": "edge_research/data/books.jsonl.gz",
+     "lines": "",
+     "note": "archived books"
+    },
+    {
+     "path": "integrations/quantitative_engine/tests/test_engine.py",
+     "lines": "319-350",
+     "note": "rebuilt best bid/ask match the feed's fields"
+    }
+   ],
+   "why_not_higher": "Rebuilt books not validated against an independent source; book_status shows all checked books desynchronized.",
+   "test_or_run": "integrations/quantitative_engine/tests/test_engine.py MarketDecodeTests.test_real_price_change_fills_each_level_and_rebuilds_the_book"
+  },
+  {
+   "sub": "C14d",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/livecollect/decode.py",
+     "lines": "282-315",
+     "note": "concordance with official REST snapshot (best quotes, levels, hash), level_diffs"
+    },
+    {
+     "path": "monitoring/livecollect/__main__.py",
+     "lines": "412-450",
+     "note": "desynchronized / stale status records"
+    },
+    {
+     "path": "research_notes/book-feed-integrity-20261119/README.md",
+     "lines": "1-40",
+     "note": "recount of 1,327 archived status records (edge_research/data/book_status.jsonl)"
+    }
+   ],
+   "why_not_higher": "No test of concordance or level_diffs; no crossed-book or sequence-number check."
+  }
+ ],
+ "not_read": "Did not read: polysentinel position_anomalies.py body, forensic-intelligence/temporal.py body (taken from test assertions and I2 map), fwc pipeline.py/extend.py, collective-exposure-falsification code, ballon-dor-* and changenow-* base-rate tools, radar-asof-benchmark scripts, early-detection verify.py, livecollect trades.py gap logic, book-feed-integrity recheck.py, ledger_results.json contents beyond earlier-session notes, wallet_summary/parquet files (not opened by rule). Nothing executed.",
+ "doubts": [
+  "C09a 3 vs 4: polysentinel ChainReconstruction test compares real decoded fills with Data API trades offline, but fixture holds decoded fills only, no raw receipts or hash manifest.",
+  "C09c 2 vs 3: tested conversion logic (position-ledger) and real-data conversion logic (data-completion) are different code.",
+  "C09e 2 vs 3: reconciliation vs balanceOf exists with archived results but untested; polysentinel test reconciles with Data API trades, not reported positions.",
+  "C10d 2 vs 3: a unit test separates deposits from P&L, but the cash-flow reconciliation is untested.",
+  "C10e 2 vs 3: archived comparison outputs exist (archived_vs_chain.json, ledger_results.json) but no test and raw inputs local_only.",
+  "C08b 3 vs 2: delay measured as windowed bins (F2, FRESH_S), not as a delay value.",
+  "C08d 3 vs 2: base rate is a market-level control comparison of fresh-wallet co-timing, not a population freshness rate.",
+  "C11b 3 vs 2: change detection lives in an experimental module.",
+  "C11c 3 vs 2: maker/taker analysis is descriptive leg counts.",
+  "C12c 3 vs 2: exclusion applied in exposure-signals only; temporal.py keeps same-transaction pairs.",
+  "C13d 2 vs 3: recorded negative-control rates exist but no test asserts them.",
+  "C14a 3 vs 2: only the decoder is tested, not the collector."
+ ],
+ "result_file": "~/.cache/phi-work/mission-20261127/self/scores/baseline-2/result.json"
+}

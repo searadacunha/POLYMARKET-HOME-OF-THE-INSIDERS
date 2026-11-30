@@ -1,0 +1,504 @@
+{
+ "reviewer": "refute-1",
+ "rows": [
+  {
+   "snapshot": "baseline",
+   "sub": "C01a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "value_trace.rpc/replay read receipts+blocks on 2 endpoints; test_replay_needs_the_exact_log asserts replay ok flags; Nobel case/raw has 96 rpc0+96 rpc1 receipts, SHA256SUMS, verify.py B3 offline byte re-derivation, compared with Blockscout pages",
+   "checked": "baseline tree: integrations/forensic-intelligence/value_trace.py 95-122, 330-380; integrations/forensic-intelligence/tests/test_value_trace.py 135-192; research_notes/nobel-funder-exit-2026-11-20/verify.py 1-30, 140-235; research_notes/nobel-funder-exit-2026-11-20/case/raw (ls), SHA256SUMS, case/case.json (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C01a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "same code+Nobel archive identical in final (diff -rq empty); phi_forensics extra",
+   "checked": "final tree: integrations/forensic-intelligence/value_trace.py 95-122, 330-380; integrations/forensic-intelligence/tests/test_value_trace.py 135-192; research_notes/nobel-funder-exit-2026-11-20/verify.py 1-30, 140-235; research_notes/nobel-funder-exit-2026-11-20/case/raw (ls), SHA256SUMS, case/case.json (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C01b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "f2020 decode.fill decodes OrderFilled; test_w1_bet_receipt asserts side/role/shares/cash/fee on real archived receipt; reconstruct.py 255-259 asserts running positions == archived CTF balanceOf eth_call reads (independent chain state); data/raw/chain hashed in SHA256SUMS (12 files); verify.py rebuilds byte-identical offline",
+   "checked": "baseline tree: research_notes/f2020-bet-reconstruction-2026-11-22/scripts/decode.py 30-110; .../tests/test_reconstruct.py 1-80; .../scripts/reconstruct.py 210-265; .../verify.py 1-90; .../SHA256SUMS; monitoring/tests/test_units.py 30-45 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C01b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cannot raise; same f2020 files exist identically in final and would support 4; cited monitoring test_real_logs_equal_the_data_api_rows asserts decode output",
+   "checked": "final tree: research_notes/f2020-bet-reconstruction-2026-11-22/scripts/decode.py 30-110; .../tests/test_reconstruct.py 1-80; .../scripts/reconstruct.py 210-265; .../verify.py 1-90; .../SHA256SUMS; monitoring/tests/test_units.py 30-45 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C01c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "ledger_build.classify + test_split_merge_redeem asserts SPLIT/MERGE/REDEEM kinds and net 0 from raw TransferSingle/PositionSplit/Merge/Redemption logs",
+   "checked": "baseline tree: investigations/data-completion-20261123/tests/test_ledger.py 90-118; investigations/data-completion-20261123/scripts/ledger_build.py 255-282 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C01c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same test present in final (identical tree); phi_forensics.sources position_transfers extra",
+   "checked": "final tree: investigations/data-completion-20261123/tests/test_ledger.py 90-118; investigations/data-completion-20261123/scripts/ledger_build.py 255-282 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C01d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "wallets.proxy_address/resolve_proxy_signer/classify_wallet; WalletTypes tests assert real proxy vector derives from signer, relayer not signer, Safe owners/deposit owner decoded",
+   "checked": "baseline tree: investigations/polysentinel/sources/signal_engine/fund_flow/wallets.py 60-120; investigations/polysentinel/sources/tests/test_fund_flow.py 70-120 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C01d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same code and tests identical in final",
+   "checked": "final tree: investigations/polysentinel/sources/signal_engine/fund_flow/wallets.py 60-120; investigations/polysentinel/sources/tests/test_fund_flow.py 70-120 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C01e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "no unit test of the divergence logic, but f2020 verify.py re-runs reconstruct.py on archived real data (byte-identical rebuild) and asserts api_gap==0 and chain_gamma_disagreements==0 per wallet (reconstruct.py 557,764); accepted as automated assertion on the reconciliation output (weak: only zero-divergence case)",
+   "checked": "baseline tree: research_notes/f2020-bet-reconstruction-2026-11-22/scripts/reconstruct.py 540-562; .../verify.py 60-80; investigations/polysentinel/sources/signal_engine/fund_flow/trace.py 85-112; investigations/polysentinel/sources/tests/test_fund_flow.py 258-302; phi_forensics/tests/test_investigate.py 95-102, 229-233 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C01e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics investigate.reconcile_positions and exact-amount API correction; test_reconcile_positions_with_a_tolerance asserts agree/differ, test_exact_amounts_correct_an_api_row asserts cash_rows_corrected (final-only files)",
+   "checked": "final tree: research_notes/f2020-bet-reconstruction-2026-11-22/scripts/reconstruct.py 540-562; .../verify.py 60-80; investigations/polysentinel/sources/signal_engine/fund_flow/trace.py 85-112; investigations/polysentinel/sources/tests/test_fund_flow.py 258-302; phi_forensics/tests/test_investigate.py 95-102, 229-233 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C02a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "weekly_funding events/report classify credits to exact trading address; test_label_and_economic_identity asserts CONFIRMED_DIRECT/POSSIBLE/REFUTED; PolySentinel RealReceipts deposit funder test",
+   "checked": "baseline tree: investigations/weekly-funding-intelligence/tests/test_funding.py 80-200; phi_forensics/tests/test_funding.py 40-57 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C02a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics funding.cash_flows; test_deposits_and_withdrawals_exclude_trading_legs asserts deposits, counterparties, totals",
+   "checked": "final tree: investigations/weekly-funding-intelligence/tests/test_funding.py 80-200; phi_forensics/tests/test_funding.py 40-57 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C02b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "links_multihop frontier_step/components with window, service and hub stops, MAX_DEPTH 3; selftest 224-236 asserts edges, 4 service stops and hub exclusion",
+   "checked": "baseline tree: research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 1-90, 215-240; phi_forensics/tests/test_funding.py 143-182 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C02b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "funding.trace upstream with hop limit, branch cap, min amount, service stops; tests 143-181 assert edges and stop reasons",
+   "checked": "final tree: research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 1-90, 215-240; phi_forensics/tests/test_funding.py 143-182 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C02c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "links_multihop.is_service stated criteria (code, tag, >=1000 tx) asserted in selftest; PolySentinel tests relayer/router/bridge not funder",
+   "checked": "baseline tree: research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 1-50, 224-236; investigations/polysentinel/sources/tests/test_fund_flow.py 160-225; phi_forensics/cluster.py 1-60 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C02c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster service criteria and chain.account_kind; test_cluster and test_funding classification at block asserted",
+   "checked": "final tree: research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 1-50, 224-236; investigations/polysentinel/sources/tests/test_fund_flow.py 160-225; phi_forensics/cluster.py 1-60 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C02d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "weekly_funding post() first strict buy after credit with right censor, asserted by test_first_strict_buy_and_right_censor; amount side via funded_ge_1000_observed row test (timing-led, weak on amounts)",
+   "checked": "baseline tree: investigations/weekly-funding-intelligence/tests/test_funding.py 159-196; phi_forensics/tests/test_investigate.py 244-275 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C02d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "investigate.wallet_funding seconds_from_first_deposit_to_first_trade and collateral_check asserted in test_investigate 244-275 (timing and balance closure); weekly-funding test also present",
+   "checked": "final tree: investigations/weekly-funding-intelligence/tests/test_funding.py 159-196; phi_forensics/tests/test_investigate.py 244-275 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C02e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "weekly_funding Group.row weekly rows per service; test_sums_before_threshold_and_frame_intersection asserts row sums; no independent comparison so not 4",
+   "checked": "baseline tree: investigations/weekly-funding-intelligence/tests/test_funding.py 159-189 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C02e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same weekly-funding code and test as baseline, identical",
+   "checked": "final tree: investigations/weekly-funding-intelligence/tests/test_funding.py 159-189 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C03a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "PolySentinel flows outflows + test_a_direct_withdrawal_names_its_destination; inca D1-D2 is standalone verifier code",
+   "checked": "baseline tree: investigations/polysentinel/sources/tests/test_fund_flow.py 165-169; research_notes/iran-solana-beneficiary-2026-11-05/verify.py 1-12, 138-260; phi_forensics/tests/test_funding.py 40-57, 108-124 (final); ls phi_forensics in both trees (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C03a",
+   "tier_before": 4,
+   "tier_after": 3,
+   "reason": "LOWERED. The 4 rests on research_notes/iran-solana-beneficiary-2026-11-05/verify.py, present identically in baseline (rule: final may stay higher only on final-only files); that verifier is standalone (imports no tool, docstring L5) so the validated run is not a run of the tested phi_forensics/funding.py withdrawal code",
+   "checked": "final tree: investigations/polysentinel/sources/tests/test_fund_flow.py 165-169; research_notes/iran-solana-beneficiary-2026-11-05/verify.py 1-12, 138-260; phi_forensics/tests/test_funding.py 40-57, 108-124 (final); ls phi_forensics in both trees (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C03b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "value_trace bounded downstream walk with stated stops; test_stop_reasons asserts sender_commingled/public_tag stops; Nobel real run from treasury receiving Polymarket withdrawals, 48 path edges replayed on 2 RPC endpoints vs Blockscout pages, raw hashed, verify.py B1/B3 offline",
+   "checked": "baseline tree: integrations/forensic-intelligence/tests/test_value_trace.py 55-135; integrations/forensic-intelligence/value_trace.py 330-380; research_notes/nobel-funder-exit-2026-11-20/verify.py 140-235, case/case.json (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C03b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "identical code and Nobel archive in final",
+   "checked": "final tree: integrations/forensic-intelligence/tests/test_value_trace.py 55-135; integrations/forensic-intelligence/value_trace.py 330-380; research_notes/nobel-funder-exit-2026-11-20/verify.py 140-235, case/case.json (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C03c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "PolySentinel tx_flow sinks with labels; test_a_withdrawal_ends_at_the_bridge_escrow_with_its_order_id asserts sink=Relay depository; links.py service/XMR states with ChangeNowAndMonero tests",
+   "checked": "baseline tree: investigations/polysentinel/sources/tests/test_fund_flow.py 160-225; phi_forensics/tests/test_funding.py 40-57 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C03c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics funding payee kind/label asserted (withdrawal to Relay solver labelled_service in test_funding L49-50); baseline tests also present",
+   "checked": "final tree: investigations/polysentinel/sources/tests/test_fund_flow.py 160-225; phi_forensics/tests/test_funding.py 40-57 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C03d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "relay_graph.account_edges flags successful Relay orders from one account of the set to another, direct or via one outside address; test_direct_and_via_edges asserts the edges (via edges carry no time-order check, direct edges suffice)",
+   "checked": "baseline tree: integrations/forensic-intelligence/relay_graph.py 100-150; integrations/forensic-intelligence/tests/test_relay_graph.py 20-75, 140-170 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C03d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "cannot raise; relay_graph.py and its test exist identically in final and would support 3; cited early-detection c7_s5_ledger is a one-case script with stored-figure verifier",
+   "checked": "final tree: integrations/forensic-intelligence/relay_graph.py 100-150; integrations/forensic-intelligence/tests/test_relay_graph.py 20-75, 140-170 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C04a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "relay_check.leg reads origin and destination receipts on two endpoints per chain; test_both_legs_verified asserts verified+counterparties; Nobel relay/relay_check.csv Polygon 137 and Ethereum 1 legs vs Relay records, relay/raw rpc0/rpc1 receipts archived, verify.py B4 offline byte re-derivation",
+   "checked": "baseline tree: integrations/forensic-intelligence/relay_check.py 1-106; integrations/forensic-intelligence/tests/test_relay_check.py 40-60; research_notes/nobel-funder-exit-2026-11-20/relay/relay_check.csv, relay/raw (ls); research_notes/nobel-funder-exit-2026-11-20/verify.py 160-235 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C04a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "identical code and archive in final",
+   "checked": "final tree: integrations/forensic-intelligence/relay_check.py 1-106; integrations/forensic-intelligence/tests/test_relay_check.py 40-60; research_notes/nobel-funder-exit-2026-11-20/relay/relay_check.csv, relay/raw (ls); research_notes/nobel-funder-exit-2026-11-20/verify.py 160-235 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C04b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "inca abi.py DLN/LI.FI decoders with Solana base58 receivers, test_decoders.py asserts takeChainId 7565164 and Solana receiver; inca verify.py decodes archived Polygon receipts (A1-C2) and K2 matches the Solana DLN fill (order id in instruction data, exact take amount) from archived getTransaction; SHA256SUMS.txt 441 lines",
+   "checked": "baseline tree: research_notes/inca-bridged-exits-2026-11-06/verify.py 1-20, 150-310, 386-440; research_notes/inca-bridged-exits-2026-11-06/scripts/test_decoders.py 40-110 (asserts); research_notes/inca-bridged-exits-2026-11-06/SHA256SUMS.txt, evidence/ (ls); research_notes/iran-solana-beneficiary-2026-11-05/verify.py 138-180 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C04b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "inca test_decoders/verify and iran-solana verify identical in final; same standard as baseline",
+   "checked": "final tree: research_notes/inca-bridged-exits-2026-11-06/verify.py 1-20, 150-310, 386-440; research_notes/inca-bridged-exits-2026-11-06/scripts/test_decoders.py 40-110 (asserts); research_notes/inca-bridged-exits-2026-11-06/SHA256SUMS.txt, evidence/ (ls); research_notes/iran-solana-beneficiary-2026-11-05/verify.py 138-180 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C04c",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "relay_check keys legs by request id, recorded tx hash, currency and exact amount; test_a_delivery_that_differs_from_the_record_is_not_verified asserts exact-amount key; validated on Nobel archive offline",
+   "checked": "baseline tree: integrations/forensic-intelligence/relay_check.py 33-97; integrations/forensic-intelligence/tests/test_relay_check.py 40-60; research_notes/nobel-funder-exit-2026-11-20/relay/relay_check.csv (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C04c",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "same relay_check code/test/Nobel archive identical in final",
+   "checked": "final tree: integrations/forensic-intelligence/relay_check.py 33-97; integrations/forensic-intelligence/tests/test_relay_check.py 40-60; research_notes/nobel-funder-exit-2026-11-20/relay/relay_check.csv (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C04d",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "leg() requires success + exact amount to/from holder on both endpoints; tested; Nobel 6 USDT-order legs verified from archived receipts, NOT_CHECKED native leg disclosed",
+   "checked": "baseline tree: integrations/forensic-intelligence/relay_check.py 33-68; integrations/forensic-intelligence/tests/test_relay_check.py 47-56; research_notes/nobel-funder-exit-2026-11-20/relay/relay_check.csv (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C04d",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "identical in final",
+   "checked": "final tree: integrations/forensic-intelligence/relay_check.py 33-68; integrations/forensic-intelligence/tests/test_relay_check.py 47-56; research_notes/nobel-funder-exit-2026-11-20/relay/relay_check.csv (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C05a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "labels.json bridge/router addresses with source URLs, abi.py bridge topics; test_a_bridge_router_is_a_stop asserts 'Relay v3 Router' recognised and inca test_decoders asserts bridge events",
+   "checked": "baseline tree: investigations/polysentinel/sources/tests/test_fund_flow.py 218-224; investigations/polysentinel/sources/signal_engine/fund_flow/labels.json (kinds); phi_forensics/tests/test_registry.py 1-40 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C05a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "registry.known + test_known_addresses asserts Relay labelled_service; baseline tests also present",
+   "checked": "final tree: investigations/polysentinel/sources/tests/test_fund_flow.py 218-224; investigations/polysentinel/sources/signal_engine/fund_flow/labels.json (kinds); phi_forensics/tests/test_registry.py 1-40 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C05b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "decode_dln_created/decode_lifi_started to destination chain and receiver, tested; validated by inca K1-K3 destination-chain fills and Nobel relay destination receipts, archived and offline",
+   "checked": "baseline tree: research_notes/inca-bridged-exits-2026-11-06/verify.py 150-215, 403-440; research_notes/inca-bridged-exits-2026-11-06/scripts/test_decoders.py 40-110; integrations/forensic-intelligence/relay_check.py 70-97 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C05b",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "same files identical in final",
+   "checked": "final tree: research_notes/inca-bridged-exits-2026-11-06/verify.py 150-215, 403-440; research_notes/inca-bridged-exits-2026-11-06/scripts/test_decoders.py 40-110; integrations/forensic-intelligence/relay_check.py 70-97 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C05c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "relay_check counterparty depository/solver kept apart from user (asserted in test_both_legs_verified); test_a_relayer_is_not_taken_for_a_party_on_real_relayed_transactions; solver paying two wallets links neither",
+   "checked": "baseline tree: integrations/forensic-intelligence/tests/test_relay_check.py 47-56; investigations/polysentinel/sources/tests/test_fund_flow.py 191-196, 536-540 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C05c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same PolySentinel tests identical in final",
+   "checked": "final tree: integrations/forensic-intelligence/tests/test_relay_check.py 47-56; investigations/polysentinel/sources/tests/test_fund_flow.py 191-196, 536-540 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C05d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "weekly_funding ChangeNOW hot-wallet decode and classify, tests test_fee_only_zero_fake_token_bad_padding and test_label_and_economic_identity assert outputs",
+   "checked": "baseline tree: investigations/weekly-funding-intelligence/tests/test_funding.py 95-157 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C05d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical weekly-funding code/tests in final",
+   "checked": "final tree: investigations/weekly-funding-intelligence/tests/test_funding.py 95-157 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C06a",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "LOWERED. PolySentinel labels.json holds no exchange label (kinds: bridge 23, protocol 17, factory 4, router 1, collateral 1); value_trace edges_from L140-163 stores Blockscout tags per address without a per-label source field (source is on edges); no baseline test asserts a CEX label together with its source (grep of tests for label_source/source: none); iran labels.csv is a hand table. Implemented, not tested",
+   "checked": "baseline tree: investigations/polysentinel/sources/signal_engine/fund_flow/labels.json (kind counts); investigations/polysentinel/sources/signal_engine/fund_flow/graph.py 28-48; integrations/forensic-intelligence/value_trace.py 140-165; grep of baseline tests for label source; phi_forensics/data/service_labels.json, tests/test_registry.py 26-33 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C06a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "final-only phi_forensics/data/service_labels.json labels Binance hot wallets each with a source file; test_every_service_label_is_recorded_in_the_file_it_cites asserts it",
+   "checked": "final tree: investigations/polysentinel/sources/signal_engine/fund_flow/labels.json (kind counts); investigations/polysentinel/sources/signal_engine/fund_flow/graph.py 28-48; integrations/forensic-intelligence/value_trace.py 140-165; grep of baseline tests for label source; phi_forensics/data/service_labels.json, tests/test_registry.py 26-33 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C06b",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "inca verify.py D3 L253-265 hard-coded behavioural check (2 transfers, forwarded <60 s) on one real case; fan-out rules do not identify single-customer deposit addresses; no test",
+   "checked": "baseline tree: research_notes/inca-bridged-exits-2026-11-06/verify.py 253-265; research_notes/iran-solana-beneficiary-2026-11-05/verify.py 1-12, 210-241; phi_forensics/cluster.py 1-60, tests/test_cluster.py 44-64 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C06b",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "LOWERED. Final-only evidence phi_forensics/cluster.py is_service L29-41 is a payer fan-out >10 rule (test_a_key_that_pays_many_wallets_is_a_service_by_behaviour) that never classifies an address as a single-customer deposit address, same kind as baseline graph.py fan-out rule; the deposit-address behaviour rests on iran-solana verify.py L210-241 hard-coded one-case checks, present identically in baseline, standalone verifier code (same standard as baseline C06b and final C03d: one hard-coded case = tier 2)",
+   "checked": "final tree: research_notes/inca-bridged-exits-2026-11-06/verify.py 253-265; research_notes/iran-solana-beneficiary-2026-11-05/verify.py 1-12, 210-241; phi_forensics/cluster.py 1-60, tests/test_cluster.py 44-64 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C06c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "links_multihop hub rule (fan-out >10 counted as service) asserted by selftest (hub of 11 joins nobody); ledger.pair_links role gate tested",
+   "checked": "baseline tree: integrations/forensic-intelligence/ledger.py 150-177; integrations/forensic-intelligence/tests/test_integration.py 45-55; research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 62-84, 224-236; phi_forensics/tests/test_cluster.py 58-64 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C06c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster population_fanout rule; test_popularity_measured_on_a_wider_population asserts NOT_A_LINK at fan-out 574",
+   "checked": "final tree: integrations/forensic-intelligence/ledger.py 150-177; integrations/forensic-intelligence/tests/test_integration.py 45-55; research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 62-84, 224-236; phi_forensics/tests/test_cluster.py 58-64 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C06d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "weekly_funding Tornado Withdrawal decode, test_tornado_recipient_not_relayer_net_fee asserts recipient/units and fee errors",
+   "checked": "baseline tree: investigations/weekly-funding-intelligence/tests/test_funding.py 84-106 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C06d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical code/test in final",
+   "checked": "final tree: investigations/weekly-funding-intelligence/tests/test_funding.py 84-106 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C07a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "ledger.pair_links direct_transfer asserted in test_source_ingest L95-97 and test_integration L27; relay_graph direct edges asserted",
+   "checked": "baseline tree: integrations/forensic-intelligence/ledger.py 150-177; integrations/forensic-intelligence/tests/test_source_ingest.py 87-99 (grep); integrations/forensic-intelligence/tests/test_relay_graph.py 47-59; phi_forensics/tests/test_cluster.py (test list, final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C07a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster DIRECT_TRANSFER; test_a_direct_transfer_is_a_demonstrated_financial_relation",
+   "checked": "final tree: integrations/forensic-intelligence/ledger.py 150-177; integrations/forensic-intelligence/tests/test_source_ingest.py 87-99 (grep); integrations/forensic-intelligence/tests/test_relay_graph.py 47-59; phi_forensics/tests/test_cluster.py (test list, final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C07b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "links_multihop components on shared discriminating ancestor with hub exclusion, selftest asserts groups; pair_links common funder gated",
+   "checked": "baseline tree: research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 62-84, 224-236; integrations/forensic-intelligence/tests/test_integration.py 45-55 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C07b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster COMMON_FUNDER/COMMON_DESTINATION via non-service with fan-out control, tested",
+   "checked": "final tree: research_notes/realtime-intelligence-2026-11-14/scripts/links_multihop.py 62-84, 224-236; integrations/forensic-intelligence/tests/test_integration.py 45-55 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C07c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "temporal.synchronized_pairs windows and circular_shift_null; TemporalTest asserts windows, no look-ahead, other outcome excluded, null reproducible",
+   "checked": "baseline tree: integrations/forensic-intelligence/tests/test_integration.py 81-112; phi_forensics/tests/test_compare.py (test list, final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C07c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "compare.py co-timing null tested; temporal.py also present",
+   "checked": "final tree: integrations/forensic-intelligence/tests/test_integration.py 81-112; phi_forensics/tests/test_compare.py (test list, final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C07d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "links.py relation states incl. CROSSCHAIN_CANDIDATE and OWNERSHIP_NOT_ESTABLISHED; tests candidate never joins a cluster, control is its own kind, amount+time only a candidate; ledger levels test_candidate_is_not_money_edge",
+   "checked": "baseline tree: investigations/polysentinel/sources/signal_engine/fund_flow/links.py 12-40; investigations/polysentinel/sources/tests/test_fund_flow.py 453-462, 545-555; phi_forensics/cluster.py 1-20 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C07d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster four grades tested (test_only_a_group_held_by_one_key_is_stated_as_common_control)",
+   "checked": "final tree: investigations/polysentinel/sources/signal_engine/fund_flow/links.py 12-40; investigations/polysentinel/sources/tests/test_fund_flow.py 453-462, 545-555; phi_forensics/cluster.py 1-20 (final) (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C07e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "graph.build_graph+clusters union-find, test_a_cluster_says_why_and_never_who asserts members/reasons; trace.py L156,189-192 writes clusters to JSON output; ledger GraphML export tested",
+   "checked": "baseline tree: investigations/polysentinel/sources/signal_engine/fund_flow/graph.py 28-75; investigations/polysentinel/sources/tests/test_fund_flow.py 527-535; investigations/polysentinel/sources/signal_engine/fund_flow/trace.py 156, 189-192 (grep); integrations/forensic-intelligence/ledger.py 180-206; integrations/forensic-intelligence/tests/test_integration.py 61-80 (shared dirs diff -rq empty between trees)"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C07e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "cluster union-find + Mermaid text tested, plus baseline code",
+   "checked": "final tree: investigations/polysentinel/sources/signal_engine/fund_flow/graph.py 28-75; investigations/polysentinel/sources/tests/test_fund_flow.py 527-535; investigations/polysentinel/sources/signal_engine/fund_flow/trace.py 156, 189-192 (grep); integrations/forensic-intelligence/ledger.py 180-206; integrations/forensic-intelligence/tests/test_integration.py 61-80 (shared dirs diff -rq empty between trees)"
+  }
+ ],
+ "lowered": 3,
+ "not_checked": "",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/refute-1/result.json"
+}

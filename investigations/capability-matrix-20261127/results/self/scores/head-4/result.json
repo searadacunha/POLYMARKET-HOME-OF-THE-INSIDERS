@@ -1,0 +1,820 @@
+{
+ "scorer": "head-4",
+ "commit": "ecbc6853f14fb3eae3e04d624ac8ed55eac229a8",
+ "categories": [
+  "C22",
+  "C23",
+  "C24",
+  "C25",
+  "C26",
+  "C27",
+  "C28"
+ ],
+ "rows": [
+  {
+   "sub": "C22a",
+   "tier": 4,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/cluster.py",
+     "lines": "44-56",
+     "note": "every link carries evidence rows {tx, log_index, block, token, amount_raw, from, to}"
+    },
+    {
+     "path": "phi_forensics/evidence.py",
+     "lines": "55-73",
+     "note": "verify answers carry transaction, block, block_hash, receipt_sha256 and the matching log_index"
+    },
+    {
+     "path": "phi_forensics/report.py",
+     "lines": "56-75",
+     "note": "Markdown report names transaction, log and block of each stated fact and the verify_transfer command"
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/case/path.csv",
+     "lines": "1-2",
+     "note": "each path edge has block_number, log_index, transaction_hash and evidence_level"
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/verify.py",
+     "lines": "150-199",
+     "note": "B1/B3 rebuild outputs and replay the archived receipts offline; C3/C4: 48 path rows ONCHAIN_CONFIRMED, 48/48 receipts ok on 2 endpoints"
+    },
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "131-132",
+     "note": "CI reruns the Nobel verifier"
+    }
+   ],
+   "why_not_higher": "top tier",
+   "test_or_run": "phi_forensics/tests/test_evidence.py::Transfers.test_confirmed_needs_two_agreeing_nodes_and_one_matching_log (L48-54); phi_forensics/tests/test_investigate.py L318-319 (candidate evidence = tx, log_index, block); phi_forensics/tests/test_cluster.py L21-25",
+   "validation": "research_notes/nobel-funder-exit-2026-11-20/: case/path.csv and case/evidence_edges.csv (tx-level ids), case/raw/*.json.gz (Blockscout pages and rpc* receipts), case/manifest.jsonl + SHA256SUMS (sha256 per raw body), case/replay.json; re-checked offline by verify.py (A1-A3 hashes, B3 receipt replay, C4 48/48 receipts on two JSON-RPC endpoints)"
+  },
+  {
+   "sub": "C22b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/cluster.py",
+     "lines": "1-21",
+     "note": "four link grades, never merged: COMMON_CONTROL / FINANCIAL_RELATION / PROBABLE_COORDINATION / NOT_A_LINK"
+    },
+    {
+     "path": "phi_forensics/evidence.py",
+     "lines": "64-95",
+     "note": "claim verdicts CONFIRMED (two nodes) / SEEN_ON_ONE_NODE / AMBIGUOUS / NOT_IN_RECEIPT / REVERTED / ENDPOINTS_DISAGREE"
+    },
+    {
+     "path": "phi_forensics/funding.py",
+     "lines": "19",
+     "note": "funding grades TRANSFER_DEMONSTRATED / PATH_TIGHT / PATH_LOOSE"
+    },
+    {
+     "path": "phi_forensics/archive.py",
+     "lines": "105-115",
+     "note": "findings of the archives returned with their claim level (search_findings --level CONFIRMED)"
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/verify.py",
+     "lines": "195-196",
+     "note": "C2: edges graded CANDIDATE vs ONCHAIN_CONFIRMED"
+    }
+   ],
+   "why_not_higher": "Tests assert the grades on fixtures; no archived real-data run compares the graded output itself (e.g. cluster/link grades) with an independent source. The Nobel note's ONCHAIN_CONFIRMED level is the result of its own receipt replay, so it is counted under C22a/C22c, not as an independent validation of the grading scheme.",
+   "test_or_run": "phi_forensics/tests/test_cluster.py L21-82 (test_a_direct_transfer_is_a_demonstrated_financial_relation, test_a_shared_exchange_wallet_is_reported_and_is_not_a_link, test_the_same_owner_key_is_common_control ...); test_evidence.py::test_one_node_alone_is_not_a_confirmation (L56-59); test_archive.py L124-147"
+  },
+  {
+   "sub": "C22c",
+   "tier": 4,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "1-9",
+     "note": "every HTTP answer recorded with URL, time, status, size and SHA-256 of the body"
+    },
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "63-81",
+     "note": "provenance lists: params_sha256/result_sha256 of every JSON-RPC read, sha256 of every HTTP body (hashes only; the toolkit itself writes nothing to disk)"
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/case/manifest.jsonl",
+     "lines": "1-2",
+     "note": "each raw page: url, sha256_body, bytes, fetched_utc"
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/verify.py",
+     "lines": "90-140",
+     "note": "A1 manifests and gzip pages against SHA-256, A2 Relay archive, A3 SHA256SUMS covers every file"
+    },
+    {
+     "path": "research_notes/toolkit-validation-20261129/roles/fetch.py",
+     "lines": "52-91",
+     "note": "archives receipts from two nodes (reduced) with sha256 and the SHA-256 of input archives"
+    }
+   ],
+   "why_not_higher": "top tier",
+   "test_or_run": "phi_forensics/tests/test_sources.py L32-47 and L262-263 (sha256 of HTTP body and RPC params/result recorded); research_notes/nobel-funder-exit-2026-11-20/verify.py A1-A3 checks and negative control around L420-430 (removing a receipt must fail)",
+   "validation": "research_notes/nobel-funder-exit-2026-11-20/case/raw (333 files), native/raw (52), relay/raw (32), manifests and SHA256SUMS; raw Blockscout pages compared with raw RPC receipts from two endpoints and a Relay API archive (relay/relay_check.csv); verify.py re-checks offline; CI repository-integrity.yml L131-132"
+  },
+  {
+   "sub": "C22d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/investigate.py",
+     "lines": "139-260",
+     "note": "every answer builds a 'limits' list (partial history, mark valuation, local popularity of shared addresses ...)"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "97-118",
+     "note": "what the answers do not show: alternative explanations (public information, own analysis, hedging, chance), shared services"
+    },
+    {
+     "path": "README.md",
+     "lines": "49-53",
+     "note": "per-finding limits: labels and sweeps do not establish one customer; no beneficial ownership or non-public information"
+    },
+    {
+     "path": "README.md",
+     "lines": "276",
+     "note": "financial connection vs ownership vs non-public information kept separate"
+    },
+    {
+     "path": "research_notes/toolkit-validation-20261129/roles/README.md",
+     "lines": "40-55",
+     "note": "validation notes carry a Limits section"
+    }
+   ],
+   "why_not_higher": "Limits are asserted by tests on fixtures, but a limit or alternative explanation cannot be compared with an independent source; no archived validation of their completeness.",
+   "test_or_run": "phi_forensics/tests/test_investigate.py L58-60, L126, L204-216; phi_forensics/tests/test_compare.py::test_statement_and_limits (L69-73); phi_forensics/tests/test_funding.py L149; test_archive.py L154"
+  },
+  {
+   "sub": "C23a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "scripts/measure_footprint.py",
+     "lines": "1-127",
+     "note": "times the exact ledger of four benchmark accounts and the wallet-index read/lookup (untraced wall time)"
+    },
+    {
+     "path": "docs/performance.md",
+     "lines": "13-70",
+     "note": "recorded run 2026-11-29: wall times 0.002-2.357 s, raw JSON report"
+    },
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "148-151",
+     "note": "CI runs the footprint regression test"
+    }
+   ],
+   "why_not_higher": "Runtime measured on one machine, two runs, network excluded (docs/performance.md L72-85); no independent comparison; the raw report is pasted in a doc, not an archived hashed file.",
+   "test_or_run": "scripts/test_measure_footprint.py::test_the_costs_stay_under_ten_times_the_measured_run (L56-61), test_a_lookup_reads_the_whole_published_index_and_finds_one_row (L74-77)"
+  },
+  {
+   "sub": "C23b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/phi_monitor/store.py",
+     "lines": "1-35",
+     "note": "SQLite WAL store with keyed tables and indexes fills_token_ts, fills_wallet, funding_payer, funding_proxy, candidates_state"
+    },
+    {
+     "path": "monitoring/phi_engine/store.py",
+     "lines": "1-48",
+     "note": "SQLite WAL store of the engine"
+    },
+    {
+     "path": "integrations/phi_registry/phi_registry.py",
+     "lines": "63",
+     "note": "registry SQLite in WAL mode"
+    }
+   ],
+   "why_not_higher": "Index use is tested with EXPLAIN QUERY PLAN on fixtures; no archived real-data comparison (not meaningful for this sub-capability).",
+   "test_or_run": "monitoring/tests/test_store_indexes.py::test_every_declared_index_exists_on_its_columns (L134), test_the_lookups_of_the_code_use_an_index (L149), test_the_full_scans_found_on_2026_11_29_are_gone... (L160-170); integrations/phi_registry/tests/test_indexes.py (not read in detail)"
+  },
+  {
+   "sub": "C23c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/phi_monitor/net.py",
+     "lines": "1-45",
+     "note": "bounded retries with backoff on 429/5xx, Retry-After honoured (capped 30 s), per-host counters"
+    },
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "226-247",
+     "note": "a range a node refuses is narrowed; an unreachable node is a failure, not retried into narrower ranges"
+    },
+    {
+     "path": "phi_forensics/mcp/protocol.py",
+     "lines": "96-107,201-203",
+     "note": "server rate limit, 60 calls per minute, tool error with retry delay"
+    },
+    {
+     "path": "monitoring/livecollect/__main__.py",
+     "lines": "87,164,326-332",
+     "note": "threading locks and asyncio for concurrent collection writes"
+    }
+   ],
+   "why_not_higher": "Retry and rate-limit behaviour tested on injected fixtures only; no archived live run measuring behaviour against real provider limits; concurrency of livecollect not seen tested by me.",
+   "test_or_run": "phi_forensics/tests/test_investigate.py::test_a_429_is_retried_then_read (L352-355), test_a_410_is_not_retried_and_raises (L357-361); phi_forensics/tests/test_mcp_protocol.py::test_the_rate_limit_refuses_then_recovers (L190), test_invalid_arguments_do_not_consume_the_rate_limit (L203); test_sources.py::test_a_range_the_node_refuses_is_narrowed_and_nothing_is_skipped (L210)"
+  },
+  {
+   "sub": "C23d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "scripts/measure_footprint.py",
+     "lines": "1-127",
+     "note": "tracemalloc peak per step and max RSS of the process"
+    },
+    {
+     "path": "docs/performance.md",
+     "lines": "21-39",
+     "note": "traced peaks 0.2-410.9 MB, max RSS 707,575,808 bytes; archive sizes on disk"
+    }
+   ],
+   "why_not_higher": "Memory measured once on one machine (macOS); disk footprint only as input archive sizes; no independent comparison or archived hashed report.",
+   "test_or_run": "scripts/test_measure_footprint.py::test_the_costs_stay_under_ten_times_the_measured_run (L56-61: tracemalloc peak < 65 MB, RSS < 2 GB), test_the_counts_are_those_of_the_archives (L42-48)"
+  },
+  {
+   "sub": "C24a",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "README.md",
+     "lines": "7-25",
+     "note": "purpose (who funded bets, connections, where money went) and scope (Maduro, Iran, Ballon d'Or)"
+    },
+    {
+     "path": "README.md",
+     "lines": "49-53,276,306-308",
+     "note": "limits: no beneficial ownership or non-public information established; some reproductions need raw data or RPC"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "1-9,97-118",
+     "note": "toolkit purpose, what answers do not show, limits"
+    }
+   ],
+   "why_not_higher": "Documentation only; no automated check of the README's content. The root README does not mention the toolkit or a consolidated limits section; limits are scattered per finding."
+  },
+  {
+   "sub": "C24b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "docs/architecture.md",
+     "lines": "1-106",
+     "note": "top-level folders, the package modules, how a question flows, frozen studies, trust boundaries"
+    }
+   ],
+   "why_not_higher": "Tested against the tree, but an architecture description has no independent real-data validation.",
+   "test_or_run": "scripts/test_architecture_doc.py::test_the_document_describes_the_checkout (L53-54), test_the_lists_are_those_of_the_checkout (L56-62), test_a_module_or_folder_left_out_is_reported (L64-66); CI repository-integrity.yml L148-150"
+  },
+  {
+   "sub": "C24c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "11-58",
+     "note": "install (venv + pip install .) and use (phi-forensics tools, server_status, search_findings, phi-forensics-mcp)"
+    },
+    {
+     "path": "docs/mcp.md",
+     "lines": "7-80",
+     "note": "installation and client configuration"
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "107-127",
+     "note": "CI install job on Python 3.11 and 3.12"
+    }
+   ],
+   "why_not_higher": "Not executed by me (rule). The CI install test builds a wheel and installs it rather than running the literal 'pip install .' of the README; no archived real-data run of the quickstart.",
+   "test_or_run": "scripts/test_phi_forensics_install.py L40-138 (wheel build, venv, phi-forensics tools / server_status / list_investigations, MCP initialize, tools/list, tools/call)"
+  },
+  {
+   "sub": "C24d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "docs/mcp.md",
+     "lines": "81-375",
+     "note": "per-tool reference of the 21 tools with arguments"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "39-83",
+     "note": "CLI usage, Python API, generated tool list"
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "89-90",
+     "note": "build_mcp_docs.py --check keeps the reference equal to the tool list"
+    }
+   ],
+   "why_not_higher": "Reference is checked against the code, not validated on real data (not meaningful here).",
+   "test_or_run": "phi_forensics/tests/test_server_tools.py::test_the_tool_list_is_the_documented_one (L267), test_every_tool_the_documentation_names_exists (L280); scripts/build_mcp_docs.py --check in CI"
+  },
+  {
+   "sub": "C24e",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "docs/visualisation.md",
+     "lines": "97-113",
+     "note": "worked example built from published finding F-001 of investigations/followup-20261113"
+    },
+    {
+     "path": "docs/examples/build_nobel_funding_example.py",
+     "lines": "1-95",
+     "note": "builds docs/examples/nobel-funding.input.json and .html from published files; --check fails if committed files differ"
+    },
+    {
+     "path": "FORENSIC_CASEBOOK.md",
+     "lines": "",
+     "note": "case studies (not read in detail)"
+    },
+    {
+     "path": "research_notes/toolkit-validation-20261129/keyless/README.md",
+     "lines": "1-53",
+     "note": "worked live example with method, result and limits"
+    }
+   ],
+   "why_not_higher": "The example is checked against its published inputs in CI, but the example's output was not itself compared with an independent source in an archived run.",
+   "test_or_run": "docs/examples/build_nobel_funding_example.py --check, run by .github/workflows/viewer-image.yml L23-24"
+  },
+  {
+   "sub": "C25a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "pyproject.toml",
+     "lines": "1-39",
+     "note": "setuptools build, project metadata, console scripts phi-forensics and phi-forensics-mcp, dependencies = []"
+    },
+    {
+     "path": "deploy/viewer/Dockerfile",
+     "lines": "1-19",
+     "note": "container image of the viewer, base by digest, non-root user"
+    },
+    {
+     "path": ".github/workflows/viewer-image.yml",
+     "lines": "25-47",
+     "note": "CI builds and starts the image read-only, checks health and CSP"
+    }
+   ],
+   "why_not_higher": "Packaging tested by CI build/install and image build; not published to PyPI or a registry, no archived validation run (not meaningful).",
+   "test_or_run": "scripts/test_phi_forensics_install.py L40-96 (wheel contents, offline install); viewer-image.yml docker build + health check"
+  },
+  {
+   "sub": "C25b",
+   "tier": 4,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "1-9,21-24",
+     "note": "public keyless endpoints only, no credential"
+    },
+    {
+     "path": "monitoring/phi_monitor/net.py",
+     "lines": "1",
+     "note": "keyless read-only HTTP and JSON-RPC"
+    },
+    {
+     "path": "research_notes/toolkit-validation-20261129/keyless/README.md",
+     "lines": "1-53",
+     "note": "live run with env={} answering from public sources"
+    },
+    {
+     "path": ".github/workflows/live-smoke.yml",
+     "lines": "37-53",
+     "note": "weekly live run with env -i (answers kept as CI artifacts, not in the repository)"
+    }
+   ],
+   "why_not_higher": "top tier",
+   "test_or_run": "phi_forensics/tests/test_keyless.py::EmptyEnvironment.test_the_child_ran_with_no_variable_but_those_python_sets_itself (L110-112), test_the_core_functions_answer (L114-116), test_the_command_line_answers (L118-121), test_the_shipped_modules_read_only_the_checkout_path (L139)",
+   "validation": "research_notes/toolkit-validation-20261129/keyless/: run.json (command, environment {}, exit 0, answer_sha256), answer.json (CLI stdout), comparison.json; compared with investigations/data-completion-20261123/results/wallet_position_summary.csv.gz (tracked, on-chain-derived truth table pinned by SHA-256 in verify.py L21-22): 6/6 markets equal; re-checked offline by keyless/verify.py, run in CI repository-integrity.yml L143-147"
+  },
+  {
+   "sub": "C25c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "11-22",
+     "note": "documented sequence: python3 -m venv .venv; .venv/bin/pip install ."
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "107-127",
+     "note": "install test in CI: hashed build backend then scripts/test_phi_forensics_install.py"
+    }
+   ],
+   "why_not_higher": "Install test in CI exists; it builds a wheel then installs it (close to, not identical with, the README sequence); I did not execute it and no CI run log is archived.",
+   "test_or_run": "scripts/test_phi_forensics_install.py L40-138"
+  },
+  {
+   "sub": "C25d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "47-66",
+     "note": "unit tests on ubuntu-latest (3.11, 3.12, 3.13) and macos-latest (3.12)"
+    },
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "172-191",
+     "note": "macOS job runs every integrity step (run_all_checks.py --keep-going)"
+    },
+    {
+     "path": "scripts/test_phi_forensics_install.py",
+     "lines": "94",
+     "note": "handles Windows Scripts/ path (not tested on Windows)"
+    }
+   ],
+   "why_not_higher": "Two platforms in CI config (Linux, macOS); no Windows; no archived CI run records in the repository.",
+   "test_or_run": "phi_forensics/tests (unittest discover) on the CI OS matrix of phi-forensics.yml L47-66"
+  },
+  {
+   "sub": "C26a",
+   "tier": 4,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/cli.py",
+     "lines": "1-68",
+     "note": "every tool is a sub-command; JSON on stdout, exit 1 on tool error"
+    },
+    {
+     "path": "phi_forensics/mcp/server.py",
+     "lines": "185-284",
+     "note": "tools() registry: each tool a plain function of a dict, usable from Python"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "39-71",
+     "note": "CLI and Python API usage"
+    }
+   ],
+   "why_not_higher": "top tier",
+   "test_or_run": "phi_forensics/tests/test_cli.py L36-104 (tools listing, argument types, exit codes, generate_report markdown, log_index zero kept); scripts/test_phi_forensics_install.py L108-119",
+   "validation": "research_notes/toolkit-validation-20261129/keyless/answer.json (JSON output of 'phi-forensics reconstruct_positions --exact'), run.json (sha256), comparison.json vs investigations/data-completion-20261123/results/wallet_position_summary.csv.gz; keyless/verify.py re-checks offline (CI repository-integrity.yml L143-147)"
+  },
+  {
+   "sub": "C26b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/mcp/protocol.py",
+     "lines": "1-298",
+     "note": "stdio JSON-RPC MCP core: initialize, tools/list, tools/call, schema validation, rate limit, size limit"
+    },
+    {
+     "path": "phi_forensics/mcp/server.py",
+     "lines": "185-294",
+     "note": "21 tools registered, main() entry point phi-forensics-mcp"
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "129-145",
+     "note": "CI drives the server with the official MCP Python SDK"
+    }
+   ],
+   "why_not_higher": "MCP exchange tested on offline tools and fixtures; no archived real-data MCP session compared with an independent source.",
+   "test_or_run": "phi_forensics/tests/test_mcp_protocol.py (L60-302); phi_forensics/tests/test_server_tools.py (L83-321); scripts/test_mcp_client.py (official SDK); scripts/test_phi_forensics_install.py L121-138"
+  },
+  {
+   "sub": "C26c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "77-81",
+     "note": "HTTP refused for any host outside the three Polymarket hosts"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "85-95",
+     "note": "no key, no signing, no transaction, read-only RPC methods listed, nothing written to disk"
+    },
+    {
+     "path": "phi_forensics/mcp/protocol.py",
+     "lines": "48-90,196-200",
+     "note": "JSON Schema validation of arguments (type, enum, pattern, bounds, additionalProperties) and readOnlyHint annotation"
+    }
+   ],
+   "why_not_higher": "Read-only by absence of signing code plus host allowlist and a no-file-write test; there is no allowlist of JSON-RPC methods (an eth_send* call is not structurally blocked), and no validation run applies.",
+   "test_or_run": "phi_forensics/tests/test_sources.py::test_only_listed_hosts_are_reached (L32), test_bad_targets_are_refused_before_any_request (L105); test_mcp_protocol.py::test_a_tool_is_described_as_read_only (L134), test_invalid_arguments_are_tool_errors_the_model_can_correct (L155); test_server_tools.py::test_no_handler_writes_a_file (L286); test_archive.py::test_a_bad_address_is_refused_before_any_subprocess (L159)"
+  },
+  {
+   "sub": "C26d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "docs/mcp.md",
+     "lines": "1-375",
+     "note": "installation, client configuration (Claude Code, Claude Desktop, Cursor, any stdio client), per-tool reference"
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "89-90,129-145",
+     "note": "doc consistency check and official-SDK client test in CI"
+    }
+   ],
+   "why_not_higher": "Documented and tested on offline tools; no archived agent session on real data compared with an independent source.",
+   "test_or_run": "phi_forensics/tests/test_server_tools.py L267-285; scripts/test_mcp_client.py; scripts/build_mcp_docs.py --check"
+  },
+  {
+   "sub": "C27a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/viz.py",
+     "lines": "1-11",
+     "note": "offline HTML viewer of money relations: graph build/serve commands"
+    },
+    {
+     "path": "phi_forensics/viz.py",
+     "lines": "107-188",
+     "note": "graph_document: nodes, one edge per transfer, graded links, clusters"
+    },
+    {
+     "path": "phi_forensics/viz.py",
+     "lines": "220-305,443-491",
+     "note": "render_html: SVG drawing of payments, links (dashed when not demonstrated) and nodes"
+    },
+    {
+     "path": "docs/examples/nobel-funding.html",
+     "lines": "",
+     "note": "committed example page"
+    }
+   ],
+   "why_not_higher": "Tested on fixtures and one committed example; no archived comparison of a drawn graph with an independent source.",
+   "test_or_run": "phi_forensics/tests/test_viz.py L57-206 (every transfer is one edge, grades carried with evidence, only demonstrated grades solid, shared service never a line, hostile strings inert)"
+  },
+  {
+   "sub": "C27b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/viz.py",
+     "lines": "183,291,573",
+     "note": "timeline section of the page: chronological table of transfers (time, block, from, to, amount, level)"
+    },
+    {
+     "path": "investigations/weekly-funding-intelligence/weekly_funding/render.py",
+     "lines": "1-72",
+     "note": "SVG chart of weekly funding (wallet counts and USD by ISO week)"
+    },
+    {
+     "path": "investigations/weekly-funding-intelligence/results/weekly_funding.svg",
+     "lines": "1-10",
+     "note": "committed chart"
+    }
+   ],
+   "why_not_higher": "Timeline is a table in the viewer; the weekly chart is a single-investigation renderer; no price or position chart in the toolkit; no independent validation.",
+   "test_or_run": "phi_forensics/tests/test_viz.py::test_every_transfer_is_one_edge_and_nothing_is_invented (L57-60, timeline ids); investigations/weekly-funding-intelligence/verify.py L26-31 rebuilds the chart and compares bytes (CI weekly-funding.yml L24-28)"
+  },
+  {
+   "sub": "C27c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/viz.py",
+     "lines": "605-647",
+     "note": "serve: local HTTP server of the pages with Content-Security-Policy"
+    },
+    {
+     "path": "deploy/viewer/Dockerfile",
+     "lines": "1-19",
+     "note": "viewer container, non-root, health check"
+    },
+    {
+     "path": ".github/workflows/viewer-image.yml",
+     "lines": "25-47",
+     "note": "CI builds, runs read-only, checks health, CSP, path traversal and page bytes"
+    }
+   ],
+   "why_not_higher": "A static graph viewer, not an interactive investigation dashboard; tested in CI only, no archived validation (not meaningful).",
+   "test_or_run": "phi_forensics/tests/test_viz.py::test_serve_binds_to_loopback_and_sends_the_policy (L207); viewer-image.yml"
+  },
+  {
+   "sub": "C27d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/report.py",
+     "lines": "1-75",
+     "note": "Markdown wallet report: facts with transaction, log index and block, and 'How to check' commands"
+    },
+    {
+     "path": "phi_forensics/viz.py",
+     "lines": "368",
+     "note": "HTML page links each transaction to polygonscan.com/tx/"
+    },
+    {
+     "path": "phi_forensics/mcp/server.py",
+     "lines": "185-284",
+     "note": "generate_report tool"
+    }
+   ],
+   "why_not_higher": "Tested on fixtures; no archived report compared with an independent source.",
+   "test_or_run": "phi_forensics/tests/test_report.py::test_a_complete_wallet (L38-56), test_no_figure_appears_that_is_not_in_the_overview (L71); test_cli.py::test_generate_report_prints_markdown (L64)"
+  },
+  {
+   "sub": "C28a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": ".gitignore",
+     "lines": "1-9",
+     "note": ".env, .env.*, *.key, .venv ignored; no .env tracked (git ls-files)"
+    },
+    {
+     "path": "scripts/audit_public_repository.py",
+     "lines": "22-60,95-122",
+     "note": "high-confidence secret patterns (PEM keys, GitHub, Anthropic, OpenAI, AWS, Slack tokens) over tracked files, gzip included, fail closed"
+    },
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "51-52,63-64",
+     "note": "CI runs the scanner and its regression tests"
+    }
+   ],
+   "why_not_higher": "The scan covers only research_notes/, scripts/, integrations/, datasets/, .github/ (SCAN_ROOTS L22): phi_forensics/, monitoring/, investigations/, edge_research/ and deploy/ are not scanned; no third-party scanner; no independent validation.",
+   "test_or_run": "scripts/test_audit_public_repository.py L20-135 (secret across chunk boundary, in gzip comment, split between members, fail-closed cases)"
+  },
+  {
+   "sub": "C28b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "pyproject.toml",
+     "lines": "2,24",
+     "note": "build backend pinned setuptools==84.2.1; runtime dependencies = []"
+    },
+    {
+     "path": "requirements/build.txt",
+     "lines": "1-5",
+     "note": "hashed build backend"
+    },
+    {
+     "path": "requirements/mcp-client.txt",
+     "lines": "1-49",
+     "note": "test-only SDK pinned with sha256 hashes"
+    },
+    {
+     "path": "scripts/check_pins.py",
+     "lines": "1-25",
+     "note": "fails when an action is not pinned by SHA, a requirement lacks ==version and hash, a pip install lacks --require-hashes, or a FROM lacks a digest"
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "78-81",
+     "note": "CI runs the pin check and its tests"
+    }
+   ],
+   "why_not_higher": "check_pins covers requirements/, workflows, pyproject and deploy/ only; other investigations/integrations are outside its scope; no validation applies.",
+   "test_or_run": "scripts/test_check_pins.py L17-58 (test_the_repository_is_pinned and regression cases)"
+  },
+  {
+   "sub": "C28c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "47-127",
+     "note": "unit matrix, 98% coverage gate, datasets, install"
+    },
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "12-191",
+     "note": "integrity job and macOS job running tests and offline verifiers"
+    },
+    {
+     "path": "phi_forensics/tests",
+     "lines": "",
+     "note": "20 test modules of the toolkit"
+    }
+   ],
+   "why_not_higher": "CI configuration and tests present; workflows trigger only on push to main and pull requests, and no CI run record is archived in the repository to show they pass at this commit.",
+   "test_or_run": "python -B -m unittest discover -s phi_forensics/tests -t . (phi-forensics.yml L65-66); coverage gate L84-88"
+  },
+  {
+   "sub": "C28d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "git log",
+     "lines": "",
+     "note": "HEAD ecbc685 committed 2026-11-29 15:27 UTC; 412 commits since 2026-08-31; 8 commits on 2026-11-29, 11 on 2026-11-28 (read with git log)"
+    }
+   ],
+   "why_not_higher": "Checked by the evaluator with git log on the pinned checkout only; not compared with the GitHub remote; the oldest commit in the window is 2026-11-20, so the history is short.",
+   "test_or_run": "evaluator run: git log --since=2026-08-31 --oneline | wc -l -> 412; git log -1 -> 2026-11-29"
+  },
+  {
+   "sub": "C28e",
+   "tier": 2,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "LICENSE",
+     "lines": "1-5",
+     "note": "MIT License, copyright 2026 Benjamin Da Cunha"
+    },
+    {
+     "path": "pyproject.toml",
+     "lines": "11-12",
+     "note": "license = MIT, license-files = [LICENSE]"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "127",
+     "note": "MIT for code; research content under LICENSE-CONTENT.md"
+    }
+   ],
+   "why_not_higher": "No automated check asserts the licence (the install test only copies LICENSE as a build source, scripts/test_phi_forensics_install.py L21)."
+  }
+ ],
+ "not_read": "Not read: integrations/ (except one grep of phi_registry), edge_research/, most of investigations/ (only data-completion README lines, weekly-funding verify/render, ledger-benchmark file listing), the bodies of docs/mcp.md and docs/architecture.md (headings and line counts only), FORENSIC_CASEBOOK.md, MASTER_REPORT.md, METHODOLOGY.md, monitoring/tests other than test_store_indexes.py headers, phi_forensics/tests/test_keyless.py beyond its test names, scripts/test_mcp_client.py beyond its header, the navigation maps under internal/ (not opened). Nothing was executed from the repository; only git log and git ls-files were run.",
+ "doubts": [
+  "C22a (4): tier 4 rests on research_notes/nobel-funder-exit-2026-11-20 (an investigation note, not the toolkit); a scorer who wants the toolkit's own verify_transfer output validated on archived real data would give 3.",
+  "C22b (3): the Nobel note's ONCHAIN_CONFIRMED level was set by comparing with receipts on two endpoints and is archived; a scorer could take that as validated grading and give 4.",
+  "C22c (4): the toolkit itself only hashes responses and archives nothing; tier 4 comes from research notes' raw archives (Blockscout pages vs RPC receipts on two endpoints). Scoring the toolkit alone would give 2-3.",
+  "C25b and C26a (4): the independent source is the project's own on-chain-derived truth table (data-completion-20261123), not raw chain logs or a third party, and the keyless wheel was built from a working tree with uncommitted edits to server.py, behaviour.py, compare.py and funding.py (keyless/README.md L12-16); a stricter scorer gives 3.",
+  "C27b (3): the toolkit's timeline is a table, and the only chart (weekly_funding.svg) belongs to one investigation; a scorer could read 'visualises' as charts and give 2.",
+  "C28a (3): the secret scan skips phi_forensics/, monitoring/, investigations/ and deploy/; a scorer could judge that too partial for 'scans for them' and give 2.",
+  "C28d (3): the tier rests on the evaluator's git log rather than a test in the repository; another scorer might give 2.",
+  "C24a (2): the README states purpose, scope and per-finding limits, but has no test; a scorer who treats documentation as tier 3 once it exists and is checked by check_publication.py (which preserves the accepted README) could give 3.",
+  "C28c (3): CI triggers only on main and pull requests; whether CI actually ran green at this branch commit is not visible from the checkout."
+ ],
+ "result_file": "~/.cache/phi-work/mission-20261127/self/scores/head-4/result.json"
+}
