@@ -1,0 +1,200 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-INSTALLTEST",
+ "cycle_id": 3,
+ "next_cycle_id": 4,
+ "status": "COMPLETED",
+ "result_id": "R-7818dc0c2276fa0456408304",
+ "previous_mission_id": null,
+ "generated_utc": "2026-11-30T22:52:30Z",
+ "task_sha256": "abff1551f71dd7e58476e1240cbf3d2e8668fcdbb973a2e8f23f16cd272b164e",
+ "objective": "Installation test (cycle 3): re-run on-chain funding before the first buy after adding an archive-capable public RPC fallback (cycle 2 step S3 failed: publicnode archive requires a token).",
+ "dataset": {
+  "id": "nobel-2025-machado-0xa430",
+  "description": "Polygon public RPC (publicnode, Tenderly public gateway) for wallet 0xa430506774f9efaf39903ee7e0db1351f66891ca"
+ },
+ "method": "eth_getLogs on USDC, USDC.e and pUSD Transfer events to the wallet in the 48 h before the first buy; entry features recomputed with funding.",
+ "parameters": {
+  "purpose": "install_test",
+  "first_buy_ts": 1760049777
+ },
+ "success_criteria": [
+  "wallet.funding OK with complete_window true",
+  "features.entry_at OK with funding present"
+ ],
+ "summary": "3/3 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": {
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "before_ts": 1760049777,
+    "window_hours": 48,
+    "blocks": [
+     77386206,
+     77472606
+    ],
+    "rpc_calls": 18,
+    "complete_window": true,
+    "counterparties": {
+     "0xe206961002feebd9edb152eed9b630a351874043": 1,
+     "0xd36ec33c8bed5a9f7b6630855f1533455b98a418": 1
+    },
+    "note": "Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.",
+    "transfers_in": [
+     {
+      "block": 77472527,
+      "tx": "0xe4dd2102d6dd649611557415aa28457e792c5abaac963e5a6fbb7a3b6f3e2516",
+      "token": "USDC",
+      "from": "0xe206961002feebd9edb152eed9b630a351874043",
+      "amount": 40000.0,
+      "log_index": 611,
+      "ts": 1760049619,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     },
+     {
+      "block": 77472566,
+      "tx": "0xd14edaad8c6c8fc9ea30771b3129f156178559b5259b7f0d0e5560cdc46ca804",
+      "token": "USDC.e",
+      "from": "0xd36ec33c8bed5a9f7b6630855f1533455b98a418",
+      "amount": 39991.023546,
+      "log_index": 249,
+      "ts": 1760049697,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 55.39,
+   "purpose": "collateral inflows before the first buy",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "features.entry_at",
+   "status": "OK",
+   "result": {
+    "entry_id": "cfb3150208647638d56b792ac6c5c0bbc06468fc",
+    "trade_key": "adhoc",
+    "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "outcome": "Yes",
+    "side": "BUY",
+    "usd": 921.83,
+    "price": 0.0482,
+    "event_ts": 1760049777,
+    "ingest_ts": 1796079106,
+    "feature_available_ts": 1760049777,
+    "prediction_ts": 1760049777,
+    "features": {
+     "history": {
+      "prior_rows": 0,
+      "history_truncated": false,
+      "prior_trades": 0,
+      "prior_markets": 0,
+      "prior_volume_usd": 0,
+      "first_activity_ts": null,
+      "max_source_ts": null
+     },
+     "market": {
+      "median_price_6h": null,
+      "n_trades_6h": 0,
+      "buy_usd_15m": 0,
+      "wallet_share_15m": null
+     },
+     "liquidity_at_t": null,
+     "liquidity_snapshot_ts": null,
+     "funding": {
+      "window_hours": 72,
+      "complete_window": true,
+      "rpc_calls": 26,
+      "n_in": 2,
+      "last_in_ts": 1760049697,
+      "funders": [
+       "0xd36ec33c8bed5a9f7b6630855f1533455b98a418",
+       "0xe206961002feebd9edb152eed9b630a351874043"
+      ]
+     }
+    },
+    "components": {
+     "wallet_novelty": 1.0,
+     "fresh_account": 1.0,
+     "capital_concentration": 1.0,
+     "longshot_conviction": 0.9036,
+     "funding_recency": 0.9990740740740741
+    },
+    "anomaly_level": 98.1,
+    "model_version": "anomaly-v0-unweighted",
+    "data_missing": [
+     "liquidity_at_t",
+     "median_price_6h"
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 44.12,
+   "purpose": "entry features with funding (anomaly level, not a probability)",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S3",
+   "operation": "features.leak_audit",
+   "status": "OK",
+   "result": {
+    "entries_checked": 7,
+    "violations": {},
+    "positive_control_detected": [
+     "feature_after_prediction",
+     "history_not_strictly_before_entry",
+     "liquidity_after_entry",
+     "funding_after_entry"
+    ],
+    "verdict": "NO_LEAK_FOUND"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "temporal leakage audit",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": "https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/main/BACKTEST_RESULTS.md",
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 13.39,
+  "http": {
+   "calls": 124,
+   "errors": 44,
+   "retries": 0
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-INSTALLTEST_c3_R-7818dc0c2276fa0456408304.json",
+  "sha256": "904d696c26fa5f4cadaa394f6198d71c701fdb2c96230aee44ebd70a7f8c0156",
+  "bytes": 4810
+ }
+}
