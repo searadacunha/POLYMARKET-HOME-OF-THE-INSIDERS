@@ -1,0 +1,68 @@
+{
+ "adjudicator": "paired-2",
+ "rows": [
+  {"sub": "C16c", "tier": 3,
+   "evidence": [
+    {"path": "monitoring/phi_engine/report.py", "lines": "111", "note": "seconds_from_trade_to_alert = detected_at - trade time, stored on each alert"},
+    {"path": "monitoring/radar/record.py", "lines": "94-96,115", "note": "sealed record carries emitted_t = t_alert + latency and data_latency"},
+    {"path": "research_notes/realtime-intelligence-2026-11-14/scripts/summarize_live_run.py", "lines": "31-39", "note": "median/p90/max of trade-to-alert and block-to-storage latency"},
+    {"path": "monitoring/tests/test_radar.py", "lines": "27,69", "note": "fills at T0..T0+300, detection at T0+400; asserts emitted_t == T0+400 for every alert, i.e. latency = detection - trigger fill"},
+    {"path": "research_notes/realtime-intelligence-2026-11-14/data/live_run_20261114_run5.json", "lines": "1", "note": "live run output with latency figures, hashed in data/MANIFEST.json; engine_run5.sqlite input not in tree"}
+   ],
+   "test_or_run": "monitoring/tests/test_radar.py::test_every_required_field_is_present_and_nothing_is_invented (line 69)",
+   "reason": "Per-alert latency is computed and aggregated; a test checks it indirectly through emitted_t on a fixture. No tier 4: the live-run latency was not compared with any independent source, and the run database it was summarised from is not archived."},
+  {"sub": "C20d", "tier": 3,
+   "evidence": [
+    {"path": "research_notes/kpmg-statistical-correction-2026-11-10/REPORT.md", "lines": "1-80", "note": "dated correction of the earlier KPMG statistics: wrong cohort quoted, the strict-rule tail probability is not valid for its event and is withdrawn"},
+    {"path": "research_notes/kpmg-statistical-correction-2026-11-10/verify.py", "lines": "40-147", "note": "recomputes the corrected descriptive counts from the archived CSVs, with source SHA-256"},
+    {"path": "research_notes/kpmg-statistical-correction-2026-11-10/test_verify.py", "lines": "23-60", "note": "asserts the corrected outputs: opposed sides are not one win event, 18 vs 17 unanimous wins, 2 vs 3 opposed markets"},
+    {"path": "research_notes/iran-cluster-e-erratum-2026-11-06/REPORT.md", "lines": "1-25", "note": "erratum to an earlier note. It corrects a method sentence, says no classification changes, and has an offline verify.py"},
+    {"path": "investigations/ballon-dor-wallets/FINDINGS.md", "lines": "27-50,143", "note": "REFUTED findings that correct version 1 claims, plus one link the audit calls a false positive"},
+    {"path": "investigations/changenow-polymarket/FINDINGS.md", "lines": "21-25", "note": "earlier figures declared false after a rerun"}
+   ],
+   "test_or_run": "research_notes/kpmg-statistical-correction-2026-11-10/test_verify.py::DescriptiveBoundaryTests.test_real_cohorts_and_rule_counts_remain_separate and test_opposed_account_sides_are_not_one_bernoulli_win_event",
+   "reason": "Corrections of the project's own earlier overstated positives are published and recomputed by code, and a unittest asserts the corrected figures. No tier 4: the corrected figures were not compared with any independent source. Borderline: whether the KPMG item counts as a false positive is a judgement call."},
+  {"sub": "C23b", "tier": 3,
+   "evidence": [
+    {"path": "investigations/polysentinel/sources/polysentinel/db.py", "lines": "1-28", "note": "zlib-compressed, content-addressed store with SQL indexes on time, wallet and condition (trade_index)"},
+    {"path": "monitoring/phi_monitor/store.py", "lines": "1-25", "note": "SQLite WAL, keyed tables with indexes on fills, funding"},
+    {"path": "integrations/phi_registry/phi_registry.py", "lines": "56-67", "note": "SQLite registry with WAL and migrations that create indexes"},
+    {"path": "investigations/polysentinel/sources/tests/test_coverage.py", "lines": "136-149", "note": "fails if coverage decompresses a trade payload instead of reading trade_index"},
+    {"path": "investigations/polysentinel/sources/tests/test_core.py", "lines": "76-100", "note": "504 trades stored; a limit-4 read must decompress at most 8 payloads"}
+   ],
+   "test_or_run": "investigations/polysentinel/sources/tests/test_coverage.py::test_ingested_trades_do_not_imply_individual_collection_and_use_v2_index; investigations/polysentinel/sources/tests/test_core.py::MappingTests.test_live_trade_limit_bounds_decoding_preserves_ties_and_time_cutoffs",
+   "reason": "Efficient storage and indexes are implemented, and tests check that reads go through the index rather than decompressing payloads. No tier 4: nothing validates storage on real data against an independent source."},
+  {"sub": "C24b", "tier": 3,
+   "evidence": [
+    {"path": "integrations/forensic-intelligence/PIPELINE.md", "lines": "1-40", "note": "8-stage map of the existing modules, functions, entry points, inputs, outputs, tests and gaps, generated from pipeline.json"},
+    {"path": "integrations/forensic-intelligence/tests/test_pipeline_manifest.py", "lines": "15-33", "note": "asserts each stage is complete, each listed path exists, each listed function is defined, and the markdown is the rendering of the json"},
+    {"path": "integrations/forensic-intelligence/FORENSIC_ARCHITECTURE.md", "lines": "1-12", "note": "target architecture, marked as proposed and not deployed"},
+    {"path": "phi_forensics/README.md", "lines": "31-37", "note": "describes the live and offline tool split"}
+   ],
+   "test_or_run": "integrations/forensic-intelligence/tests/test_pipeline_manifest.py::PipelineManifest.test_every_path_exists_and_every_function_is_defined_there and test_markdown_is_the_rendering_of_the_json",
+   "reason": "The architecture is described against the real code, and a test keeps that description consistent with the code. No tier 4: there is no independent validation."},
+  {"sub": "C24e", "tier": 4,
+   "evidence": [
+    {"path": "FORENSIC_CASEBOOK.md", "lines": "1-30", "note": "case studies with evidence, counterarguments and verification links"},
+    {"path": "docs/examples/build_nobel_funding_example.py", "lines": "52-106", "note": "worked example built from published files; each transfer must match exactly one Polygon log; --check byte-compares the committed example"},
+    {"path": ".github/workflows/viewer-image.yml", "lines": "22-23", "note": "CI runs the example --check"},
+    {"path": "research_notes/nobel-funder-exit-2026-11-20/REPORT.md", "lines": "1-14", "note": "case study of a Polymarket funder's treasury exit"},
+    {"path": "research_notes/nobel-funder-exit-2026-11-20/case/manifest.jsonl", "lines": "1-2", "note": "333 archived raw Blockscout pages in case/raw, each with URL, sha256_body, bytes and fetch time"},
+    {"path": "research_notes/nobel-funder-exit-2026-11-20/verify.py", "lines": "30-40,82-200", "note": "offline (sockets disabled): checks the manifests and SHA256SUMS, re-derives the outputs and replay.json byte for byte from the saved pages and receipts, and checks the report's counts and amounts"},
+    {"path": ".github/workflows/repository-integrity.yml", "lines": "132", "note": "CI runs the case study verify.py"}
+   ],
+   "test_or_run": "nobel-funder-exit-2026-11-20/verify.py checks B1-B5, C1-C6 and D1 (CI: repository-integrity.yml:132); docs/examples/build_nobel_funding_example.py --check (CI: viewer-image.yml:22-23)",
+   "validation": "The Nobel funder-exit case study compares the Blockscout transfer pages with transaction receipts replayed on 2 endpoints each (replay.json, check C4: 48 of 48 ok). Raw inputs are archived in the tree with SHA-256 (case/manifest.jsonl, SHA256SUMS), output hashes are in package.json, and verify.py rechecks them offline.",
+   "reason": "Worked examples and case studies exist, CI checks them, and one case study is archived with hashes and checked against on-chain receipts by an offline verifier. Caveat: tier 4 applied to a documentation sub-capability rests on the case study's content being validated."},
+  {"sub": "C25b", "tier": 2,
+   "evidence": [
+    {"path": "monitoring/phi_monitor/net.py", "lines": "1-10", "note": "keyless read-only HTTP and JSON-RPC against public Polygon endpoints"},
+    {"path": "phi_forensics/sources.py", "lines": "1-24", "note": "public Polymarket data-api, gamma and clob; states that no credential is needed"},
+    {"path": "phi_forensics/README.md", "lines": "31-37", "note": "live tools read public APIs and nodes"},
+    {"path": ".github/workflows/weekly-funding.yml", "lines": "46-63", "note": "scheduled live refresh; GH_TOKEN is used only to download the prior artifact"}
+   ],
+   "reason": "The core collection code uses only public, keyless endpoints and reads no key in monitoring/ or phi_forensics/. Missing for tier 3: no test asserts that the core function runs without credentials (for example with an empty environment and no auth headers)."}
+ ],
+ "not_checked": "None skipped. C16c and C20d were scored without executing any test or verifier. Not every evidence cited by the REPORT texts was opened.",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/paired/adjudicate-2/result.json"
+}

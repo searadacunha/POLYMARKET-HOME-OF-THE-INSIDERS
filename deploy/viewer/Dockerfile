@@ -1,7 +1,8 @@
 # Serves a folder of pages built by `python3 -m phi_forensics.viz build`. Build from the repository root:
 #   docker build -f deploy/viewer/Dockerfile -t phi-forensics-viewer .
 # The server reads files only; it needs no secret and opens no outbound connection.
-FROM python:3.12.8-slim-bookworm
+# The digest is the multi-platform index Docker Hub served for this tag on 29 November 2026: a re-pushed tag cannot change the image.
+FROM python:3.12.8-slim-bookworm@sha256:2199a62885a12290dc9c5be3ca0681d367576ab7bf037da120e564723292a2f0
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app
 RUN useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin viewer

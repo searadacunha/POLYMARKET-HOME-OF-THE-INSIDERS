@@ -71,6 +71,7 @@ jobs:
       - name: Preserve accepted README and archived Relay evidence
         env:
           PUBLICATION_TARGET: ${{ github.base_ref || github.ref_name }}
+          PUBLICATION_BASE_REF: ${{ github.base_ref }}
           PUBLICATION_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           PUBLICATION_BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
@@ -83,6 +84,18 @@ jobs:
           fi
           if ! git cat-file -e "$PUBLICATION_BEFORE^{commit}" 2>/dev/null; then
             git fetch --no-tags origin "$PUBLICATION_BEFORE" || true
+          fi
+          # The event base SHA can lag behind main after a later merge there
+          # (a publication-baseline move then makes this step treat the whole
+          # PR as an incomplete migration). On a pull request, if the current
+          # tip of the base is a descendant of that SHA, compare against the
+          # tip. Pushes keep github.event.before. A failed fetch is a failure.
+          if [ -n "$PUBLICATION_BASE_REF" ]; then
+            git fetch --no-tags origin "$PUBLICATION_TARGET"
+            DEST=$(git rev-parse "refs/remotes/origin/$PUBLICATION_TARGET")
+            if git merge-base --is-ancestor "$PUBLICATION_BEFORE" "$DEST"; then
+              PUBLICATION_BEFORE=$DEST
+            fi
           fi
           python3 scripts/check_publication.py \
             --target "$PUBLICATION_TARGET" \
@@ -136,6 +149,26 @@ jobs:
         run: |
           python3 -I research_notes/f2020-bet-reconstruction-2026-11-22/tests/test_reconstruct.py
           python3 -I research_notes/f2020-bet-reconstruction-2026-11-22/verify.py
+      - name: Run the frozen ledger benchmark again on the held-out accounts offline
+        run: |
+          python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py
+          python3 -I investigations/ledger-benchmark-20261128/scripts/coverage.py
+      - name: Recompute the verdicts of the capability study from its evidence table offline
+        run: python3 -I investigations/capability-matrix-20261127/scripts/verify.py
+      - name: Recheck the toolkit validation notes offline (roles, recycled funds, a keyless run, cash reconciliation, deposit addresses, co-timing controls)
+        run: |
+          python3 -B research_notes/toolkit-validation-20261129/roles/verify.py
+          python3 -B research_notes/toolkit-validation-20261129/recycling/verify.py
+          python3 -B research_notes/toolkit-validation-20261129/keyless/verify.py
+          python3 -B research_notes/toolkit-validation-20261129/reconciliation/verify.py
+          python3 -B research_notes/toolkit-validation-20261129/deposit_addresses/verify.py
+          python3 -B research_notes/toolkit-validation-20261129/false_positives/verify.py
+      - name: Test the register of this repository's own corrections
+        run: python3 -B scripts/test_corrections.py
+      - name: Test the architecture document against the tree and the footprint bounds
+        run: |
+          python3 -B scripts/test_architecture_doc.py
+          python3 -B scripts/test_measure_footprint.py
       - name: Test central utilities
         run: |
           python3 scripts/test_phi.py

@@ -1,0 +1,789 @@
+{
+ "amendment": "002-20261127.md",
+ "exploratory": true,
+ "snapshots": {
+  "baseline": {
+   "category_scores": {
+    "C01": 3.4,
+    "C02": 3.0,
+    "C03": 3.25,
+    "C04": 4.0,
+    "C05": 3.25,
+    "C06": 2.5,
+    "C07": 3.0,
+    "C08": 3.0,
+    "C09": 2.6,
+    "C10": 2.6,
+    "C11": 2.75,
+    "C12": 2.6667,
+    "C13": 2.75,
+    "C14": 2.75,
+    "C15": 3.0,
+    "C16": 2.8,
+    "C17": 2.5,
+    "C18": 2.2,
+    "C19": 3.0,
+    "C20": 2.75,
+    "C21": 2.75,
+    "C22": 3.25,
+    "C23": 2.5,
+    "C24": 3.0,
+    "C25": 2.25,
+    "C26": 1.5,
+    "C27": 2.25,
+    "C28": 2.4
+   },
+   "leave_one_category_out": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 1,
+    "C04": 1,
+    "C05": 1,
+    "C06": 1,
+    "C07": 1,
+    "C08": 1,
+    "C09": 1,
+    "C10": 1,
+    "C11": 1,
+    "C12": 1,
+    "C13": 1,
+    "C14": 1,
+    "C15": 1,
+    "C16": 1,
+    "C17": 1,
+    "C18": 1,
+    "C19": 1,
+    "C20": 1,
+    "C21": 1,
+    "C22": 1,
+    "C23": 1,
+    "C24": 1,
+    "C25": 1,
+    "C26": 1,
+    "C27": 1,
+    "C28": 1
+   },
+   "readings": {
+    "as_scored": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C06",
+      "C10",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C23",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 11,
+     "rank_of_self": 1,
+     "self_overall": 2.7738,
+     "systems": 48,
+     "top5": [
+      {
+       "overall": 1.6357,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.5131,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.4202,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.347,
+       "system": "samwill89/polysim-open"
+      },
+      {
+       "overall": 1.3196,
+       "system": "ts7832/whalescan"
+      }
+     ]
+    },
+    "ceiling": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 1,
+     "rank_of_self": 1,
+     "self_overall": 2.7738,
+     "systems": 414,
+     "top5": [
+      {
+       "overall": 1.8518,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.7875,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.7464,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.5714,
+       "system": "yasithdsl/polymarket-surveillance"
+      },
+      {
+       "overall": 1.5714,
+       "system": "skyphose/trading-bots-public"
+      }
+     ]
+    },
+    "optimistic": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C02",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 5,
+     "rank_of_self": 1,
+     "self_overall": 2.7738,
+     "systems": 414,
+     "top5": [
+      {
+       "overall": 1.8518,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.7875,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.7464,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.5321,
+       "system": "samwill89/polysim-open"
+      },
+      {
+       "overall": 1.5018,
+       "system": "ts7832/whalescan"
+      }
+     ]
+    }
+   },
+   "weights": {
+    "equal_per_category": {
+     "best_rival": [
+      1.6357,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 2.7738
+    },
+    "equal_per_sub_capability": {
+     "best_rival": [
+      1.6777,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 2.7769
+    },
+    "investigation_categories_twice": {
+     "best_rival": [
+      1.5651,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 2.8531
+    },
+    "random_10000": {
+     "median_rank": 1,
+     "share_first": 1.0,
+     "worst_rank": 1
+    }
+   }
+  },
+  "final": {
+   "category_scores": {
+    "C01": 3.4,
+    "C02": 3.0,
+    "C03": 3.25,
+    "C04": 4.0,
+    "C05": 3.25,
+    "C06": 2.75,
+    "C07": 3.0,
+    "C08": 3.0,
+    "C09": 3.0,
+    "C10": 3.0,
+    "C11": 2.75,
+    "C12": 2.6667,
+    "C13": 2.75,
+    "C14": 2.75,
+    "C15": 3.0,
+    "C16": 2.8,
+    "C17": 2.5,
+    "C18": 2.6,
+    "C19": 3.0,
+    "C20": 2.75,
+    "C21": 2.75,
+    "C22": 3.25,
+    "C23": 2.5,
+    "C24": 3.0,
+    "C25": 2.75,
+    "C26": 3.0,
+    "C27": 3.0,
+    "C28": 2.6
+   },
+   "leave_one_category_out": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 1,
+    "C04": 1,
+    "C05": 1,
+    "C06": 1,
+    "C07": 1,
+    "C08": 1,
+    "C09": 1,
+    "C10": 1,
+    "C11": 1,
+    "C12": 1,
+    "C13": 1,
+    "C14": 1,
+    "C15": 1,
+    "C16": 1,
+    "C17": 1,
+    "C18": 1,
+    "C19": 1,
+    "C20": 1,
+    "C21": 1,
+    "C22": 1,
+    "C23": 1,
+    "C24": 1,
+    "C25": 1,
+    "C26": 1,
+    "C27": 1,
+    "C28": 1
+   },
+   "readings": {
+    "as_scored": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C06",
+      "C10",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C23",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 11,
+     "rank_of_self": 1,
+     "self_overall": 2.931,
+     "systems": 48,
+     "top5": [
+      {
+       "overall": 1.6357,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.5131,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.4202,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.347,
+       "system": "samwill89/polysim-open"
+      },
+      {
+       "overall": 1.3196,
+       "system": "ts7832/whalescan"
+      }
+     ]
+    },
+    "ceiling": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 1,
+     "rank_of_self": 1,
+     "self_overall": 2.931,
+     "systems": 414,
+     "top5": [
+      {
+       "overall": 1.8518,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.7875,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.7464,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.5714,
+       "system": "yasithdsl/polymarket-surveillance"
+      },
+      {
+       "overall": 1.5714,
+       "system": "skyphose/trading-bots-public"
+      }
+     ]
+    },
+    "optimistic": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C02",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 5,
+     "rank_of_self": 1,
+     "self_overall": 2.931,
+     "systems": 414,
+     "top5": [
+      {
+       "overall": 1.8518,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.7875,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.7464,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.5321,
+       "system": "samwill89/polysim-open"
+      },
+      {
+       "overall": 1.5018,
+       "system": "ts7832/whalescan"
+      }
+     ]
+    }
+   },
+   "weights": {
+    "equal_per_category": {
+     "best_rival": [
+      1.6357,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 2.931
+    },
+    "equal_per_sub_capability": {
+     "best_rival": [
+      1.6777,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 2.9339
+    },
+    "investigation_categories_twice": {
+     "best_rival": [
+      1.5651,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 2.9798
+    },
+    "random_10000": {
+     "median_rank": 1,
+     "share_first": 1.0,
+     "worst_rank": 1
+    }
+   }
+  },
+  "head": {
+   "category_scores": {
+    "C01": 3.2,
+    "C02": 3.0,
+    "C03": 3.25,
+    "C04": 4.0,
+    "C05": 3.25,
+    "C06": 2.75,
+    "C07": 3.0,
+    "C08": 3.0,
+    "C09": 3.0,
+    "C10": 2.8,
+    "C11": 3.25,
+    "C12": 3.0,
+    "C13": 2.75,
+    "C14": 3.0,
+    "C15": 3.0,
+    "C16": 3.0,
+    "C17": 3.0,
+    "C18": 2.6,
+    "C19": 3.0,
+    "C20": 2.75,
+    "C21": 3.0,
+    "C22": 3.25,
+    "C23": 3.0,
+    "C24": 2.8,
+    "C25": 3.0,
+    "C26": 3.0,
+    "C27": 3.0,
+    "C28": 2.6
+   },
+   "leave_one_category_out": {
+    "C01": 1,
+    "C02": 1,
+    "C03": 1,
+    "C04": 1,
+    "C05": 1,
+    "C06": 1,
+    "C07": 1,
+    "C08": 1,
+    "C09": 1,
+    "C10": 1,
+    "C11": 1,
+    "C12": 1,
+    "C13": 1,
+    "C14": 1,
+    "C15": 1,
+    "C16": 1,
+    "C17": 1,
+    "C18": 1,
+    "C19": 1,
+    "C20": 1,
+    "C21": 1,
+    "C22": 1,
+    "C23": 1,
+    "C24": 1,
+    "C25": 1,
+    "C26": 1,
+    "C27": 1,
+    "C28": 1
+   },
+   "readings": {
+    "as_scored": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C06",
+      "C10",
+      "C13",
+      "C14",
+      "C15",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 13,
+     "rank_of_self": 1,
+     "self_overall": 3.0089,
+     "systems": 48,
+     "top5": [
+      {
+       "overall": 1.6357,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.5131,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.4202,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.347,
+       "system": "samwill89/polysim-open"
+      },
+      {
+       "overall": 1.3196,
+       "system": "ts7832/whalescan"
+      }
+     ]
+    },
+    "ceiling": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 1,
+     "rank_of_self": 1,
+     "self_overall": 3.0089,
+     "systems": 414,
+     "top5": [
+      {
+       "overall": 1.8518,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.7875,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.7464,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.5714,
+       "system": "yasithdsl/polymarket-surveillance"
+      },
+      {
+       "overall": 1.5714,
+       "system": "skyphose/trading-bots-public"
+      }
+     ]
+    },
+    "optimistic": {
+     "categories_where_a_rival_is_at_or_above_self": [
+      "C02",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C12",
+      "C13",
+      "C14",
+      "C15",
+      "C16",
+      "C17",
+      "C18",
+      "C19",
+      "C20",
+      "C21",
+      "C23",
+      "C24",
+      "C25",
+      "C26",
+      "C27",
+      "C28"
+     ],
+     "categories_where_self_leads_by_0.25": 5,
+     "rank_of_self": 1,
+     "self_overall": 3.0089,
+     "systems": 414,
+     "top5": [
+      {
+       "overall": 1.8518,
+       "system": "21tstrow/polymarket-btc-manipulation-research"
+      },
+      {
+       "overall": 1.7875,
+       "system": "eslam-aboutaleb/polymarket-ai-trading"
+      },
+      {
+       "overall": 1.7464,
+       "system": "iwdissi-rl/Polymarket-Copytrade"
+      },
+      {
+       "overall": 1.5321,
+       "system": "samwill89/polysim-open"
+      },
+      {
+       "overall": 1.5018,
+       "system": "ts7832/whalescan"
+      }
+     ]
+    }
+   },
+   "weights": {
+    "equal_per_category": {
+     "best_rival": [
+      1.6357,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 3.0089
+    },
+    "equal_per_sub_capability": {
+     "best_rival": [
+      1.6777,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 3.0
+    },
+    "investigation_categories_twice": {
+     "best_rival": [
+      1.5651,
+      "eslam-aboutaleb/polymarket-ai-trading"
+     ],
+     "rank_of_self": 1,
+     "self_overall": 3.0349
+    },
+    "random_10000": {
+     "median_rank": 1,
+     "share_first": 1.0,
+     "worst_rank": 1
+    }
+   }
+  }
+ },
+ "systems_at_screen_level": 366,
+ "systems_ranked_overall": 47,
+ "unread_systems_claiming_each_category": {
+  "C01": 46,
+  "C02": 22,
+  "C03": 3,
+  "C04": 1,
+  "C05": 0,
+  "C06": 4,
+  "C07": 28,
+  "C08": 66,
+  "C09": 32,
+  "C10": 111,
+  "C11": 185,
+  "C12": 25,
+  "C13": 196,
+  "C14": 71,
+  "C15": 28,
+  "C16": 229,
+  "C17": 53,
+  "C18": 13,
+  "C19": 52,
+  "C20": 23,
+  "C21": 32,
+  "C22": 27,
+  "C23": 56,
+  "C24": 347,
+  "C25": 274,
+  "C26": 113,
+  "C27": 158,
+  "C28": 171
+ }
+}

@@ -7,6 +7,7 @@ create table if not exists checkpoints(key text primary key, value text, updated
 create table if not exists markets(condition_id text primary key, event_slug text, title text, tags text, neg_risk integer,
   yes_token text, no_token text, end_ts integer, closed integer, updated real);
 create table if not exists tokens(token_id text primary key, condition_id text, outcome text);
+create index if not exists tokens_condition on tokens(condition_id);
 create table if not exists fills(tx text, log_index integer, block integer, ts integer, source text, wallet text, counterparty text,
   token_id text, side text, shares real, cash real, price real, seen real, primary key(tx, log_index));
 create index if not exists fills_token_ts on fills(token_id, ts);
@@ -19,7 +20,9 @@ create index if not exists funding_payer on funding(payer);
 create index if not exists funding_proxy on funding(proxy, ts);
 create table if not exists owners(proxy text primary key, owners text, fetched real);
 create table if not exists candidates(condition_id text, side text, first_seen integer, state text, note text, primary key(condition_id, side));
+create index if not exists candidates_state on candidates(state, first_seen);
 create table if not exists alerts(id text primary key, t_alert integer, created real, condition_id text, side text, level text, body text);
+create index if not exists alerts_t on alerts(t_alert);
 create table if not exists ws_trades(token_id text, ts_ms integer, price real, size real, side text, tx text, seen real,
   primary key(token_id, ts_ms, tx));
 create table if not exists journal(seq integer primary key autoincrement, t real, kind text, body text, prev text, hash text);

@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Verify the frozen evidence and byte-identical offline outputs
@@ -36,7 +36,7 @@ jobs:
       group: weekly-funding-capture
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Select the last closed UTC week
@@ -63,7 +63,7 @@ jobs:
           python3 -m weekly_funding.refresh --week "$FUNDING_WEEK" --dest "$RUNNER_TEMP/funding" "${extra[@]}"
       - name: Retain evidence, coverage and results including partial captures
         if: always() && env.FUNDING_WEEK != ''
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: funding-${{ env.FUNDING_WEEK }}
           path: |

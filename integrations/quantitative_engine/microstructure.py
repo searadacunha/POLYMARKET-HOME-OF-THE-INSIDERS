@@ -139,3 +139,50 @@ def score_events(events: list[dict]) -> list[dict]:
             "chain_receipt_checked": False,
         })
     return scored
+
+
+def book_integrity(events: list[dict]) -> dict:
+    """What score_events leaves out without saying so, counted.
+
+    Per asset: the books kept, the books refused because the best bid is at or above the best ask (crossed or locked),
+    the books with one side empty and the quotes refused for the same reason. Per print: the time of the book it is
+    scored on, the age of that book, and how many refused books arrived after it. score_events is unchanged: its
+    output is archived and re-derived byte for byte.
+    """
+    kept, refused, assets, prints = {}, {}, {}, []
+    for event in events:
+        kind, asset = event["kind"], event["asset"]
+        counts = assets.setdefault(asset, {"books_kept": 0, "books_crossed_or_locked": 0, "books_one_sided": 0, "quotes_refused": 0})
+        if kind == "BOOK":
+            bids = [price for price, size in event.get("bids") or () if size > 0]
+            asks = [price for price, size in event.get("asks") or () if size > 0]
+            stamp = (event["ts"], event["ordinal"])
+            if not bids or not asks:
+                counts["books_one_sided"] += 1
+            elif max(bids) >= min(asks):
+                counts["books_crossed_or_locked"] += 1
+                refused.setdefault(asset, []).append(stamp)
+            else:
+                counts["books_kept"] += 1
+                kept.setdefault(asset, []).append(stamp)
+        elif kind == "QUOTE":
+            bid, ask = event.get("best_bid"), event.get("best_ask")
+            if type(bid) is not int or type(ask) is not int or bid >= ask:
+                counts["quotes_refused"] += 1
+        elif kind == "PRINT":
+            prints.append(event)
+        else:
+            raise ValueError(f"unknown event kind {kind}")
+    for stamps in list(kept.values()) + list(refused.values()):
+        stamps.sort()
+    rows = []
+    for event in sorted(prints, key=lambda e: (e["ts"], e["ordinal"], e.get("tx") or "")):
+        asset, stamp = event["asset"], (event["ts"], event["ordinal"])
+        books = kept.get(asset) or []
+        position = bisect.bisect_left(books, stamp)
+        used = books[position - 1] if position else None
+        later = refused.get(asset) or []
+        since = bisect.bisect_left(later, stamp) - (bisect.bisect_right(later, used) if used else 0)
+        rows.append({"tx": event.get("tx"), "asset": asset, "ts": event["ts"], "book_ts": used[0] if used else None,
+                     "book_age_ms": event["ts"] - used[0] if used else None, "refused_books_since_that_book": since})
+    return {"assets": assets, "prints": rows}
