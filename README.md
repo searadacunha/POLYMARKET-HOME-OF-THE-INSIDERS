@@ -4,28 +4,6 @@
 
 **For investigative teams:** [Research portfolio](INDUSTRY_RESEARCH_PORTFOLIO.md) · [Forensic casebook](FORENSIC_CASEBOOK.md) · [Financial evidence](VERIFIED_FINANCIAL_FINDINGS.md) · [Predictive-signal results](EDGE_VERDICT.md)
 
-The project title is editorial. The record below reconstructs transactions. It does not name an insider.
-
-## For recruiters (2-minute read)
-
-I reconstruct how selected Polymarket accounts were funded, how their positions were built, and where the payouts went. The work is cross-chain funding and cash-out reconstruction, point-in-time replays of archived market history, and Python that re-checks the archived evidence in CI. The same method is what a payment investigation needs when a shared deposit address has to stay distinct from a demonstrated counterparty.
-
-On commit [`fe4eae3`](https://github.com/searadacunha/Polymarket-Home-of-the-Insiders/commit/fe4eae3f114317074f9d4e7ea0679bb67993ec54), [repository integrity](https://github.com/searadacunha/Polymarket-Home-of-the-Insiders/actions/runs/46319388832) recorded **467 tests across 17 suites** on Linux, and the same check list completed on macOS. [phi-forensics](https://github.com/searadacunha/Polymarket-Home-of-the-Insiders/actions/runs/46319388841) recorded **335 tests**, repeated on Ubuntu 3.11, 3.12 and 3.13 and on macOS 3.12. The published SQL is portable table schemas that SQLite and PostgreSQL both run ([registry](integrations/phi_registry/README.md)). DuckDB is the local reader for Parquet files. [`phi_forensics`](phi_forensics/README.md) is a read-only toolkit, on the command line and as an MCP server, over these archives. A strict point-in-time replay of one case is the [Nobel 2025 replay](research_notes/nobel-strict-replay-2026-11-20/README.md).
-
-| What was reconstructed | Record | Evidence |
-|---|---|---|
-| Iran markets, February 2026 | **38** trading proxies, **36** created 22–25 February. A common Polygon recipient received and swept **1,984,038.17 USDC/USDC.e**. The records are payment paths to an exchange-like deposit address. | [Proof-tier audit](research_notes/g38-proof-tier-audit-2026-11-08/REPORT.md) |
-| Eight accounts | Transaction links across Polygon, Ethereum and TRON. | [Maduro / Iran findings](investigations/maduro-iran/FINDINGS.md) |
-| Shared cash-out | One Ethereum address received Relay payouts from Venezuela positions and from an Iran position. | [Withdrawal evidence](research_notes/x-history-2026-11-06/verification/REPORT.md) |
-| Ethereum → Relay → Monad | The route is reconstructed from receipts on both chains. | [Relay follow-up](research_notes/relay-followup-2026-11-04/REPORT.md) |
-| Ledger benchmark | On **93** held-out accounts, **47,503 of 47,504** resolved pairs within one cent. Frozen verdict `EXACT_MODE_VALIDATED_OUT_OF_SAMPLE`, an acceptance check on one cohort. | [Benchmark findings](investigations/ledger-benchmark-20261128/FINDINGS.md) |
-
-Trading PnL figures in this README are results of the investigated third-party accounts. They are not the author's trading results. The cohorts are separate accounting windows, and their amounts are not one combined total.
-
-Coinbase labels on gas funders and payout destinations are labels on those addresses. They do not establish one verified customer account. Common beneficial ownership of the 38 proxies is not established. Access to non-public information is not established. The fresh-wallet study records H1 as **NOT_OBSERVED** after **966** completed funding traces, with 0 errors. [Fresh-wallet findings](investigations/fresh-wallet-clusters/FINDINGS.md)
-
-The frozen alert-following test is **+3.5 points** over the price, **p = 0.33** (n = 45). The standing verdict is **`NO_EDGE_VALIDATED`**. [EDGE_VERDICT.md](EDGE_VERDICT.md)
-
 On Polymarket, people bet on real-world events.
 
 A president losing power. A military strike. A football award.
@@ -177,8 +155,6 @@ Two days earlier, a public post highlighted a large position held by `Thin-Discl
 I wanted to trace the money behind the accounts attracting attention.
 
 ## Eleven accounts identified
-
-In this repository, "identified" means eleven Polymarket accounts associated with the public reporting: displayed positions matched to wallets, and funding traced where the transactions support it. The [wallet inventory](investigations/ballon-dor-wallets/sources/reports/inventaire_adresses.md) states the limit of that match. A label linked to a wallet does not name the person who controls it. Eleven labels do not imply eleven people, or one person. Whether one funder or one owner links all eleven remains unresolved. [Flow-trace findings](investigations/ballon-dor-flow-trace/FINDINGS.md)
 
 Starting from the publicly reported positions, I reconstructed the underlying Polymarket activity.
 
