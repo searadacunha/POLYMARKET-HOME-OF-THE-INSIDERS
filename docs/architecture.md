@@ -34,6 +34,7 @@ described here, or when this page names a path that does not exist.
 | `phi_forensics/ledger.py` | Positions and P&L rebuilt from activity rows, with exact integer amounts; optionally the amounts of the chain logs instead of the API's. |
 | `phi_forensics/reconcile.py` | Cash flows of one wallet set next to its trading result: two exact identities (cash and result), with residuals split into named parts and nothing forced to close. |
 | `phi_forensics/funding.py` | Deposits and withdrawals that are not trading legs, each counterparty classified as of the block of the payment, and bounded hop-by-hop traces upstream or downstream. |
+| `phi_forensics/identity.py` | Canonical form of an address or 0x-hex id for joins: 0x-hex is lowercased; Base58 (Solana and similar) is left unchanged, so two strings that differ only by case do not merge. |
 | `phi_forensics/addresses.py` | Whether an address behaves as a single-customer deposit address or as a shared collector or hot wallet, from transfer rows only, with no network and no label. |
 | `phi_forensics/cluster.py` | Links between wallets in four grades (common control, financial relation, probable coordination, not a link) and the clusters the joining grades form. |
 | `phi_forensics/compare.py` | Market overlap and co-timing of a few wallets, against the null model of `integrations/forensic-intelligence/temporal.py`. |
