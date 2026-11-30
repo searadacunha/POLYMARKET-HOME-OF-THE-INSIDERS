@@ -1,0 +1,224 @@
+{
+ "rows": [
+  {
+   "sub": "C16c",
+   "text": "Measures alert latency.",
+   "candidate_evidence": [
+    {
+     "path": "monitoring/tests/test_radar.py",
+     "lines": "69"
+    },
+    {
+     "path": "monitoring/phi_engine/report.py",
+     "lines": "111"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/data/live_run_20261114_run5.json",
+     "lines": "1"
+    },
+    {
+     "path": "monitoring/radar/record.py",
+     "lines": "115"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/scripts/summarize_live_run.py",
+     "lines": "31-39"
+    },
+    {
+     "path": "monitoring/livecollect/__main__.py",
+     "lines": "240-248"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/LIVE_RUN.md",
+     "lines": "21-25"
+    }
+   ]
+  },
+  {
+   "sub": "C20d",
+   "text": "Publishes retractions or corrections of its own earlier false positives.",
+   "candidate_evidence": [
+    {
+     "path": "investigations/ballon-dor-wallets/FINDINGS.md",
+     "lines": "143"
+    },
+    {
+     "path": "research_notes/kpmg-statistical-correction-2026-11-10/REPORT.md",
+     "lines": "1-30"
+    },
+    {
+     "path": "investigations/data-completion-20261123/FINDINGS.md",
+     "lines": "12-16"
+    },
+    {
+     "path": "research_notes/iran-cluster-e-erratum-2026-11-06/verify.py",
+     "lines": "1-60"
+    },
+    {
+     "path": "research_notes/iran-cluster-e-erratum-2026-11-06/REPORT.md",
+     "lines": "1-5"
+    },
+    {
+     "path": "MASTER_REPORT.md",
+     "lines": "364-372"
+    },
+    {
+     "path": "research_notes/kpmg-statistical-correction-2026-11-10/test_verify.py",
+     "lines": "25-60"
+    },
+    {
+     "path": "research_notes/kpmg-statistical-correction-2026-11-10/test_verify.py",
+     "lines": ""
+    }
+   ]
+  },
+  {
+   "sub": "C23b",
+   "text": "Uses efficient storage or indexing (columnar files, SQL indexes or similar).",
+   "candidate_evidence": [
+    {
+     "path": "monitoring/phi_monitor/store.py",
+     "lines": "12-19"
+    },
+    {
+     "path": "integrations/phi_registry/phi_registry.py",
+     "lines": "56-67"
+    },
+    {
+     "path": "investigations/polysentinel/sources/polysentinel/db.py",
+     "lines": "21-28"
+    },
+    {
+     "path": "investigations/data-completion-20261123/verify.py",
+     "lines": "34,106-117"
+    },
+    {
+     "path": "integrations/phi_registry/tests/test_registry.py",
+     "lines": "47-58"
+    },
+    {
+     "path": "investigations/polysentinel/sources/studies/signal_engine_eval_20261101/code/vendor_engine/signal_engine/store.py",
+     "lines": "9-19"
+    },
+    {
+     "path": "integrations/phi_registry/supabase/migrations/20261118000100_registry_core.sql",
+     "lines": "36"
+    },
+    {
+     "path": "integrations/phi_registry/tests/test_registry.py",
+     "lines": ""
+    }
+   ]
+  },
+  {
+   "sub": "C24b",
+   "text": "Describes the architecture.",
+   "candidate_evidence": [
+    {
+     "path": "integrations/forensic-intelligence/tests/test_pipeline_manifest.py",
+     "lines": ""
+    },
+    {
+     "path": "integrations/forensic-intelligence/PIPELINE.md",
+     "lines": "1-38"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "31-37, 60-71"
+    },
+    {
+     "path": "integrations/forensic-intelligence/tests/test_pipeline_manifest.py",
+     "lines": "15-33"
+    },
+    {
+     "path": "integrations/forensic-intelligence/FORENSIC_ARCHITECTURE.md",
+     "lines": "1-12"
+    },
+    {
+     "path": "docs/mcp.md",
+     "lines": "1-5"
+    },
+    {
+     "path": "integrations/forensic-intelligence/FORENSIC_ARCHITECTURE.md",
+     "lines": ""
+    }
+   ]
+  },
+  {
+   "sub": "C24e",
+   "text": "Provides worked examples or case studies.",
+   "candidate_evidence": [
+    {
+     "path": "FORENSIC_CASEBOOK.md",
+     "lines": ""
+    },
+    {
+     "path": "case/manifest.jsonl",
+     "lines": ""
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/REPORT.md",
+     "lines": "1-12"
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/verify.py",
+     "lines": ""
+    },
+    {
+     "path": ".github/workflows/viewer-image.yml",
+     "lines": "22-23"
+    },
+    {
+     "path": "docs/visualisation.md",
+     "lines": "97-112"
+    },
+    {
+     "path": "docs/examples/build_nobel_funding_example.py",
+     "lines": ""
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/verify.py",
+     "lines": "82-200"
+    },
+    {
+     "path": "FORENSIC_CASEBOOK.md",
+     "lines": "20-107"
+    }
+   ]
+  },
+  {
+   "sub": "C25b",
+   "text": "Works without paid credentials for its core function.",
+   "candidate_evidence": [
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "12-178"
+    },
+    {
+     "path": "monitoring/phi_monitor/net.py",
+     "lines": "1"
+    },
+    {
+     "path": "research_notes/nobel-funder-exit-2026-11-20/REPORT.md",
+     "lines": "3"
+    },
+    {
+     "path": ".github/workflows/weekly-funding.yml",
+     "lines": "46-63"
+    },
+    {
+     "path": "monitoring/phi_monitor/net.py",
+     "lines": "1-10"
+    },
+    {
+     "path": "phi_forensics/README.md",
+     "lines": "31-37"
+    },
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "1-9, 21-24"
+    }
+   ]
+  }
+ ]
+}

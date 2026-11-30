@@ -111,9 +111,32 @@ def _compare(reader, wallets):
 
 
 BEHAVIOUR_MARKETS, BEHAVIOUR_BUYS = 800, 5000
+ROLE_FILLS, REFERENCE_ROWS = 50_000, 20_000  # rows read per list of fills, and per reference wallet
 
 
-def _behaviour(reader, wallet):
+def _roles(reader, wallet):
+    every = reader.trades(wallet=wallet, max_rows=ROLE_FILLS)
+    rows, complete, _ = reader.pages("trades", {"user": wallet.lower()}, ROLE_FILLS)  # the default request returns taker fills only
+    return behaviour.roles({"rows": rows, "complete": complete}, every)
+
+
+def _standing(reader, wallet, profile, reference):
+    reference = [w.lower() for w in reference]
+    if wallet.lower() in reference or len(set(reference)) != len(reference):
+        raise ToolError("reference_wallets must be distinct and must not contain the wallet")
+    profiles, empty, cut = [], [], []
+    for other in reference:
+        read = reader.activity(other, max_rows=REFERENCE_ROWS)
+        if not read["rows"] or not read["complete"]:
+            (cut if read["rows"] else empty).append(other)
+            continue
+        profiles.append(behaviour.profile(read["rows"]))
+    answer = behaviour.standing(profile, profiles)
+    answer["left_out"] = {"no_activity": empty, f"activity_over_{REFERENCE_ROWS}_rows": cut}
+    return answer
+
+
+def _behaviour(reader, wallet, roles=False, reference_wallets=()):
     rows = reader.activity(wallet)["rows"]
     if not rows:
         raise ToolError("this wallet has no activity row")
@@ -121,10 +144,15 @@ def _behaviour(reader, wallet):
     quotes, _ = investigate.catalogue_prices(reader, markets[:BEHAVIOUR_MARKETS])
     resolved = {c: {"prices": q["prices"], "source": "RESOLUTION_PAYOUT"} for c, q in quotes.items() if q["source"].startswith("RESOLUTION")}
     buys = [r for r in rows if r.get("type") == "TRADE" and r.get("side") == "BUY"]
-    return {"wallet": wallet.lower(), "profile": behaviour.profile(rows, resolved), "changes": behaviour.changes(buys[-BEHAVIOUR_BUYS:]),
-            "limits": [f"the track record uses the first {BEHAVIOUR_MARKETS} markets of the wallet" if len(markets) > BEHAVIOUR_MARKETS else
-                       "the track record uses every market of the wallet that the catalogue reports as resolved",
-                       f"the change test reads the last {BEHAVIOUR_BUYS} buys" if len(buys) > BEHAVIOUR_BUYS else "the change test reads every buy"]}
+    answer = {"wallet": wallet.lower(), "profile": behaviour.profile(rows, resolved), "changes": behaviour.changes(buys[-BEHAVIOUR_BUYS:]),
+              "limits": [f"the track record uses the first {BEHAVIOUR_MARKETS} markets of the wallet" if len(markets) > BEHAVIOUR_MARKETS else
+                         "the track record uses every market of the wallet that the catalogue reports as resolved",
+                         f"the change test reads the last {BEHAVIOUR_BUYS} buys" if len(buys) > BEHAVIOUR_BUYS else "the change test reads every buy"]}
+    if roles:
+        answer["roles"] = _roles(reader, wallet)
+    if reference_wallets:
+        answer["standing"] = _standing(reader, wallet, answer["profile"], reference_wallets)
+    return answer
 
 
 def _root():
@@ -207,8 +235,14 @@ def tools():
              _with_provenance(_compare), {"wallets": {"type": "array", "items": ADDRESS, "minItems": 2, "maxItems": 10}}, ["wallets"],
              "Compare traders"),
         Tool("profile_behaviour", "How a wallet trades: sizes, prices paid, hours, holding time, concentration, an exact test of its record "
-             "against the prices it paid (with the selection caveats), and whether its stakes, rhythm or prices changed over time.",
-             _with_provenance(_behaviour), {"wallet": ADDRESS}, ["wallet"], "Profile trading behaviour"),
+             "against the prices it paid (with the selection caveats), and whether its stakes, rhythm or prices changed over time. "
+             "roles=true adds its taker and maker fills and the maker share; reference_wallets adds the exact rank of each profile "
+             "feature among those wallets (no percentile under 20).",
+             _with_provenance(_behaviour),
+             {"wallet": ADDRESS, "roles": {"type": "boolean", "description": "Also read the fills, taker-only and with maker fills."},
+              "reference_wallets": {"type": "array", "items": ADDRESS, "minItems": 1, "maxItems": 50,
+                                    "description": "Wallets whose profiles form the reference population."}},
+             ["wallet"], "Profile trading behaviour"),
         Tool("list_investigations", "The investigations published in the repository: state and number of findings at each evidence level.",
              _with_provenance(_investigations), title="List investigations", open_world=False),
         Tool("search_findings", "Published findings with their evidence level, sources, method and limits. Levels: CONFIRMED, SUPPORTED, "

@@ -220,5 +220,29 @@ class Command(unittest.TestCase):
                 httpd.server_close()
 
 
+class SolanaMintKeys(unittest.TestCase):
+    """A Solana mint used as a graph token key stays case-sensitive."""
+
+    MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"  # archived USDC mint spelling
+
+    def test_mints_that_differ_only_by_case_stay_distinct_token_keys(self):
+        flipped = self.MINT.swapcase()
+        self.assertNotEqual(self.MINT, flipped)
+        rows = [
+            {"tx": "0x" + "a" * 64, "log_index": 0, "block": 1, "ts": 1_760_000_000,
+             "token": self.MINT, "amount_raw": 1_000_000, "from": KEY, "to": W[0]},
+            {"tx": "0x" + "b" * 64, "log_index": 1, "block": 2, "ts": 1_760_000_001,
+             "token": flipped, "amount_raw": 2_000_000, "from": KEY, "to": W[0]},
+        ]
+        from phi_forensics.viz import _edge
+        a, b = _edge(rows[0], {KEY, W[0]}), _edge(rows[1], {KEY, W[0]})
+        self.assertEqual(a["token"], self.MINT)
+        self.assertEqual(b["token"], flipped)
+        self.assertNotEqual(a["token"], b["token"])
+        # 0x-hex token contracts are still lowercased
+        evm = _edge(move(9, KEY, W[0], token="0x3C499c542CEF5E3811E1192CE70D8CC03D5C3359"), {KEY, W[0]})
+        self.assertEqual(evm["token"], USDC)
+
+
 if __name__ == "__main__":
     unittest.main()

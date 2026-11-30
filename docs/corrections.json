@@ -1,0 +1,664 @@
+{
+  "about": "Claims this repository published and later withdrew, corrected or narrowed itself. Third-party claims it refuted are not listed. scripts/test_corrections.py checks every entry against the files and the git history; docs/corrections.md is generated from this file by scripts/build_corrections.py.",
+  "corrections": [
+    {
+      "id": "C-001",
+      "title": "KPMG tail probabilities in the findings index",
+      "kind": "statistical error",
+      "claimed": {
+        "file": "VERIFIED_FINANCIAL_FINDINGS.md",
+        "quote": "**20 won** on the biggest-stake rule (p = 0.00116); **18 won** if any account's losing side counts (p = 0.040)",
+        "date": "2026-11-07",
+        "commit": "e9364c2"
+      },
+      "replaced_by": "Descriptive counts for each cohort (20 and 18 wins for the original 19 accounts, 20 and 17 for the expanded 22) and no tail probability: the original model reused the group's main-side price for a different, account-level event, and the cohort was selected for its record.",
+      "correction": {
+        "file": "research_notes/kpmg-statistical-correction-2026-11-10/REPORT.md",
+        "quote": "Reproducing those numbers does not validate them as tail probabilities for the stated event.",
+        "date": "2026-11-10",
+        "commit": "4bb7402"
+      },
+      "status": "replaced",
+      "marker": "The archived tails are therefore not presented here as calibrated evidence of inside information",
+      "findings": []
+    },
+    {
+      "id": "C-002",
+      "title": "KPMG tail probabilities in the 7 November replay",
+      "kind": "statistical error",
+      "claimed": {
+        "file": "research_notes/financial-links-replay-2026-11-07/REPORT.md",
+        "quote": "**Every-account rule: 18/21, p = 0.040.**",
+        "date": "2026-11-07",
+        "commit": "7df67b3"
+      },
+      "replaced_by": "The same correction as C-001. The 13 November audit lists these p-values as still printed after it (point M2).",
+      "correction": {
+        "file": "research_notes/kpmg-statistical-correction-2026-11-10/REPORT.md",
+        "quote": "Reproducing those numbers does not validate them as tail probabilities for the stated event.",
+        "date": "2026-11-10",
+        "commit": "4bb7402"
+      },
+      "also_in": [
+        {
+          "file": "AUDIT_20261113.md",
+          "quote": "| M2 | KPMG notes of 7 November | p-values of 0.00116 and 0.040 | Still printed after the correction of 10 November, which shows they are not an inference | no |"
+        }
+      ],
+      "status": "original not marked",
+      "marker": null,
+      "findings": []
+    },
+    {
+      "id": "C-003",
+      "title": "Iran cluster E: behaviour checks said to be independent of labels",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "research_notes/iran-cluster-e-network-2026-11-05/REPORT.md",
+        "quote": "The behaviour (gas from the exchange's funder, full sweeps to the exchange) is checked by `verify.py` independently of the labels.",
+        "date": "2026-11-05",
+        "commit": "f9ef4c1",
+        "date_quote": {
+          "file": "research_notes/iran-cluster-e-network-2026-11-05/REPORT.md",
+          "quote": "Date: 5 November 2026."
+        }
+      },
+      "replaced_by": "The checks of the Binance and Bybit deposit addresses also require the Blockscout tags of the gas funder and of every sweep recipient. What is checked without labels is the shape of the behaviour; the exchange names rest on one label source.",
+      "correction": {
+        "file": "research_notes/iran-cluster-e-erratum-2026-11-06/REPORT.md",
+        "quote": "That is not exact. The checks for the Binance and Bybit deposit addresses also require the Blockscout tags of the gas funder",
+        "date": "2026-11-06",
+        "commit": "f9ef4c1",
+        "date_quote": {
+          "file": "research_notes/iran-cluster-e-erratum-2026-11-06/REPORT.md",
+          "quote": "Date: 6 November 2026."
+        }
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": [],
+      "note": "Both notes entered the git history in the same commit, so their order rests on the dates they state."
+    },
+    {
+      "id": "C-004",
+      "title": "G38: all 38 payouts said to reach one Coinbase customer address, in the findings index",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "VERIFIED_FINANCIAL_FINDINGS.md",
+        "quote": "All 38 account payouts were reconstructed as reaching this **Coinbase-style customer deposit address** directly or through documented Relay delivery routes.",
+        "date": "2026-11-06",
+        "commit": "621cbd1"
+      },
+      "replaced_by": "32 direct Polygon transfers confirmed, 3 Polygon routes through Relay matched order by order, 1 Arbitrum payment with an unclassified next hop, 2 Base routes known from Relay records only; the common customer account and owner are unresolved.",
+      "correction": {
+        "file": "research_notes/g38-proof-tier-audit-2026-11-08/REPORT.md",
+        "quote": "The classification below supersedes any reading of \"38/38 reached the same Coinbase account\" as a confirmed ownership or exchange-credit claim.",
+        "date": "2026-11-08",
+        "commit": "8e6e943"
+      },
+      "status": "replaced",
+      "marker": "The common Coinbase customer-account and beneficial-owner hypotheses remain **UNRESOLVED**.",
+      "findings": []
+    },
+    {
+      "id": "C-005",
+      "title": "G38: all 38 payouts said to be credited to one Coinbase account, in the 6 November verification",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "research_notes/x-history-2026-11-06/verification/REPORT.md",
+        "quote": "\"All accounts belong to the same person\": SUPPORTED that all 38 payouts were credited to one Coinbase account; the person behind it is UNRESOLVED.",
+        "date": "2026-11-06",
+        "commit": "d9978b7"
+      },
+      "replaced_by": "The same proof tiers as C-004. The 13 November audit lists this sentence as stale (point M1).",
+      "correction": {
+        "file": "research_notes/g38-proof-tier-audit-2026-11-08/REPORT.md",
+        "quote": "The classification below supersedes any reading of \"38/38 reached the same Coinbase account\" as a confirmed ownership or exchange-credit claim.",
+        "date": "2026-11-08",
+        "commit": "8e6e943"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": []
+    },
+    {
+      "id": "C-006",
+      "title": "Nobel C7: \"after the public repricing\"",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "investigations/followup-20261113/FINDINGS.md",
+        "quote": "Seven of the eight accounts made their first Machado purchase after the public repricing from 0.037 at 22:30 to 0.390 at 23:00 UTC",
+        "date": "2026-11-13",
+        "commit": "d8189e8"
+      },
+      "replaced_by": "No trade and no price move precedes 6741: the first account of the same funder made the move, and the seven others followed a price it set.",
+      "correction": {
+        "file": "AUDIT_20261113.md",
+        "quote": "The word \"public\" misleads: no trade and no price move precedes 6741, and 6741 made the move (section 1).",
+        "date": "2026-11-13",
+        "commit": "0d63de7"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": [
+        {
+          "file": "investigations/followup-20261113/FINDINGS.md",
+          "id": "F-006",
+          "level": "CONFIRMED"
+        }
+      ],
+      "note": "research_notes/realtime-intelligence-2026-11-14/SIGNALS_REGISTER.md (A03) says \"Wording corrected\"; the finding still carries the old wording."
+    },
+    {
+      "id": "C-007",
+      "title": "Nobel C7: purchases of the eight accounts understated",
+      "kind": "wrong figure",
+      "claimed": {
+        "file": "investigations/followup-20261113/sources/reports/FOLLOWUP_REPORT.md",
+        "quote": "| 2025-10-10T03:29:19 at 0.677 | 25,496.43 | 99,007.52 |",
+        "date": "2026-11-13",
+        "commit": "d8189e8"
+      },
+      "replaced_by": "The data API returns taker rows only unless asked otherwise, so every purchase through a resting order was missing: 212,874.45 USD on the complete tape against 152,311.84 stated for the eight accounts (dirtycup: 68,373.81, not 25,496.43).",
+      "correction": {
+        "file": "AUDIT_20261113.md",
+        "quote": "| dirtycup | 25,496.43 | 68,373.81 |",
+        "date": "2026-11-13",
+        "commit": "0d63de7"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": [],
+      "note": "The same understated values are in investigations/followup-20261113/sources/data/nobel_accounts.csv, column nobel_buy_cost_before_0900_utc."
+    },
+    {
+      "id": "C-008",
+      "title": "Railgun exit: start time of the unshields",
+      "kind": "wrong figure",
+      "claimed": {
+        "file": "research_notes/financial-links-replay-2026-11-07/REPORT.md",
+        "quote": "On 16 Dec 2025, between 18:54 and 20:29 UTC, six fresh wallets",
+        "date": "2026-11-07",
+        "commit": "7df67b3"
+      },
+      "replaced_by": "The note's own table data/railgun_maduro_edges.csv dates the six unshields from 18:43:51 to 20:29:01 UTC.",
+      "correction": {
+        "file": "AUDIT_20261113.md",
+        "quote": "| M9 | `research_notes/financial-links-replay-2026-11-07/REPORT.md` line 68 | Railgun unshields \"between 18:54 and 20:29 UTC\" | `data/railgun_maduro_edges.csv`: 18:43:51 to 20:29:01 | yes |",
+        "date": "2026-11-13",
+        "commit": "0d63de7"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": []
+    },
+    {
+      "id": "C-009",
+      "title": "XFM collectors: accounts outside MSR's list",
+      "kind": "wrong figure",
+      "claimed": {
+        "file": "research_notes/financial-links-replay-2026-11-07/REPORT.md",
+        "quote": "19 of these 37 accounts are not among MSR's 18.",
+        "date": "2026-11-07",
+        "commit": "e9364c2"
+      },
+      "replaced_by": "The note's own table data/xfm_collectors.csv has 20 of the 37 accounts outside MSR's receipts.",
+      "correction": {
+        "file": "AUDIT_20261113.md",
+        "quote": "| M8 | same file, line 106 | \"19 of these 37 accounts are not among MSR's 18\" | `data/xfm_collectors.csv`: 20 | yes |",
+        "date": "2026-11-13",
+        "commit": "0d63de7"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": []
+    },
+    {
+      "id": "C-010",
+      "title": "KPMG intake: a Relay request id given as a Polygon withdrawal",
+      "kind": "wrong figure",
+      "claimed": {
+        "file": "research_notes/kpmg-election-integrity-2026-11-07/REPORT.md",
+        "quote": "The original withdrawal tx is `0xafed93e173e88e6b1be9f4990bc95770c473c978cd8c0eeb064a58552872e696`",
+        "date": "2026-11-07",
+        "commit": "c94c149"
+      },
+      "replaced_by": "0xafed93e1... is the Relay request id, the memo of a Solana payout; the Polygon withdrawal is 0xea5ae0d2...65c5.",
+      "correction": {
+        "file": "research_notes/financial-links-replay-2026-11-07/REPORT.md",
+        "quote": "is not a Polygon transaction. It is the Relay request id",
+        "date": "2026-11-07",
+        "commit": "7df67b3"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": [],
+      "note": "The intake repeated an identifier published by a third party; the replay names both."
+    },
+    {
+      "id": "C-011",
+      "title": "Frozen monitor: \"0 ignitions\" in the final report of the engine study",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "research_notes/forensic-engine-2026-11-13/RAPPORT_FINAL.md",
+        "quote": "Sur 381 marchés publics tirés dans un cadre de 3 600, graine 20261113, le moniteur figé produit 0 ignition.",
+        "date": "2026-11-13",
+        "commit": "609f456"
+      },
+      "replaced_by": "The zero reflects a 30-minute price grid that cannot meet the rule's 18 points in six hours; on 10-minute points the same rule finds an ignition in about one market in five.",
+      "correction": {
+        "file": "PATTERN_RESEARCH.md",
+        "quote": "the rule asks for 18 points in six hours and can never be met on that grid",
+        "date": "2026-11-14",
+        "commit": "5f17af6"
+      },
+      "also_in": [
+        {
+          "file": "research_notes/forensic-engine-2026-11-13/AVANTAGE.md",
+          "quote": "il ne valide pas une absence générale d'ignitions"
+        }
+      ],
+      "status": "original not marked",
+      "marker": null,
+      "findings": [],
+      "note": "RAPPORT_FINAL.md has a dated update at its top about other stale statements, not about this one. Its sentence links to AVANTAGE.md, which carries the precision (C-012)."
+    },
+    {
+      "id": "C-012",
+      "title": "Frozen monitor: \"0 of 381\" in the detection-advantage note",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "research_notes/forensic-engine-2026-11-13/AVANTAGE.md",
+        "quote": "Ignitions du moniteur figé sur la grille publique : **0 sur 381**",
+        "date": "2026-11-13",
+        "commit": "609f456"
+      },
+      "replaced_by": "As C-011, with a pointer to the later study on 10-minute series (NOT_SUPPORTED).",
+      "correction": {
+        "file": "PATTERN_RESEARCH.md",
+        "quote": "On 10-minute points the rule finds a price ignition in one market in five.",
+        "date": "2026-11-14",
+        "commit": "5f17af6"
+      },
+      "status": "marked",
+      "marker": "Le résultat zéro ignition sur 381 marchés reflète surtout l'insuffisance de la grille historique",
+      "findings": []
+    },
+    {
+      "id": "C-013",
+      "title": "Calibration after an ignition stated in general",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "PATTERN_RESEARCH.md",
+        "quote": "**The market is calibrated after an ignition.**",
+        "date": "2026-11-14",
+        "commit": "5f17af6"
+      },
+      "replaced_by": "The sample keeps the last 14 days of each market and is selected partly on the closing date, so the statement holds for this sample only.",
+      "correction": {
+        "file": "PATTERN_RESEARCH.md",
+        "quote": "\"the market is calibrated after an ignition\" holds for this sample, not in general.",
+        "date": "2026-11-14",
+        "commit": "e0b2f74"
+      },
+      "status": "marked",
+      "marker": "\"the market is calibrated after an ignition\" holds for this sample, not in general.",
+      "findings": [],
+      "note": "Marked further down the same file (Limits), not next to the sentence."
+    },
+    {
+      "id": "C-014",
+      "title": "Historical replay: \"conclusion unchanged\" for Nobel C7",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "research_notes/forensic-engine-2026-11-13/REJOU_HISTORIQUE.md",
+        "quote": "| C7 Nobel 2025 | non | non | non | inchangée |",
+        "date": "2026-11-13",
+        "commit": "af694da"
+      },
+      "replaced_by": "\"Unchanged\" covers only that limited review of two sources; PR #71 added intra-group trades, corrected purchases and a second funding group for C7.",
+      "correction": {
+        "file": "research_notes/forensic-engine-2026-11-13/REJOU_HISTORIQUE.md",
+        "quote": "Les « conclusions inchangées » ci-dessous désignent uniquement cette revue limitée des sources `poly_data` et PendulumFlow.",
+        "date": "2026-11-14",
+        "date_quote": {
+          "file": "research_notes/forensic-engine-2026-11-13/REJOU_HISTORIQUE.md",
+          "quote": "Erratum du 14 novembre 2026."
+        }
+      },
+      "status": "marked",
+      "marker": "Les « conclusions inchangées » ci-dessous désignent uniquement cette revue limitée",
+      "findings": []
+    },
+    {
+      "id": "C-015",
+      "title": "Ballon d'Or, version 1: no direct transfer between the eleven accounts",
+      "kind": "wrong figure",
+      "claimed": {
+        "file": "investigations/ballon-dor-wallets/sources/reports/rapport_final.md",
+        "quote": "0 transfert direct de fonds, 0 adresse partagée discriminante sur 55 paires",
+        "date": "2026-11-02T08:18Z",
+        "archive": {
+          "file": "investigations/ballon-dor-wallets/sources/archive/20261102_avant_amendement_audit/rapport_final.md",
+          "sha256": "de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0"
+        },
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+          "quote": "version 1 du 02/11 08:18 UTC, sha256 `de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0`"
+        }
+      },
+      "replaced_by": "One native ETH transfer from the key of brace227 to the key of kraben006 (about 5.53 USD): the first scan read neither native ETH nor the older history of the keys.",
+      "correction": {
+        "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+        "quote": "1 transfert natif direct, le seul entre ces deux clés sur Ethereum.",
+        "date": "2026-11-02T12:39Z",
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
+      },
+      "status": "replaced",
+      "marker": "Transfert natif direct brace227 vers kraben006, lu sur deux nœuds.",
+      "findings": [
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-005",
+          "level": "REFUTED"
+        },
+        {
+          "file": "investigations/ballon-dor-audit/FINDINGS.md",
+          "id": "F-002",
+          "level": "REFUTED"
+        }
+      ],
+      "note": "Version 1 was written outside the repository and imported with versions 2 and 3 on 2 November; its archive is the copy whose SHA-256 the amendment states."
+    },
+    {
+      "id": "C-016",
+      "title": "Ballon d'Or, version 1: KuCoin route more frequent among the named accounts",
+      "kind": "statistical error",
+      "claimed": {
+        "file": "investigations/ballon-dor-wallets/sources/reports/rapport_final.md",
+        "quote": "3/11 contre 1/50, p ≈ 0,016 non corrigé",
+        "date": "2026-11-02T08:18Z",
+        "archive": {
+          "file": "investigations/ballon-dor-wallets/sources/archive/20261102_avant_amendement_audit/rapport_final.md",
+          "sha256": "de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0"
+        },
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+          "quote": "version 1 du 02/11 08:18 UTC, sha256 `de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0`"
+        }
+      },
+      "replaced_by": "48 of 78 comparator wallets were unusable (never read, no origin, or cut histories counted as negatives), and the KuCoin label is read only on a Solana origin; no trait passes the corrected threshold.",
+      "correction": {
+        "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+        "quote": "**Le 3/11 contre 1/50 est retiré.**",
+        "date": "2026-11-02T12:39Z",
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
+      },
+      "status": "replaced",
+      "marker": "**Le « KuCoin plus fréquent » de la version 1, 3/11 contre 1/50, est retiré.**",
+      "findings": [
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-009",
+          "level": "UNRESOLVED"
+        },
+        {
+          "file": "investigations/ballon-dor-audit/FINDINGS.md",
+          "id": "F-003",
+          "level": "REFUTED"
+        }
+      ]
+    },
+    {
+      "id": "C-017",
+      "title": "Ballon d'Or audit: fast withdrawals called a false positive avoided",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md",
+        "quote": "La proximité de 0x86544e4dfde et walletwallet8424 (1,6 min) s'explique par la redemption du marché Kane, qu'ils venaient de faire tous les deux. **Faux positif évité** : c'est le calendrier qui les rapproche.",
+        "date": "2026-11-02T09:05Z",
+        "commit": "64f0e40",
+        "date_quote": {
+          "file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md",
+          "quote": "Audit du 2 novembre 2026, de 08:22 à 09:05 UTC"
+        }
+      },
+      "replaced_by": "Two facts: the simultaneous redemption is a false positive as a link (one batch of 2,711 accounts), but the calendar explains the payout, not the withdrawal that follows, which stays a weak post hoc indication (1 of 175 comparable accounts within 5 minutes).",
+      "correction": {
+        "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+        "quote": "La redemption simultanée est un **faux positif comme lien**, déclencheur du lot non lu. La vitesse de retrait reste **un indice faible**",
+        "date": "2026-11-02T12:39Z",
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
+      },
+      "also_in": [
+        {
+          "file": "investigations/ballon-dor-wallets/sources/reports/CONTRE_VERIFICATION.md",
+          "quote": "« Faux positif évité » est trop fort pour la vitesse de retrait."
+        },
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "quote": "The audit calls the fast withdrawals of 0x86544e4dfde and walletwallet8424 a false positive: the calendar explains the redemption, not the withdrawal (F-016)."
+        }
+      ],
+      "status": "original not marked",
+      "marker": null,
+      "findings": [
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-007",
+          "level": "REFUTED"
+        },
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-016",
+          "level": "UNRESOLVED"
+        }
+      ]
+    },
+    {
+      "id": "C-018",
+      "title": "Ballon d'Or audit: close buys of brace227 and kraben006, p about 0.0012",
+      "kind": "statistical error",
+      "claimed": {
+        "file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md",
+        "quote": "9 décisions d'achat à moins de 5 min sur un même token, surtout Kane le 24 oct., p ≈ 0,0012 contre des décalages temporels",
+        "date": "2026-11-02T09:05Z",
+        "commit": "64f0e40",
+        "date_quote": {
+          "file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md",
+          "quote": "Audit du 2 novembre 2026, de 08:22 à 09:05 UTC"
+        }
+      },
+      "replaced_by": "0 close buys before 13 October, 1 on 17 October, 8 on 24 October after the article; inside that afternoon p = 0.40. The audit's p mostly measured two accounts active the same afternoon.",
+      "correction": {
+        "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+        "quote": "le p de l'audit mesure surtout deux comptes actifs le même après-midi.",
+        "date": "2026-11-02T12:39Z",
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": [
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-017",
+          "level": "UNRESOLVED"
+        }
+      ],
+      "note": "The audit already called the figure exploratory and above its corrected threshold; the correction is about what the p measured."
+    },
+    {
+      "id": "C-019",
+      "title": "Ballon d'Or flow trace: one-sided p quoted for a two-sided comparison",
+      "kind": "statistical error",
+      "claimed": {
+        "file": "investigations/ballon-dor-flow-trace/FINDINGS.md",
+        "quote": "9/11 against 32/39 fresh accounts, p = 0.69",
+        "date": "2026-11-02",
+        "commit": "b3e8758"
+      },
+      "replaced_by": "A two-sided Fisher test of 9/11 against 32/39 gives p = 1.0; 0.69 is the one-sided value. The conclusion (nothing distinctive) does not change.",
+      "correction": {
+        "file": "AUDIT_20261113.md",
+        "quote": "`ballon-dor-flow-trace` F-010 quotes p = 0.69 where the two-sided test its text implies gives 1.0, with the same conclusion.",
+        "date": "2026-11-13",
+        "commit": "0d63de7"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": [
+        {
+          "file": "investigations/ballon-dor-flow-trace/FINDINGS.md",
+          "id": "F-010",
+          "level": "REFUTED"
+        }
+      ],
+      "note": "The audit reports this point from a sub-agent and says it did not re-check it; the arithmetic was recomputed for this register (two-sided 1.0, one-sided 0.692)."
+    },
+    {
+      "id": "C-020",
+      "title": "Ballon d'Or long-form post: ranking said to be recovered and never edited",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "VERIFIED_FINANCIAL_FINDINGS.md",
+        "quote": "The text was recovered identically from two mirrors of X; the post was never edited.",
+        "date": "2026-11-07",
+        "commit": "e9364c2"
+      },
+      "replaced_by": "The rechecked short-form response of 14 October confirms the date and a large position but holds no five-name ranking; the long-form text is archived and not independently authenticated.",
+      "correction": {
+        "file": "AUDIT_2026-11-10.md",
+        "quote": "The rechecked October 14 response confirms its timestamp and a discussion of a large position, but does not contain that full ranking.",
+        "date": "2026-11-10",
+        "commit": "4bb7402"
+      },
+      "status": "replaced",
+      "marker": "Corroborating the full long-form text remains a separate open task",
+      "findings": []
+    },
+    {
+      "id": "C-021",
+      "title": "compare_traders: buys in one transaction counted as co-timing",
+      "kind": "false positive of a detector",
+      "claimed": {
+        "file": "phi_forensics/compare.py",
+        "quote": "Smallest gap in seconds between a time of one sorted list and a time of the other.",
+        "date": "2026-11-27",
+        "commit": "cabeade"
+      },
+      "replaced_by": "Two buys in one transaction are mechanical (one order filling several makers, a relayer batch): they are set aside from the pair counts and from the null test, and counted in the answer.",
+      "correction": {
+        "file": "phi_forensics/compare.py",
+        "quote": "Two buys in ONE transaction are mechanical co-occurrence (one order filling several makers, a relayer batch), not synchronisation, so they are set aside and counted",
+        "date": "2026-11-29",
+        "commit": "37a1bf1"
+      },
+      "also_in": [
+        {
+          "file": "CHANGELOG.md",
+          "quote": "on a pair that only shares transactions it reported two co-timed outcomes with p = 0.005."
+        }
+      ],
+      "status": "replaced",
+      "marker": "Two buys in ONE transaction are mechanical co-occurrence",
+      "findings": [],
+      "note": "The claim is the tool's output, not a sentence of a report: the quote is the docstring of the function that timed every buy. No published finding was found that relied on the false co-timing."
+    },
+    {
+      "id": "C-022",
+      "title": "Ledger benchmark: the truth called an independent ledger",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "investigations/ledger-benchmark-20261128/README.md",
+        "quote": "as an independent on-chain ledger records them",
+        "date": "2026-11-28",
+        "commit": "128edb4"
+      },
+      "replaced_by": "A ledger rebuilt from Polygon logs by the same author with separate code, which the frozen plan already said was not independent.",
+      "correction": {
+        "file": "investigations/ledger-benchmark-20261128/results/closure_audit_20261129.md",
+        "quote": "M2. The README called the truth \"an independent on-chain ledger\".",
+        "date": "2026-11-29",
+        "commit": "ecbc685"
+      },
+      "status": "original not marked",
+      "marker": null,
+      "findings": [],
+      "also_in": [
+        {
+          "file": "investigations/ledger-benchmark-20261128/HOWTO_RECHECK.md",
+          "quote": "so it is not an independent truth"
+        }
+      ],
+      "note": "On 2026-11-30 the investigation README was restored to origin/main under the owner's rule that existing READMEs may only receive spelling or grammar fixes. The published README therefore again states the original claim. The correction remains in the closing audit and in HOWTO_RECHECK.md."
+    },
+    {
+      "id": "C-023",
+      "title": "Ledger benchmark: every wrong figure said to sit in the predicted accounts",
+      "kind": "overstatement",
+      "claimed": {
+        "file": "investigations/ledger-benchmark-20261128/FINDINGS.md",
+        "quote": "Every wrong figure of the run sits in the six accounts that blind audits had named before the freeze",
+        "date": "2026-11-28",
+        "commit": "128edb4"
+      },
+      "replaced_by": "True of the exact mode only: with API amounts the package has 3,851 resolved pairs not within one cent.",
+      "correction": {
+        "file": "investigations/ledger-benchmark-20261128/results/closure_audit_20261129.md",
+        "quote": "Finding F-002 said \"every wrong figure of the run\"; that is true of the exact mode only.",
+        "date": "2026-11-29",
+        "commit": "ecbc685"
+      },
+      "status": "replaced",
+      "marker": "Every wrong figure of the exact mode in the run sits in the six accounts",
+      "findings": [
+        {
+          "file": "investigations/ledger-benchmark-20261128/FINDINGS.md",
+          "id": "F-002",
+          "level": "CONFIRMED"
+        }
+      ]
+    },
+    {
+      "id": "C-024",
+      "title": "Ledger benchmark: mislabelled variant row in the frozen results",
+      "kind": "wrong figure",
+      "claimed": {
+        "file": "investigations/ledger-benchmark-20261128/sources/results.md",
+        "quote": "1.0 (57169 pairs, 86 accounts)",
+        "date": "2026-11-28",
+        "commit": "128edb4"
+      },
+      "replaced_by": "The variant \"pairs without a published per-market result\" counted 944 pairs whose results an earlier note publishes: 10,474 pairs for the accounts scored apart and 56,225 for all held-out accounts. The share stays 1.0 and the row is not in the verdict.",
+      "correction": {
+        "file": "investigations/ledger-benchmark-20261128/results/closure_audit_20261129.md",
+        "quote": "the right counts are 10,474 and 56,225",
+        "date": "2026-11-29",
+        "commit": "ecbc685"
+      },
+      "also_in": [
+        {
+          "file": "investigations/ledger-benchmark-20261128/HOWTO_RECHECK.md",
+          "quote": "The row should read 10,474 pairs for the accounts scored apart and 56,225 for all held-out accounts"
+        }
+      ],
+      "status": "original not marked",
+      "marker": null,
+      "frozen": true,
+      "findings": [],
+      "note": "The frozen results are not rewritten. The closing audit and HOWTO_RECHECK.md carry the correction. The investigation README was restored to origin/main on 2026-11-30 under the owner's README rule."
+    }
+  ]
+}

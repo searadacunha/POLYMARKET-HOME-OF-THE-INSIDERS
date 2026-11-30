@@ -29,6 +29,7 @@ from .decode import (
     concordance,
     disk_report,
     frame_account,
+    in_sync,
     level_diffs,
 )
 from .trades import (
@@ -417,7 +418,14 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                     stale = last.get("timestamp") is not None and item.get("timestamp") is not None and int(item["timestamp"]) < int(last["timestamp"])
                 except (TypeError, ValueError):
                     stale = False
-                if result["synchronized"] or not diffs:
+                if result["crossed_local"] or result["crossed_official"]:   # logged whether or not the two books agree
+                    _append(out / "book_status.jsonl", {
+                        "t": _now(), "asset_id": asset, "status": "crossed_book", "snapshot_ts": item.get("timestamp"),
+                        "best_bid_local": local.get("best_bid"), "best_ask_local": local.get("best_ask"),
+                        "best_bid_official": summary.get("best_bid"), "best_ask_official": summary.get("best_ask"),
+                        "crossed_local": result["crossed_local"], "crossed_official": result["crossed_official"],
+                    })
+                if in_sync(diffs):   # every level equal; a difference below the best prices is a divergence too
                     slot["status"] = "synchronized"
                     continue
                 if stale:

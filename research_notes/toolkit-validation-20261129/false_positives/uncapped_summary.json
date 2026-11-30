@@ -1,0 +1,134 @@
+{
+ "accounts_read": 91,
+ "accounts_used": 60,
+ "exploratory_shift_61_to_600_s_not_a_clean_control": {
+  "at_0.01": {
+   "exact_95": [
+    0.012907,
+    0.074378
+   ],
+   "flagged": 6,
+   "rate": 0.034884
+  },
+  "at_0.05": {
+   "exact_95": [
+    0.024203,
+    0.097004
+   ],
+   "flagged": 9,
+   "rate": 0.052326
+  },
+  "pairs": 172,
+  "statistic_above_0": 20
+ },
+ "near_shift_121_to_600_s_not_a_clean_control": {
+  "at_0.01": {
+   "exact_95": [
+    0.006372,
+    0.058471
+   ],
+   "flagged": 4,
+   "rate": 0.023256
+  },
+  "at_0.05": {
+   "exact_95": [
+    0.006372,
+    0.058471
+   ],
+   "flagged": 4,
+   "rate": 0.023256
+  },
+  "pairs": 172,
+  "statistic_above_0": 20
+ },
+ "negative_controls": {
+  "pooled": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.007123
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.007123
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 516,
+   "statistic_above_0": 1
+  },
+  "shift_3601_to_86400_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.021219
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.021219
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 172,
+   "statistic_above_0": 0
+  },
+  "shift_601_to_3600_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.021219
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.021219
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 172,
+   "statistic_above_0": 1
+  },
+  "shift_86401_to_604800_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.021219
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.021219
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 172,
+   "statistic_above_0": 0
+  }
+ },
+ "null_simulations": 199,
+ "pairs": 172,
+ "rule": "every pair of published accounts that bought one same outcome, no row cap",
+ "smallest_p_value": 0.005,
+ "thresholds": [
+  0.05,
+  0.01
+ ]
+}
