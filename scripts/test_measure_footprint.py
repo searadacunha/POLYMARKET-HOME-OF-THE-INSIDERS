@@ -21,7 +21,7 @@ import measure_footprint as m  # noqa: E402
 
 ACCOUNT = "0x3b965f7b2d38b675ba3d6ec551817dec251213d8"
 DATA = m.STUDY / "data"
-INDEX_ROWS = 335_594  # "335,594 addresses", datasets/WALLET_INDEX.md
+INDEX_ROWS = 336_732  # "336,732 addresses", datasets/WALLET_INDEX.md
 
 
 def archive(name):
