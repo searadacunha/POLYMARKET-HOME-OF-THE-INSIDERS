@@ -1,0 +1,276 @@
+{
+ "rows_counted": 12,
+ "unknown_row_types": {},
+ "amounts": "CHAIN",
+ "chain": {
+  "rows_checked": 12,
+  "cash_rows_corrected": 0,
+  "share_rows_corrected": 0,
+  "cash_correction_abs": "0.000000",
+  "rows_without_chain_record": 0,
+  "transactions_with_mixed_directions": 0,
+  "transactions_cash_direction_differs": 0,
+  "share_rows_not_compared": 0,
+  "conversions_placed": 0,
+  "conversion_tokens_not_in_catalogue": 0,
+  "chain_transactions_without_api_row": 16,
+  "of_which_moving_outcome_tokens": 0,
+  "chain_only_transactions_placed": 0,
+  "chain_only_transactions_not_placed": 0
+ },
+ "totals": {
+  "markets": 6,
+  "trading_cash": "-13.908744",
+  "realised": "-13.902037",
+  "unrealised_on_valued_inventory": "0.002843",
+  "inventory_value_known": "0.009550",
+  "markets_not_valued": 0,
+  "net_trading_result": "-13.899194",
+  "net_is_complete": true,
+  "other_income": {}
+ },
+ "wallet": "0x00af67cf261dffb1941eff04d099a05ba8a941f3",
+ "as_of_utc": null,
+ "history_complete": true,
+ "activity_rows": 12,
+ "markets_with_inventory": 2,
+ "conversions": 0,
+ "platform_positions_check": {
+  "tokens_compared": 2,
+  "agree": 2,
+  "differ": 0,
+  "differences": [],
+  "tokens_of_outcomes_not_in_catalogue": 0,
+  "platform_list_complete": true,
+  "note": "the platform lists current positions only; a token held together with a complete set shows here as a difference"
+ },
+ "limits": [
+  "this wallet has been silent for more than 30 days: the chain was read up to block 89826194, 400,000 blocks after its last listed row; outcome tokens it moved later without a row in the API are not in this result",
+  "an open position is valued at a mark, which is not a price at which its size could be sold"
+ ],
+ "markets": {
+  "returned": 6,
+  "total": 6,
+  "rows": [
+   {
+    "condition_id": "0xb3cef202e91062c1b188ceafe64f7bf39e56b1acdfa35e60895b9bd92ab3cf29",
+    "title": "Bitcoin Up or Down - June 27, 4:50PM-4:55PM ET",
+    "slug": "btc-updown-5m-1782593400",
+    "first_utc_ts": 1782593491,
+    "last_utc_ts": 1782593800,
+    "rows": {
+     "BUY": 1,
+     "REDEEM": 1
+    },
+    "cash": "-18.039788",
+    "complete_sets": "0.000000",
+    "shares": [],
+    "status": "FLAT",
+    "valuation": null,
+    "inventory_value": "0.000000",
+    "realised": "-18.039788",
+    "flags": [],
+    "unrealised": "0.000000",
+    "net": "-18.039788"
+   },
+   {
+    "condition_id": "0x7b914043ff8648f793d4ae9251f097c979a75d1881bacc22f8ca29f326d089e1",
+    "title": "Bitcoin Up or Down - June 30, 2:30PM-2:35PM ET",
+    "slug": "btc-updown-5m-1782844200",
+    "first_utc_ts": 1782844226,
+    "last_utc_ts": 1782844286,
+    "rows": {
+     "BUY": 1,
+     "SELL": 1
+    },
+    "cash": "-13.167260",
+    "complete_sets": "0.000000",
+    "shares": [],
+    "status": "FLAT",
+    "valuation": null,
+    "inventory_value": "0.000000",
+    "realised": "-13.167260",
+    "flags": [],
+    "unrealised": "0.000000",
+    "net": "-13.167260"
+   },
+   {
+    "condition_id": "0x76ace454ea8a89b53670b65051a0c6d1f4bbe3c19c4b6a8754c55b1ec446913a",
+    "title": "Bitcoin Up or Down - June 27, 4:45PM-4:50PM ET",
+    "slug": "btc-updown-5m-1782593100",
+    "first_utc_ts": 1782593152,
+    "last_utc_ts": 1782593405,
+    "rows": {
+     "BUY": 1,
+     "SELL": 1
+    },
+    "cash": "8.253222",
+    "complete_sets": "0.000000",
+    "shares": [
+     {
+      "token_id": "73140049303503975425990175201635294512287509165785398390771684386486204799120",
+      "outcome": "Up",
+      "outcome_index": 0,
+      "signed_shares": "0.002305",
+      "held_with_sets": "0.002305"
+     }
+    ],
+    "status": "INVENTORY_VALUED",
+    "valuation": "RESOLUTION (catalogue)",
+    "inventory_value": "0.002305",
+    "realised": "8.254772",
+    "flags": [],
+    "unrealised": "0.000755",
+    "net": "8.255527"
+   },
+   {
+    "condition_id": "0xcf93bbd8394ea9ea267201e1d674f14f2ca5acfa52f7ef42289b8d1e0a464a92",
+    "title": "Bitcoin Up or Down - June 29, 12:00PM-12:05PM ET",
+    "slug": "btc-updown-5m-1782748800",
+    "first_utc_ts": 1782748999,
+    "last_utc_ts": 1782749069,
+    "rows": {
+     "BUY": 1,
+     "SELL": 1
+    },
+    "cash": "5.203751",
+    "complete_sets": "0.000000",
+    "shares": [
+     {
+      "token_id": "35122630996068404937388528585083318348585052216273294654580914469338306131468",
+      "outcome": "Down",
+      "outcome_index": 1,
+      "signed_shares": "0.007245",
+      "held_with_sets": "0.007245"
+     }
+    ],
+    "status": "INVENTORY_VALUED",
+    "valuation": "RESOLUTION (catalogue)",
+    "inventory_value": "0.007245",
+    "realised": "5.208909",
+    "flags": [],
+    "unrealised": "0.002087",
+    "net": "5.210996"
+   },
+   {
+    "condition_id": "0x957cdd9a7ae5c44720f0aba01b9bfb48a5588553f48ddbac8774eee207cc8405",
+    "title": "Bitcoin Up or Down - June 26, 6:55PM-7:00PM ET",
+    "slug": "btc-updown-5m-1782514500",
+    "first_utc_ts": 1782514667,
+    "last_utc_ts": 1782514834,
+    "rows": {
+     "BUY": 1,
+     "REDEEM": 1
+    },
+    "cash": "3.853583",
+    "complete_sets": "0.000000",
+    "shares": [],
+    "status": "FLAT",
+    "valuation": null,
+    "inventory_value": "0.000000",
+    "realised": "3.853583",
+    "flags": [],
+    "unrealised": "0.000000",
+    "net": "3.853583"
+   },
+   {
+    "condition_id": "0x7a64b2a50156fe364c747a0aae4a59222aff0d04c4f7ad4f7830e1215573c08c",
+    "title": "Dogecoin Up or Down - June 26, 6:40PM-6:45PM ET",
+    "slug": "doge-updown-5m-1782513600",
+    "first_utc_ts": 1782513869,
+    "last_utc_ts": 1782513967,
+    "rows": {
+     "BUY": 1,
+     "REDEEM": 1
+    },
+    "cash": "-0.012252",
+    "complete_sets": "0.000000",
+    "shares": [],
+    "status": "FLAT",
+    "valuation": null,
+    "inventory_value": "0.000000",
+    "realised": "-0.012252",
+    "flags": [],
+    "unrealised": "0.000000",
+    "net": "-0.012252"
+   }
+  ]
+ },
+ "order": "markets by absolute result, largest first",
+ "provenance": {
+  "http_answers": 4,
+  "answers_sha256": "41ce87854f67d439d2ab6b20397fb261fc9f98987b56b0e4e66cc4ffa81878c1",
+  "first_answers": [
+   {
+    "url": "https://data-api.polymarket.com/v2/activity?user=0x00af67cf261dffb1941eff04d099a05ba8a941f3&sort_direction=ASC&limit=1000",
+    "status": 200,
+    "bytes": 9127,
+    "sha256": "c3ee2ee5db199bbb4c34b0f352931fe60329dc059376b3f4e28d6574df970ebd",
+    "fetched_utc": "2026-11-29T11:12:45Z"
+   },
+   {
+    "url": "https://gamma-api.polymarket.com/markets?condition_ids=0x76ace454ea8a89b53670b65051a0c6d1f4bbe3c19c4b6a8754c55b1ec446913a&condition_ids=0xcf93bbd8394ea9ea267201e1d674f14f2ca5acfa52f7ef42289b8d1e0a464a92&closed=false&limit=100",
+    "status": 200,
+    "bytes": 3,
+    "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "fetched_utc": "2026-11-29T11:12:56Z"
+   },
+   {
+    "url": "https://gamma-api.polymarket.com/markets?condition_ids=0x76ace454ea8a89b53670b65051a0c6d1f4bbe3c19c4b6a8754c55b1ec446913a&condition_ids=0xcf93bbd8394ea9ea267201e1d674f14f2ca5acfa52f7ef42289b8d1e0a464a92&closed=true&limit=100",
+    "status": 200,
+    "bytes": 9976,
+    "sha256": "f741f16b2a1e69727bf8cf515d8e1aacc91c73b1d924d346330caa525b630f05",
+    "fetched_utc": "2026-11-29T11:12:56Z"
+   },
+   {
+    "url": "https://data-api.polymarket.com/v2/positions?user=0x00af67cf261dffb1941eff04d099a05ba8a941f3&limit=1000",
+    "status": 200,
+    "bytes": 86,
+    "sha256": "c9a05b8163613ddab3ca18d556c75feee61709ba88c2c6653ae1e772933a2f68",
+    "fetched_utc": "2026-11-29T11:12:56Z"
+   }
+  ],
+  "chain_reads": 6,
+  "chain_reads_sha256": "e84ece74c646fbe9bb5ccc17883ef46b0fabed7917d524ebd4a03cd49c6c7885",
+  "first_chain_reads": [
+   {
+    "method": "eth_blockNumber",
+    "params_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "result_sha256": "405ae69567a01fc2f8e9b98e712b6ca4183286d245d80143ad8f0102aac57d5c",
+    "read_utc": "2026-11-29T11:12:45Z"
+   },
+   {
+    "method": "eth_getBlockByNumber",
+    "params_sha256": "27314f2ab866a576d996ddbe59eb2cc5c5f5947239ac8e9e4cdd86e9473dcd0f",
+    "result_sha256": "e95c59b6813cb85ce07f8f56ce5188b73e8252fa874d9a467e87028f99217d4f",
+    "read_utc": "2026-11-29T11:12:45Z"
+   },
+   {
+    "method": "eth_getLogs",
+    "params_sha256": "eb50b1916a5dfc93451a59239559e7d259eec26df77330785b7b5b765298886d",
+    "result_sha256": "0be3c8d3eae57e41c51dc639a3da9c26d2aed35dd880c448d34977a0d331e0dc",
+    "read_utc": "2026-11-29T11:12:55Z"
+   },
+   {
+    "method": "eth_getLogs",
+    "params_sha256": "da84f3c8ec26f6ec5a1698ed5d43216cde1775a122cff6040e92452685c3d6f5",
+    "result_sha256": "892ba9eba64bdd10546aaf4cea21018fb56982b401fb0dd1e5e264d2b723d5dc",
+    "read_utc": "2026-11-29T11:12:55Z"
+   },
+   {
+    "method": "eth_getLogs",
+    "params_sha256": "e9b6f807c346808eb032e017afe34b32aa6a9e3614e7b06615fbd9a719fc038e",
+    "result_sha256": "bde56daed546978d3c8b62e43c2d2c4ae161efb27c477446abec3775d5e0f624",
+    "read_utc": "2026-11-29T11:12:55Z"
+   },
+   {
+    "method": "eth_getLogs",
+    "params_sha256": "d317ac9436d3dd25d7a3338ad4d4d26026833d0a1f9104d8a7c853345ee5e050",
+    "result_sha256": "4a5002c06b13d97b39be244a9f5304ca85b35b86c90d47eb144193be2ba5d13f",
+    "read_utc": "2026-11-29T11:12:56Z"
+   }
+  ],
+  "read_utc": "2026-11-29T11:12:56Z",
+  "scope": "HTTP and JSON-RPC answers read by the source reader; owner keys, account kinds and block searches go through shared chain helpers and are not listed here"
+ }
+}

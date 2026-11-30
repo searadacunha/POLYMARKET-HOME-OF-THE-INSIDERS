@@ -218,10 +218,12 @@ def gap_row(condition: str, result: dict, now: float, floor: float | None) -> di
     anchor = result["mark"].get("t")
     if anchor is None:
         anchor = floor
+    behind = None if anchor is None else float(anchor) - now
     gap_s = None if anchor is None else max(0, int(now - float(anchor)))
     return {
         "t": now,
         "gap_s": gap_s,
+        "mark_ahead_of_clock_s": round(behind, 3) if behind is not None and behind > 0 else None,   # a mark in the future is a clock error, not "no gap"
         "kind": "trade_page_cap",
         "condition": condition,
         "pages": result.get("pages", 0),

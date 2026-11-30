@@ -15,6 +15,8 @@ Pure functions over plain rows; nothing here reads a network.
 from collections import defaultdict
 from itertools import combinations
 
+from .identity import identity
+
 CONTROL, FINANCIAL, COORDINATION, NOT_A_LINK = ("COMMON_CONTROL_DEMONSTRATED", "FINANCIAL_RELATION_DEMONSTRATED",
                                                 "PROBABLE_COORDINATION", "NOT_A_LINK")
 JOINING = (CONTROL, FINANCIAL)
@@ -24,6 +26,7 @@ RANK = {CONTROL: 0, FINANCIAL: 1, COORDINATION: 2, NOT_A_LINK: 3}
 SERVICE_KINDS = {"protocol", "labelled_service", "contract", "high_volume_key", "mint"}
 MAX_PERSONAL_FANOUT = 10
 SHOWN_EVIDENCE = 12
+
 
 
 def is_service(address, classes, fanout=None):
@@ -65,8 +68,11 @@ def links(wallets, transfers, classes, owners=None, population_fanout=None):
     population_fanout: {address: number of distinct wallets it pays or is paid by in a wider population}; when absent,
                the fan-out is counted inside `wallets` only, which understates the popularity of a shared address.
     """
-    wallets = {w.lower() for w in wallets}
-    owners = {w.lower(): sorted({o.lower() for o in keys}) for w, keys in (owners or {}).items()}
+    wallets = {identity(w) for w in wallets}
+    owners = {identity(w): sorted({identity(o) for o in keys}) for w, keys in (owners or {}).items()}
+    classes = {identity(a): info for a, info in (classes or {}).items()}
+    if population_fanout is not None:
+        population_fanout = {identity(a): n for a, n in population_fanout.items()}
     out, seen = [], set()
 
     by_key = defaultdict(set)
@@ -81,11 +87,11 @@ def links(wallets, transfers, classes, owners=None, population_fanout=None):
     owner_of = {key: wallet for wallet, keys in owners.items() for key in keys if wallet in wallets and len(by_key[key]) == 1}
     paid_by, paid_to, direct = defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(list)), defaultdict(list)
     for row in transfers:
-        identity = (row["tx"], row.get("log_index"))
-        if identity in seen:
+        log_id = (row["tx"], row.get("log_index"))
+        if log_id in seen:
             continue  # the same log read from both of its ends is one transfer
-        seen.add(identity)
-        sender, receiver = row["from"].lower(), row["to"].lower()
+        seen.add(log_id)
+        sender, receiver = identity(row["from"]), identity(row["to"])
         a, b = owner_of.get(sender, sender), owner_of.get(receiver, receiver)
         if a in wallets and b in wallets and a != b:
             direct[tuple(sorted((a, b)))].append(_ref(row))
@@ -114,7 +120,7 @@ def links(wallets, transfers, classes, owners=None, population_fanout=None):
 
 def clusters(wallets, graded_links, grades=JOINING):
     """Connected groups under the chosen grades. Each cluster carries the weakest grade that holds it together."""
-    parent = {w.lower(): w.lower() for w in wallets}
+    parent = {identity(w): identity(w) for w in wallets}
 
     def find(x):
         while parent[x] != x:
@@ -156,7 +162,7 @@ def _all_control(members, inside):
 
 def partition(wallets, found):
     """{wallet: cluster label} with unclustered wallets alone, the form `stats.pair_confusion` compares."""
-    labels = {w.lower(): ("alone", w.lower()) for w in wallets}
+    labels = {identity(w): ("alone", identity(w)) for w in wallets}
     for index, cluster in enumerate(found):
         for member in cluster["members"]:
             labels[member] = ("cluster", index)

@@ -89,20 +89,34 @@ def _window(sources, rows, block_at):
     return max(0, block_at(first) - 10), min(head, block_at(last) + 400_000) if quiet else head, head
 
 
-def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, block_at=chain.block_at, valuation_cap=VALUATION_CAP):
+def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, block_at=chain.block_at, valuation_cap=VALUATION_CAP,
+                  transfer_end="activity"):
     """Positions and P&L of a wallet. `exact` takes every amount from the chain; `as_of` rebuilds a past date.
 
     `valuation_cap` bounds the markets priced from the catalogue in one call; None prices every market with inventory.
+    `transfer_end` is "activity" (default) or "head". "activity" uses the exact_window probe: when the wallet has
+    been silent for 30 days, transfers are read only to 400,000 blocks after the last API row. "head" reads
+    transfers to the chain head, or to the as_of block, because absence of trades is not absence of token transfers.
+    The default is unchanged so the frozen 108 reconciliation table is not rewritten.
     """
     read = sources.activity(wallet, end=as_of, max_rows=max_rows)
     rows, deltas, homes = read["rows"], None, None
     converted = {r["condition_id"].lower() for r in rows if r.get("type") == "CONVERSION"}
     settled, read_until, refused = {}, None, []
     if exact and rows:
-        first, last, head = _window(sources, rows, block_at)
-        read_until = last if last < head else None   # the wallet was silent: the chain was not read to the head
-        parts = [sources.transfers(wallet, "in", first, last), sources.transfers(wallet, "out", first, last),
-                 sources.position_transfers(wallet, "in", first, last), sources.position_transfers(wallet, "out", first, last)]
+        first, activity_last, head = _window(sources, rows, block_at)
+        if transfer_end not in ("activity", "head"):
+            raise ValueError("transfer_end must be 'activity' or 'head'")
+        if transfer_end == "head":
+            # Absence of trades is not absence of token transfers: read to the
+            # chain head, or to the as_of block when a past date is rebuilt.
+            hi = head if as_of is None else min(head, block_at(as_of))
+            read_until = None
+        else:
+            hi = activity_last
+            read_until = hi if hi < head else None   # the wallet was silent: the chain was not read to the head
+        parts = [sources.transfers(wallet, "in", first, hi), sources.transfers(wallet, "out", first, hi),
+                 sources.position_transfers(wallet, "in", first, hi), sources.position_transfers(wallet, "out", first, hi)]
         deltas = ledger.chain_deltas(*[p["rows"] for p in parts])
         by_event = collections.defaultdict(set)   # a wallet can convert in one event more than once: every conversion counts
         for r in rows:

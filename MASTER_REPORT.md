@@ -2,7 +2,7 @@
 
 # Master report
 
-22 investigations, 139 classified findings. Each line points to the `FINDINGS.md` of its investigation, which cites its sources. A finding claims no more than its level.
+23 investigations, 149 classified findings. Each line points to the `FINDINGS.md` of its investigation, which cites its sources. A finding claims no more than its level.
 
 Three readings this report never allows: a wallet labeled ChangeNOW does not identify its owner; a deposit into ChangeNOW followed by a later payout does not prove a transfer between the same people; suspicious bets do not by themselves prove insider trading.
 
@@ -14,6 +14,7 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 | [Census of the Ballon d'Or market family](investigations/ballon-dor-census/README.md) | In progress | git init without any commit, branch investigation/ballon-dor-2026; files of 2026-11-02 | 2026-11-02 | none |
 | [Funding and cash-outs of the 11 Ballon d'Or 2026 accounts](investigations/ballon-dor-flow-trace/README.md) | Done | no git, last file dated 2026-11-02 | 2026-11-02 | CONF:7 SUPP:1 HYPO:2 REFU:1 UNRE:4 |
 | [2026 Ballon d'Or, wallet by wallet](investigations/ballon-dor-wallets/README.md) | Paused | no git; report v3 of 2026-11-02, SHA-256 07216e205caa, versions 1 and 2 in sources/archive/ | 2026-11-02 | CONF:7 SUPP:2 HYPO:1 REFU:7 UNRE:6 |
+| [Capability study, this repository among public Polymarket investigation projects on a frozen rubric](investigations/capability-matrix-20261127/README.md) | In progress | no git; protocol frozen 2026-11-27T08:03:17Z, freeze fingerprint 7d77d5f9097e65ff | 2026-11-29 | CONF:5 SUPP:3 |
 | [Reverse analysis of ChangeNOW payouts](investigations/changenow-outflows/README.md) | In progress | no git; plan of 2026-11-02 | 2026-11-02 | none |
 | [ChangeNOW payees who bet on Polymarket](investigations/changenow-polymarket/README.md) | Done | no git; closed 2026-08-31, figures recomputed 2026-09-25 | 2026-11-02 | CONF:1 SUPP:1 REFU:1 UNRE:2 |
 | [ChangeNOW and the 11 Ballon d'Or accounts: what is proven](investigations/changenow-proof/README.md) | Done | no git; report of 2026-11-02 | 2026-11-02 | CONF:3 SUPP:3 HYPO:1 REFU:4 UNRE:5 |
@@ -26,14 +27,14 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 | [Nobel 2025 distributor (C7) and Ballon d'Or accounts on Base, Arbitrum and Optimism](investigations/followup-20261113/README.md) | Done | no git in the origin folder, last file dated 2026-11-13 | 2026-11-13 | CONF:4 SUPP:3 REFU:1 UNRE:2 |
 | [Fresh wallet clusters on information-sensitive Polymarket markets](investigations/fresh-wallet-clusters/README.md) | Done | 2026-11-26 confirmatory run, amendment 006 | 2026-11-26 | none |
 | [Tracing Polymarket security incidents](investigations/hacks-parallel/README.md) | In progress | no git; files of 2026-11-02 | 2026-11-02 | none |
-| [Ledger benchmark, phi_forensics against the on-chain ledger on held-out accounts](investigations/ledger-benchmark-20261128/README.md) | Done | no git; protocol frozen 2026-11-28T14:32:27Z, freeze fingerprint 6607272d6790c5e0 | 2026-11-28 | CONF:6 SUPP:1 UNRE:1 |
+| [Ledger benchmark, phi_forensics against the on-chain ledger on held-out accounts](investigations/ledger-benchmark-20261128/README.md) | Done | no git; protocol frozen 2026-11-28T14:32:27Z, freeze fingerprint 6607272d6790c5e0 | 2026-11-29 | CONF:8 SUPP:1 UNRE:1 |
 | [The Maduro and Iran markets](investigations/maduro-iran/README.md) | Paused | no git; phase 15 of 2026-10-01, last collection logs of 2026-10-16 | 2026-11-02 | CONF:3 SUPP:2 HYPO:2 REFU:3 UNRE:1 |
 | [PolySentinel, prospective monitoring of Polymarket](investigations/polysentinel/README.md) | In progress | no git; working files up to 2026-11-02, collector running | 2026-11-04 | CONF:1 SUPP:3 UNRE:2 |
 | [Recovery harness for PolySentinel](investigations/polysentinel-harness/README.md) | Paused | git 4f9c66f, branch harness/autonomy, baseline 86109b9; full history in results/harness_history.bundle | 2026-11-04 | SUPP:1 |
 | [Publication copy of PolySentinel](investigations/polysentinel-public/README.md) | Done | no git; files of 2026-11-01 | 2026-11-02 | none |
 | [Weekly ChangeNOW and Tornado Cash funding observations](investigations/weekly-funding-intelligence/README.md) | In progress | 2026-11-22 UTC snapshot | 2026-11-22 | SUPP:1 UNRE:1 |
 
-- **In progress**: `ballon-dor-census`, `changenow-outflows`, `counterparty-network`, `data-completion-20261123`, `hacks-parallel`, `polysentinel`, `weekly-funding-intelligence`
+- **In progress**: `ballon-dor-census`, `capability-matrix-20261127`, `changenow-outflows`, `counterparty-network`, `data-completion-20261123`, `hacks-parallel`, `polysentinel`, `weekly-funding-intelligence`
 - **Done**: `ballon-dor-audit`, `ballon-dor-flow-trace`, `changenow-polymarket`, `changenow-proof`, `collective-exposure-falsification`, `collective-exposure-shifts`, `followup-20261113`, `fresh-wallet-clusters`, `ledger-benchmark-20261128`, `polysentinel-public`
 - **Paused**: `ballon-dor-wallets`, `edge-polymarket`, `maduro-iran`, `polysentinel-harness`
 - **Abandoned**: `corpus-historique`
@@ -70,6 +71,16 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
   - Limits: The raw cache is not published: only the result file is. Replay needs the original machine
 - **ballon-dor-wallets:F-023** E4 v2 is reproducible, 6 of 6 outputs identical under another hash seed, but 19 of 55 named pairs are never tested on October 23 and 45 of 55 on October 13
   - Limits: Of the 45, 40 come from accounts with no buy at that date and 5 from a filter absent from the frozen plan. The threshold only sees an extreme
+- **capability-matrix-20261127:F-001** Under a rule frozen before any other project was read, the claim that this repository is the reference among public Polymarket investigation projects is not supported: at its latest scored commit it is first with a robust margin in 5 of the 28 categories, where the rule asks for 20, and behind in 3 *(investigation in progress: provisional)*
+  - Limits: The evaluator works for the owner of this repository and is not independent. The verdict follows from the rows by a frozen rule; the rows are readers' judgements. The count is the one of the extended population of amendment 001 (49 projects read in full, 385 at screen level); in the plan's population of 30 the same commit is first in 5 and behind in 2. The verdict is the same at the three commits scored.
+- **capability-matrix-20261127:F-002** The rule counts every project that was screened and not read as good as it claims, which puts the best other score at 3.00 or more in 27 of the 28 categories and asks 3.25 of this repository there; without that allowance it leads in 13 categories, ties in 12 and is behind in 3 *(investigation in progress: provisional)*
+  - Limits: 385 projects are at screen level. FIRST needs S >= 3.25. In a category of 3 or 4 sub-capabilities that is one validated row and the others tested; in a category of 5 sub-capabilities (C01, C02, C07, C09, C10, C16, C18, C19, C24, C28) one validated row and four tested rows score only 3.20, so two validated rows are required. Variant (a), the five repositories named in the brief alone, gives 23 categories first; it ignores every other project and decides nothing.
+- **capability-matrix-20261127:F-005** The reviewers refused the ledger benchmark as a validation against an independent source: of the 67 rows scored again at the latest commit they lowered 11, among them every position and P&L row that had been given the top tier *(investigation in progress: provisional)*
+  - Limits: The reason given is that the truth of the benchmark was built by the same author and that its raw chain logs are not in the repository. The benchmark itself stands as an acceptance check on its cohort; see its own investigation.
+- **capability-matrix-20261127:F-006** Two scorers gave different tiers to 13 sub-capabilities whose evidence is byte-identical in the two commits they scored, and a blind adjudication raised 5 of them (and lowered none) *(investigation in progress: provisional)*
+  - Limits: The adjudication rule was written before any adjudication was run, and after the two scorings had been seen. On 8 of the 13 the two rows were already equal after the review and nothing changed, although the adjudicator gave a higher tier on 6 of them.
+- **capability-matrix-20261127:F-008** Reading the 19 projects of the first group of the supplementary set, the projects with at least 20 stars and 6 claimed categories that the plan's cap had left out, changed the verdict of two categories at the latest scored commit and no overall verdict: one lead became a tie and one tie became a category behind *(investigation in progress: provisional)*
+  - Limits: 19 projects of the supplementary set are not read yet and count as unread claims. The two categories are ease of installation and security and maintainability; two others, historical coverage and dataset quality, keep their verdict with a higher best other score.
 - **changenow-polymarket:F-001** 158 bettors, total PnL of -$21,722 on $626,466 staked, 28 winners, 103 losers, 27 flat, median of -$6
   - Limits: 16 incomplete accounts, so bounds. Covers the f2020 hub only
 - **changenow-proof:F-001** The key of kraben006 receives 834.848793 USDC in two payments on February 23, 2026 from 0xdd3d72c53ff982ff59853da71158bf1538b3ceee
@@ -115,8 +126,8 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 - **followup-20261113:F-006** Seven of the eight accounts made their first Machado purchase after the public repricing from 0.037 at 22:30 to 0.390 at 23:00 UTC; 6741 first bought at 22:42:57 at 0.048
   - Limits: no calibrated base rate; the other large buyers of the same window are not enumerated completely. Inside information is not shown for any account, and the purchases of 6741 may be part of the cause of the move
 - **ledger-benchmark-20261128:F-001** On 93 held-out accounts the exact mode of phi_forensics is within one cent of the on-chain ledger on 47,503 of 47,504 resolved pairs, and the frozen verdict is EXACT_MODE_VALIDATED_OUT_OF_SAMPLE
-  - Limits: An acceptance check on one cohort of small accounts paid through one route, in one period, not a statement about other wallets. The pooled share weighs an account by its pairs (Kish effective number 6.5). On about 62 % of the primary markets the exact mode adds the same chain transfers the truth adds, so agreement there tests the list of transactions and the payout. The truth was built by the same author with separate code. Thresholds were chosen after the development figures.
-- **ledger-benchmark-20261128:F-002** Every wrong figure of the run sits in the six accounts that blind audits had named before the freeze, in the predicted numbers: 147 pairs with wrong holdings, 3 more and 1 wrong result
+  - Limits: An acceptance check on one cohort of small accounts paid through one route, in one period, not a statement about other wallets. The pooled share weighs an account by its pairs (Kish effective number 6.5). On about 62 % of the primary markets the exact mode adds the same chain transfers the truth adds, so agreement there tests the list of transactions and the payout. The truth was built by the same author with separate code. Thresholds were chosen after the development figures. What the run can exclude: with one failing account in 93 the exact one-sided 95 % bound on the failure rate per account is 5.0 %, accounts taken as independent; the verdict rule would still have held with four failing accounts (closing audit of 2026-11-29, results/closure_audit_20261129.md).
+- **ledger-benchmark-20261128:F-002** Every wrong figure of the exact mode in the run sits in the six accounts that blind audits had named before the freeze, in the predicted numbers: 147 pairs with wrong holdings, 3 more and 1 wrong result
   - Limits: The match is in counts and accounts. The pair lines do not record the cause of a wrong figure. The predictions used counts of the held-out accounts' inputs, never the truth.
 - **ledger-benchmark-20261128:F-003** Two strict checks fail as predicted: holdings are equal on 4,186 of the 4,331 pairs where the chain holds something, and 1 account of 93 has a wrong figure without a warning
   - Limits: On all pairs with a known market the holdings check holds at 47,418 of 47,566, a figure diluted by the pairs where nothing is held: a method that lists no holding scores 43,235. The one wrong figure without a warning is off by 74.42.
@@ -126,6 +137,10 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
   - Limits: Reported, not in the verdict. The pairs concerned are mostly markets where API sizes are gross of a fee taken in shares; they are 2.3 % of the resolved pairs of this cohort.
 - **ledger-benchmark-20261128:F-008** Five held-out accounts were scored apart because a result of theirs had been displayed before the freeze, and on the primary pairs that have no older published result the exact mode is within one cent on 45,751 of 45,751
   - Limits: The scan cannot see a value shown without its address. The five exposed accounts are scored apart: 11,973 of 11,973 resolved pairs within one cent.
+- **ledger-benchmark-20261128:F-009** Run again offline from the files of this repository, the three frozen commands give the six outputs of the held-out run byte for byte
+  - Limits: A reproduction, not a second test: it shows that the published outputs follow from the published inputs and the frozen code. It does not show that the inputs are what the public sources returned. The freeze guard of the scripts is answered by the script's own check of the lock, and 17 archives are not the frozen bytes.
+- **ledger-benchmark-20261128:F-010** On the 108 held-out accounts the activity API lists 172,645 of the 172,765 chain transactions that move an outcome token, and the package had counted 117 of the 120 it does not list
+  - Limits: One cohort of small accounts and one period. The chain side is the transfer logs archived for the benchmark, not a second node. The 3 transactions the package missed are the ones defect D2 of the frozen plan predicted (block window of the evaluated version); the correction made after the run is not validated here.
 - **maduro-iran:F-001** Eight Polymarket accounts are linked by transfers of funds through 0x44b6f8de91e20953eb2c632062860338154ebe4e, 0xe9a7230f874930827b87970a4fbb33a262f02442 and TRON addresses
   - Limits: Found from large winners: the network is unusual only in size. A link of funds does not say who controls
 - **maduro-iran:F-002** Balance of the network: external capital of $151,084.40, external outflows of $660,708.94, PnL of $509,993.24
@@ -143,6 +158,12 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
   - Limits: Effective n is 1, the author knew the affair. No independent review of phases 5 and 8
 - **ballon-dor-wallets:F-021** Two addresses labelled ChangeNOW by Blockscout touch the key of kraben006: 834.85 USDC received in February 2026 and 0.00241406 ETH reaching a deposit address on October 4. No XMR exchange is observed
   - Limits: Single label source. A label does not prove that an exchange took place, nor what it returned. Nothing ties these funds to a bet. Version 1 wrote that no such label existed
+- **capability-matrix-20261127:F-003** At its latest scored commit another project is scored ahead of this repository in three categories: anomaly detection, false-positive control, and security and maintainability *(investigation in progress: provisional)*
+  - Limits: Each of the three rests on rows where readers applied the tier definitions differently. Rows C13d and C20d of this repository are kept at tier 2, where a blind adjudicator gave 3 on the same evidence. In security and maintainability the reader of the leading project gave tier 3 to its maintenance and licence rows, citing the evaluator's own lookup as the test, where the readers of this repository gave 2 to the same kind of fact. No step of the plan lowers a row of another project. The adversarial review can only lower rows of this repository; the paired adjudication of amendment 003 raised five of them at `dc96e27` and lowered none, which is why that commit is FIRST in 5 categories rather than 3. In the plan's population of 30 the third category is tied.
+- **capability-matrix-20261127:F-004** Among the 47 projects read in full that the plan ranks overall, this repository has the highest mean category score under every weighting tried: 3.01 against 1.64 for the next project at its latest scored commit *(investigation in progress: provisional)*
+  - Limits: Exploratory, and it changes no verdict. It compares this repository with the projects that were read and says nothing about the 385 that were not. A mean of ordinal tiers is a summary, not a measurement. A project that covers few of the 28 categories scores low on a mean over all of them, whatever the quality of what it covers.
+- **capability-matrix-20261127:F-007** Between the commit that preceded this study and the latest scored commit, the categories in which another project is ahead went from 11 to 3 and the ties from 6 to 12; the count of robust first places remains 5, but the set changed *(investigation in progress: provisional)*
+  - Limits: The three commits were not scored by the same scorers, and one tier on one row moves a category by 0.20 to 0.33. The improvements were made knowing the rubric. FIRST at `f1bdbbc` is {C01, C03, C04, C05, C22}; at `ecbc685` it is {C03, C04, C05, C11, C22}. Without the five rows that the paired adjudication raised at `dc96e27`, the FIRST count at that middle commit would have been 3, not 5; the latest-commit count does not depend on those raises. The count of robust first places cannot rise without validations against an independent source that the reviewers accept.
 - **changenow-polymarket:F-002** The link from ChangeNOW to Polymarket is real but tiny: $46,533 of the $8,351,690 paid by f2020, largest position about $3,527, no visible insider pipeline
   - Limits: No signal in this sample is no proof of absence elsewhere
 - **changenow-proof:F-002** 0xdd3d72c53ff982ff59853da71158bf1538b3ceee and 0x3f3ee0a9cac2d01db44001eca3e8382fbe40207b are service wallets attributed to ChangeNOW by labels and behaviour
@@ -352,6 +373,7 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 - `ballon-dor-wallets:F-021`: changenow-proof:F-001 ; changenow-proof:F-004 ; ballon-dor-flow-trace:F-014
 - `ballon-dor-wallets:F-022`: ballon-dor-audit:F-003
 - `ballon-dor-wallets:F-023`: ballon-dor-audit:F-004
+- `capability-matrix-20261127:F-005`: ledger-benchmark-20261128:F-001
 - `changenow-proof:F-001`: ballon-dor-flow-trace:F-014
 - `changenow-proof:F-004`: ballon-dor-flow-trace:F-014
 - `changenow-proof:F-006`: ballon-dor-flow-trace:F-007
@@ -411,6 +433,11 @@ Three readings this report never allows: a wallet labeled ChangeNOW does not ide
 - `ballon-dor-wallets`: Open decisions listed in the amendment: XMR status, a file on `0xa8e64a3c…`, protocol amendments, closing `collective/`, publication.
 - `ballon-dor-wallets`: BSC and Base histories, exchange accounts: private registers.
 - `ballon-dor-wallets`: Older Safe and Magic proxies were not tested in the search for other wallets (flow-trace).
+- `capability-matrix-20261127`: The 19 projects of the supplementary set that are not read yet, and the projects left at screen level.
+- `capability-matrix-20261127`: An evaluator who does not work for the owner of this repository, and a second reading of the other projects' rows: no step of the plan lowers a row of another project.
+- `capability-matrix-20261127`: The sources the plan lists and the search did not reach: Dune, SSRN and the publications of the commercial vendors.
+- `capability-matrix-20261127`: A run of the other projects: none was executed.
+- `capability-matrix-20261127`: A scoring of the commits made after the latest scored commit.
 - `changenow-polymarket`: The flow from ChangeNOW to the Polymarket deposit, transaction by transaction.
 - `changenow-proof`: The orders behind the cited hashes, through a legal request or from the customer. Nothing was sent.
 - `changenow-proof`: The holder of deposit address `0x66d582e5…`: a matter for an authority.
@@ -463,6 +490,7 @@ These files are NOT in this repository. They exist only on the original machine,
 | `ballon-dor-census` | 20830 | 344.3 MB | 35 |
 | `ballon-dor-flow-trace` | 16 | 0.9 MB | 0 |
 | `ballon-dor-wallets` | 22989 | 113.3 MB | 2 |
+| `capability-matrix-20261127` | 1 | 0.0 MB | 0 |
 | `changenow-outflows` | 2906 | 281.9 MB | 0 |
 | `changenow-polymarket` | 145 | 64.2 MB | 8 |
 | `changenow-proof` | 1044 | 25.4 MB | 0 |
@@ -475,7 +503,7 @@ These files are NOT in this repository. They exist only on the original machine,
 | `followup-20261113` | 0 | 0.0 MB | 0 |
 | `fresh-wallet-clusters` | 0 | 0.0 MB | 0 |
 | `hacks-parallel` | 6118 | 98.5 MB | 0 |
-| `ledger-benchmark-20261128` | 939 | 174.1 MB | 0 |
+| `ledger-benchmark-20261128` | 263 | 75.4 MB | 0 |
 | `maduro-iran` | 10567 | 12,725.7 MB | 13 |
 | `polysentinel` | 52137 | 2,106.3 MB | 64 |
 | `polysentinel-harness` | 40 | 31.5 MB | 0 |

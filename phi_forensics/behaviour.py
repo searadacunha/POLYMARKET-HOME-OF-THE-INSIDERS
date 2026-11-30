@@ -3,7 +3,8 @@
 `profile` describes the rows: their kinds, when they happened, how much cash was bought and sold, at what prices, how
 long positions were held and, given resolution payouts, how the main bet of each market ended against what its price
 implied. `changes` looks for the point in time where the stakes, the rhythm or the prices paid shifted, with a rank
-CUSUM and a permutation p-value.
+CUSUM and a permutation p-value. `roles` splits the fills of a wallet into the orders it took (taker) and the
+resting orders others took (maker). `standing` places the profile of a wallet among the profiles of other wallets.
 
 What it does not show: who is behind the wallet, why it traded, or that anyone knew anything in advance. A good record
 has ordinary explanations (skill, luck among many wallets, hedges held elsewhere), and a change of behaviour is a
@@ -12,6 +13,8 @@ reads a network.
 """
 import statistics
 from collections import Counter, defaultdict
+from decimal import Decimal
+from fractions import Fraction
 
 from . import stats
 from .ledger import amount, units
@@ -21,6 +24,12 @@ DRAWS = 2_000
 LEVEL = 0.01
 QUARTILES = {"min": 0, "q1": 0.25, "median": 0.5, "q3": 0.75, "max": 1}
 LONGSHOT, FAVOURITE = 0.10, 0.90
+SIDES = ("BUY", "SELL")
+# Below 20 wallets, one wallet more or less moves a share by over 5 points: the rank is given, a percentile is not.
+MIN_POPULATION = 20
+FEATURES = ("rows", "active_days_utc", "markets", "events", "buys", "sells", "cash_bought", "cash_sold", "buy_cash.median",
+            "buy_price.median", "largest_market.share_of_cash_bought", "cash_share_bought_under_0_10", "cash_share_bought_over_0_90",
+            "median_holding_hours", "share_sold_before_redemption")
 TRACK_RECORD_WARNING = (
     "The bets of one wallet on one event are not independent, so this tail probability overstates how surprising the record "
     "is. Among thousands of wallets, some small p-values are expected by chance. A wallet selected because it won cannot be "
@@ -199,3 +208,97 @@ def changes(rows, min_rows=30, seed=0):
         out[name].update(p_holm=adjusted, decision="CHANGE_DETECTED" if adjusted < LEVEL else "NO_CHANGE_DETECTED")
     return {"buys": len(buys), "min_rows": min_rows, "draws": DRAWS, "seed": seed, "level": LEVEL, "series": out,
             "reading": CHANGE_READING}
+
+
+def _fill_key(row):
+    """Identity of a fill as both lists spell it; the API gives no fill id."""
+    if row.get("side") not in SIDES or not row.get("transaction_hash") or row.get("size") is None or row.get("price") is None:
+        raise ValueError(f"fill without side, transaction, size or price in {row.get('transaction_hash')}")
+    return row["transaction_hash"].lower(), str(row.get("token_id")), row["side"], row["size"], row["price"]
+
+
+def _totals(keys):
+    """Count and cash (size times price, exact) of fills, overall and by side."""
+    out = {side: {"count": 0, "cash": Fraction(0)} for side in (None, *SIDES)}
+    for key, n in keys.items():
+        cash = units(key[3]) * Fraction(str(key[4])) * n
+        for side in (None, key[2]):
+            out[side]["count"] += n
+            out[side]["cash"] += cash
+    return out
+
+
+def _share(maker, taker):
+    whole = maker + taker
+    return float(Fraction(maker) / whole) if whole else None
+
+
+def roles(taker, every):
+    """Taker and maker fills of one wallet, from the two reads of its trades: taker-only, and with maker fills.
+
+    Each read is {"rows", "complete"}, as `Sources.trades` returns it and the ledger benchmark archived it (trades_taker,
+    trades_all). A fill of the full list that matches no taker fill (transaction, token, side, size, price, counted with
+    multiplicity) is a maker fill. Taker fills missing from the full list are reported; then, or when a read was cut, no
+    share is given.
+    """
+    took, all_ = Counter(map(_fill_key, taker["rows"])), Counter(map(_fill_key, every["rows"]))
+    missing, maker = took - all_, all_ - took
+    t, m = _totals(took), _totals(maker)
+    cannot = []
+    if not (taker["complete"] and every["complete"]):
+        cannot.append("a read was cut before its end (" + ", ".join(n for n, r in (("taker-only", taker), ("with maker fills", every))
+                                                                   if not r["complete"]) + "): the counts are of the rows read, no share is given")
+    if missing:
+        cannot.append(f"{sum(missing.values())} taker fill(s) are absent from the list with maker fills: the two reads are inconsistent, "
+                      "no share is given")
+    if not took and not all_:
+        cannot.append("no fill: there is no role to describe")
+    shown = lambda totals: {"count": totals[None]["count"], "cash": amount(totals[None]["cash"]),
+                            **{side: {"count": totals[side]["count"], "cash": amount(totals[side]["cash"])} for side in SIDES}}
+    share = None if cannot else {
+        "by_count": _share(m[None]["count"], t[None]["count"]), "by_cash": _share(m[None]["cash"], t[None]["cash"]),
+        **{side: {"by_count": _share(m[side]["count"], t[side]["count"]), "by_cash": _share(m[side]["cash"], t[side]["cash"])} for side in SIDES}}
+    return {"taker": shown(t), "maker": shown(m), "maker_share": share,
+            "taker_fills_not_in_full_list": {"count": sum(missing.values()), "transactions": sorted({k[0] for k in missing})},
+            "complete": {"taker_only": taker["complete"], "with_maker_fills": every["complete"]},
+            "cannot_say": cannot + ["cash is size times the API price of each fill, before fees and rebates",
+                                    "a maker fill is a resting order that someone else took: it says nothing of who placed it or why"],
+            "definitions": {"taker": "a fill of the taker-only list", "maker": "a fill of the full list that matches no taker fill"}}
+
+
+def _feature(profile, name):
+    """The value of one feature of a profile, Decimal for money strings, or None when it is absent."""
+    value = profile
+    for part in name.split("."):
+        value = value.get(part) if isinstance(value, dict) else None
+    return Decimal(value) if isinstance(value, str) else value
+
+
+def standing(profile, population, min_population=MIN_POPULATION):
+    """Exact rank of each feature of one `profile` among the profiles of a reference population, without fitted distribution.
+
+    Rank 1 is the largest value; equal values share the best rank. A profile of the population that lacks a feature is
+    left out of that feature only. The percentile (share of the population at or below the value) is refused under
+    `min_population` profiles that have the feature.
+    """
+    if type(min_population) is not int or min_population < 1:
+        raise ValueError("min_population must be a positive integer")
+    out = {}
+    for name in FEATURES:
+        mine, values = _feature(profile, name), [v for v in (_feature(p, name) for p in population) if v is not None]
+        if mine is None:
+            out[name] = {"value": None, "population": len(values), "reason": "the wallet has no value for this feature"}
+            continue
+        above, equal = sum(v > mine for v in values), sum(v == mine for v in values)
+        n = len(values)
+        out[name] = {"value": float(mine) if isinstance(mine, Decimal) else mine, "population": n,
+                     "population_without_value": len(population) - n, "rank": above + 1, "above": above, "equal": equal,
+                     "below": n - above - equal, "share_at_or_above": (above + equal) / n if n else None,
+                     "percentile": 100 * (n - above) / n if n >= min_population else None}
+        if n < min_population:
+            out[name]["reason"] = f"{n} profiles have this feature, under {min_population}: one wallet would move a share by over 5 points"
+    return {"features": out, "population": len(population), "min_population": min_population,
+            "definitions": {"rank": "1 + the number of profiles with a larger value", "share_at_or_above": "profiles at or above / population",
+                            "percentile": "100 x profiles at or below / population"},
+            "limits": ["the rank describes the wallet among the wallets given, not among all wallets: the choice of the population decides it",
+                       "the wallet itself is counted only if its profile is in the population"]}

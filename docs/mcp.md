@@ -99,7 +99,7 @@ number of HTTP answers, the SHA-256 of their record, the first ten URLs and the 
 | [`generate_report`](#generate_report) | Generate a wallet report | `wallet`* |
 | [`investigate_market`](#investigate_market) | Investigate a market | `condition`*, `event_time`, `limit` |
 | [`compare_traders`](#compare_traders) | Compare traders | `wallets`* |
-| [`profile_behaviour`](#profile_behaviour) | Profile trading behaviour | `wallet`* |
+| [`profile_behaviour`](#profile_behaviour) | Profile trading behaviour | `wallet`*, `roles`, `reference_wallets` |
 | [`list_investigations`](#list_investigations) | List investigations | none |
 | [`search_findings`](#search_findings) | Search findings | `text`, `level`, `investigation`, `limit` |
 | [`find_address`](#find_address) | Find an address in the archives | `address`* |
@@ -212,9 +212,13 @@ transactions (not a link), and a circular-shift null test of their co-timing.
 ### profile_behaviour
 
 How a wallet trades: sizes, prices paid, hours, holding time, concentration, an exact test of its record against the
-prices it paid (with the selection caveats), and whether its stakes, rhythm or prices changed over time.
+prices it paid (with the selection caveats), and whether its stakes, rhythm or prices changed over time. roles=true
+adds its taker and maker fills and the maker share; reference_wallets adds the exact rank of each profile feature
+among those wallets (no percentile under 20).
 
 - `wallet` (required): string `0x[0-9a-fA-F]{40}`, Address, 0x and 40 hex digits
+- `roles`: boolean, Also read the fills, taker-only and with maker fills
+- `reference_wallets`: 1 to 50 strings, Wallets whose profiles form the reference population
 
 ### list_investigations
 
