@@ -1,0 +1,193 @@
+{
+  "rubric_version": "1.0",
+  "written_utc": "2026-11-27T08:00:00Z",
+  "tiers": {
+    "0": {"name": "ABSENT", "definition": "No implementing code and no claim found for the sub-capability at the pinned commit."},
+    "1": {"name": "CLAIMED", "definition": "Described in documentation, UI text or marketing material; no implementing code found at the pinned commit, or the code is a stub, a TODO or returns mock data."},
+    "2": {"name": "IMPLEMENTED", "definition": "Implementing source code identified by file and line range and read; the logic performs the sub-capability on real inputs. No automated test covers it and no execution record exists."},
+    "3": {"name": "TESTED", "definition": "Tier 2, plus either an automated test in the project whose assertions concern the output of the sub-capability, or an execution by the evaluator on a fixture with the output recorded."},
+    "4": {"name": "VALIDATED", "definition": "Tier 3, plus a recorded run on real Polymarket data whose output was compared with an independent source (on-chain receipts or logs, a second independent API, or an official document), with inputs, outputs and hashes archived and re-checkable offline, published by the project itself or produced by the evaluator."}
+  },
+  "tie_resolution": 0.25,
+  "overall_rule": {"first_min": 20, "behind_max": 0},
+  "dataset_categories": ["C17", "C18"],
+  "categories": [
+    {"id": "C01", "name": "On-chain investigation", "subs": [
+      {"id": "C01a", "text": "Reads raw chain data (logs, receipts or traces) from an RPC node or chain archive, not only from platform APIs."},
+      {"id": "C01b", "text": "Decodes Polymarket exchange events (OrderFilled or OrdersMatched on the CTF Exchange, the NegRisk exchange or their successors)."},
+      {"id": "C01c", "text": "Decodes conditional-token events (PositionSplit, PositionsMerge, PayoutRedemption, TransferSingle or TransferBatch)."},
+      {"id": "C01d", "text": "Resolves a trading proxy or Safe to its owner or signer keys."},
+      {"id": "C01e", "text": "Reconciles platform API records against chain records and reports divergences."}
+    ]},
+    {"id": "C02", "name": "Funding tracing", "subs": [
+      {"id": "C02a", "text": "Identifies the funding transfers received by a trading wallet (first funder or all deposits)."},
+      {"id": "C02b", "text": "Traces funding upstream over several hops with explicit stop rules."},
+      {"id": "C02c", "text": "Separates service addresses (exchange hot wallets, bridges, relayers) from personal wallets by stated criteria."},
+      {"id": "C02d", "text": "Reconciles deposit amounts and times with the trading activity they finance."},
+      {"id": "C02e", "text": "Measures funding flows in aggregate over time (for example weekly flows per funding source)."}
+    ]},
+    {"id": "C03", "name": "Withdrawal tracing", "subs": [
+      {"id": "C03a", "text": "Identifies withdrawals leaving a trading wallet."},
+      {"id": "C03b", "text": "Traces withdrawals downstream over several hops with explicit stop rules."},
+      {"id": "C03c", "text": "Classifies destinations (exchange deposit address, bridge, mixer, personal wallet)."},
+      {"id": "C03d", "text": "Detects recycling: withdrawals that later fund other trading accounts."}
+    ]},
+    {"id": "C04", "name": "Cross-chain analysis", "subs": [
+      {"id": "C04a", "text": "Follows value across at least two EVM chains."},
+      {"id": "C04b", "text": "Follows value to or from a non-EVM chain (Solana, TRON, Bitcoin or other)."},
+      {"id": "C04c", "text": "Matches the source and destination legs of a transfer with deterministic keys (order identifier, calldata, exact amount and time)."},
+      {"id": "C04d", "text": "Verifies both legs against transaction receipts."}
+    ]},
+    {"id": "C05", "name": "Bridge identification", "subs": [
+      {"id": "C05a", "text": "Recognises bridge and router contracts (Relay, Across, deBridge, CCTP, Stargate or similar)."},
+      {"id": "C05b", "text": "Decodes a bridge order or intent to its destination chain and recipient."},
+      {"id": "C05c", "text": "Distinguishes solver or relayer addresses from user addresses."},
+      {"id": "C05d", "text": "Handles instant-swap services (ChangeNOW, FixedFloat, SideShift or similar)."}
+    ]},
+    {"id": "C06", "name": "Exchange and intermediary analysis", "subs": [
+      {"id": "C06a", "text": "Labels centralised-exchange hot wallets or deposit addresses and records the source of each label."},
+      {"id": "C06b", "text": "Distinguishes a single-customer deposit address from a shared hot wallet by a behavioural test."},
+      {"id": "C06c", "text": "Applies a stated rule under which a shared popular intermediary is not evidence of a link (popularity or base-rate control)."},
+      {"id": "C06d", "text": "Handles mixers and privacy protocols (Tornado Cash, Railgun or similar)."}
+    ]},
+    {"id": "C07", "name": "Wallet clustering", "subs": [
+      {"id": "C07a", "text": "Links wallets by direct transfers."},
+      {"id": "C07b", "text": "Links wallets by a common funder or a common destination, with a popularity control."},
+      {"id": "C07c", "text": "Links wallets by temporal or behavioural similarity (co-trading, timing, identical unusual amounts)."},
+      {"id": "C07d", "text": "Grades each link (demonstrated financial relation, probable coordination, coincidence, common identity not demonstrated)."},
+      {"id": "C07e", "text": "Builds a graph and extracts clusters with an exportable result."}
+    ]},
+    {"id": "C08", "name": "Detection of recently funded accounts", "subs": [
+      {"id": "C08a", "text": "Computes wallet age or first activity from chain or API data."},
+      {"id": "C08b", "text": "Measures the delay between funding and first trade."},
+      {"id": "C08c", "text": "Evaluates freshness as of the decision time, without later information."},
+      {"id": "C08d", "text": "Compares against a base rate from a reference population."}
+    ]},
+    {"id": "C09", "name": "Reconstruction of real positions", "subs": [
+      {"id": "C09a", "text": "Computes the net position per outcome token from fills."},
+      {"id": "C09b", "text": "Includes splits, merges, redemptions and transfers, not trades only."},
+      {"id": "C09c", "text": "Handles NegRisk conversions."},
+      {"id": "C09d", "text": "Reconstructs the position at an arbitrary past timestamp."},
+      {"id": "C09e", "text": "Reconciles the reconstructed position with the platform-reported position or the on-chain balance."}
+    ]},
+    {"id": "C10", "name": "P&L computation", "subs": [
+      {"id": "C10a", "text": "Computes realised P&L from fills, fees included."},
+      {"id": "C10b", "text": "Computes unrealised P&L, mark-to-market or settlement value."},
+      {"id": "C10c", "text": "Accounts for splits, merges, redemptions and transfers in the cost basis."},
+      {"id": "C10d", "text": "Reconciles cash flows (deposits and withdrawals) with trading P&L."},
+      {"id": "C10e", "text": "Verifies P&L against an independent source (a ledger that closes on chain, or an official figure)."}
+    ]},
+    {"id": "C11", "name": "Behavioural analysis", "subs": [
+      {"id": "C11a", "text": "Computes per-wallet trading profile features (size, timing, market concentration, win rate or similar)."},
+      {"id": "C11b", "text": "Detects changes of behaviour over time (change points or regime changes)."},
+      {"id": "C11c", "text": "Analyses maker and taker behaviour or order types."},
+      {"id": "C11d", "text": "Compares a wallet with a reference population."}
+    ]},
+    {"id": "C12", "name": "Detection of synchronised transactions", "subs": [
+      {"id": "C12a", "text": "Detects co-occurrence of actions across wallets within time windows."},
+      {"id": "C12b", "text": "Tests synchronisation against a null model or a permutation baseline."},
+      {"id": "C12c", "text": "Excludes mechanical co-occurrence (batch redemptions, co-makers of one transaction, relayer batches)."}
+    ]},
+    {"id": "C13", "name": "Anomaly detection", "subs": [
+      {"id": "C13a", "text": "Defines anomaly scores or rules with documented thresholds."},
+      {"id": "C13b", "text": "Calibrates thresholds on a reference distribution rather than hand-set constants only."},
+      {"id": "C13c", "text": "Emits alerts that carry their evidence and alternative explanations."},
+      {"id": "C13d", "text": "Reports a measured false-positive rate or precision on labelled or negative-control data."}
+    ]},
+    {"id": "C14", "name": "Order-book analysis", "subs": [
+      {"id": "C14a", "text": "Collects order-book snapshots or streams."},
+      {"id": "C14b", "text": "Computes liquidity, depth, spread or price-impact metrics."},
+      {"id": "C14c", "text": "Reconstructs or archives historical books."},
+      {"id": "C14d", "text": "Checks feed integrity (gaps, crossed books, sequence)."}
+    ]},
+    {"id": "C15", "name": "Analysis of pre-announcement movements", "subs": [
+      {"id": "C15a", "text": "Aligns trading with sourced event or announcement timestamps."},
+      {"id": "C15b", "text": "Measures positioning or price run-up before the event."},
+      {"id": "C15c", "text": "Compares with control events or markets (a null distribution)."},
+      {"id": "C15d", "text": "Applies point-in-time discipline (what was public, and whether the price had already moved)."}
+    ]},
+    {"id": "C16", "name": "Real-time monitoring", "subs": [
+      {"id": "C16a", "text": "Ingests live data (websocket, polling or chain head)."},
+      {"id": "C16b", "text": "Generates alerts whose evidence is persisted as of the alert time."},
+      {"id": "C16c", "text": "Measures alert latency."},
+      {"id": "C16d", "text": "Is operationally robust (restart and resume, gap detection, health checks)."},
+      {"id": "C16e", "text": "Evaluates alerts later against outcomes to measure precision."}
+    ]},
+    {"id": "C17", "name": "Historical coverage", "subs": [
+      {"id": "C17a", "text": "Documents the earliest date covered and the coverage of each source."},
+      {"id": "C17b", "text": "Backfills the complete history of a wallet or market, pagination limits handled."},
+      {"id": "C17c", "text": "Measures coverage (the share of on-chain fills actually captured)."},
+      {"id": "C17d", "text": "Handles platform migrations (exchange versions, collateral changes, API deprecations)."}
+    ]},
+    {"id": "C18", "name": "Dataset quality and availability", "subs": [
+      {"id": "C18a", "text": "Publishes datasets with a schema or data dictionary."},
+      {"id": "C18b", "text": "Publishes integrity metadata (hashes or manifests)."},
+      {"id": "C18c", "text": "States a licence for the data."},
+      {"id": "C18d", "text": "Reports known gaps and quality issues (duplicates, missing periods)."},
+      {"id": "C18e", "text": "Offers programmatic access (download or query)."}
+    ]},
+    {"id": "C19", "name": "Statistical rigour", "subs": [
+      {"id": "C19a", "text": "Fixes hypotheses and the analysis plan before results (frozen or pre-registered protocol)."},
+      {"id": "C19b", "text": "Implements null models, permutation tests or bootstrap confidence intervals."},
+      {"id": "C19c", "text": "Corrects for multiple comparisons."},
+      {"id": "C19d", "text": "Validates out of sample or walk-forward, with leakage controls."},
+      {"id": "C19e", "text": "Reports power or sensitivity analyses and publishes negative results."}
+    ]},
+    {"id": "C20", "name": "False-positive control", "subs": [
+      {"id": "C20a", "text": "Runs negative controls or placebo tests."},
+      {"id": "C20b", "text": "Reports a measured false-positive rate or precision on a defined population."},
+      {"id": "C20c", "text": "Encodes rules against known false-positive mechanisms (shared services, batch transactions, popular funders)."},
+      {"id": "C20d", "text": "Publishes retractions or corrections of its own earlier false positives."}
+    ]},
+    {"id": "C21", "name": "Reproducibility", "subs": [
+      {"id": "C21a", "text": "Provides deterministic re-run scripts with archived inputs (offline verification)."},
+      {"id": "C21b", "text": "Pins its environment or dependencies."},
+      {"id": "C21c", "text": "Runs the verification in continuous integration."},
+      {"id": "C21d", "text": "Documents or measures a reproduction from a fresh clone."}
+    ]},
+    {"id": "C22", "name": "Quality of evidence", "subs": [
+      {"id": "C22a", "text": "Gives transaction-level identifiers for each claim (hash, log index or block)."},
+      {"id": "C22b", "text": "Grades evidence by level (confirmed, supported, hypothesis, refuted or equivalent)."},
+      {"id": "C22c", "text": "Archives raw responses with hashes."},
+      {"id": "C22d", "text": "States limits and alternative explanations for each finding."}
+    ]},
+    {"id": "C23", "name": "Computational performance", "subs": [
+      {"id": "C23a", "text": "Documents or measures throughput or runtime."},
+      {"id": "C23b", "text": "Uses efficient storage or indexing (columnar files, SQL indexes or similar)."},
+      {"id": "C23c", "text": "Handles concurrency and provider rate limits."},
+      {"id": "C23d", "text": "Measures its resource footprint (memory or disk)."}
+    ]},
+    {"id": "C24", "name": "Documentation", "subs": [
+      {"id": "C24a", "text": "The README states purpose, scope and limits."},
+      {"id": "C24b", "text": "Describes the architecture."},
+      {"id": "C24c", "text": "Provides a quickstart that runs."},
+      {"id": "C24d", "text": "Provides an API or CLI reference."},
+      {"id": "C24e", "text": "Provides worked examples or case studies."}
+    ]},
+    {"id": "C25", "name": "Ease of installation", "subs": [
+      {"id": "C25a", "text": "Uses standard packaging (pip, npm, container or equivalent)."},
+      {"id": "C25b", "text": "Works without paid credentials for its core function."},
+      {"id": "C25c", "text": "Sets up with one documented command sequence, verified by the evaluator or by an install test in CI."},
+      {"id": "C25d", "text": "Runs on more than one platform."}
+    ]},
+    {"id": "C26", "name": "API and AI-agent integration", "subs": [
+      {"id": "C26a", "text": "Offers a programmatic API or CLI with machine-readable output."},
+      {"id": "C26b", "text": "Offers an MCP server or an equivalent agent tool interface."},
+      {"id": "C26c", "text": "Is read-only by construction (no key custody, no trading side effects) and validates inputs."},
+      {"id": "C26d", "text": "Documents and tests the agent interface."}
+    ]},
+    {"id": "C27", "name": "Investigation visualisation", "subs": [
+      {"id": "C27a", "text": "Visualises fund-flow or cluster graphs."},
+      {"id": "C27b", "text": "Visualises timelines, prices or positions."},
+      {"id": "C27c", "text": "Offers a dashboard or user interface."},
+      {"id": "C27d", "text": "Exports a report (HTML, PDF or Markdown) with evidence links."}
+    ]},
+    {"id": "C28", "name": "Security and maintainability", "subs": [
+      {"id": "C28a", "text": "Keeps secrets out of the repository and scans for them."},
+      {"id": "C28b", "text": "Keeps dependencies minimal or pinned (supply-chain hygiene)."},
+      {"id": "C28c", "text": "Has a test suite run by continuous integration."},
+      {"id": "C28d", "text": "Is actively maintained (commits within the 90 days before the evaluation date)."},
+      {"id": "C28e", "text": "States a clear licence for the code."}
+    ]}
+  ]
+}

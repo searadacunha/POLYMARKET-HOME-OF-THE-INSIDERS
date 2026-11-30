@@ -1,0 +1,290 @@
+{
+ "rows": [
+  {
+   "sub": "C01b",
+   "text": "Decodes Polymarket exchange events (OrderFilled or OrdersMatched on the CTF Exchange, the NegRisk exchange or their successors).",
+   "candidate_evidence": [
+    {
+     "path": "phi_forensics/tests/test_evidence.py",
+     "lines": "98-124"
+    },
+    {
+     "path": "investigations/data-completion-20261123/tests/test_ledger.py",
+     "lines": "48-49, 69-130"
+    },
+    {
+     "path": "integrations/quantitative_engine/executions.py",
+     "lines": ""
+    },
+    {
+     "path": ".../SHA256SUMS",
+     "lines": ""
+    },
+    {
+     "path": "phi_forensics/evidence.py",
+     "lines": "98-119"
+    },
+    {
+     "path": "monitoring/tests/test_decoder_conformance.py",
+     "lines": "16-55"
+    },
+    {
+     "path": "monitoring/tests/test_units.py",
+     "lines": "34-43"
+    },
+    {
+     "path": "phi_forensics/tests/test_evidence.py",
+     "lines": ""
+    },
+    {
+     "path": "research_notes/f2020-bet-reconstruction-2026-11-22/scripts/decode.py",
+     "lines": "34-44, 79-108"
+    },
+    {
+     "path": "research_notes/f2020-bet-reconstruction-2026-11-22/tests/test_reconstruct.py",
+     "lines": "31-42"
+    },
+    {
+     "path": "research_notes/f2020-bet-reconstruction-2026-11-22/scripts/reconstruct.py",
+     "lines": "215-262"
+    },
+    {
+     "path": "monitoring/livecollect/decode.py",
+     "lines": "1-31, 372-470"
+    },
+    {
+     "path": "research_notes/f2020-bet-reconstruction-2026-11-22/verify.py",
+     "lines": "39-80"
+    },
+    {
+     "path": "monitoring/tests/test_units.py",
+     "lines": ""
+    },
+    {
+     "path": "research_notes/f2020-bet-reconstruction-2026-11-22/tests/test_reconstruct.py",
+     "lines": ""
+    }
+   ]
+  },
+  {
+   "sub": "C03d",
+   "text": "Detects recycling: withdrawals that later fund other trading accounts.",
+   "candidate_evidence": [
+    {
+     "path": "research_notes/cross-investigation-relay-transfers-2026-11-20/verify.py",
+     "lines": "119-131, 172-182"
+    },
+    {
+     "path": "research_notes/early-detection-2026-11-13/verify.py",
+     "lines": "40-56"
+    },
+    {
+     "path": "research_notes/early-detection-2026-11-13/scripts/c7_s5_ledger.py",
+     "lines": "1-46"
+    },
+    {
+     "path": "integrations/forensic-intelligence/relay_graph.py",
+     "lines": "126-145"
+    },
+    {
+     "path": "integrations/forensic-intelligence/tests/test_relay_graph.py",
+     "lines": "47-59, 148-166"
+    },
+    {
+     "path": "research_notes/inca-bridged-exits-2026-11-06/verify.py",
+     "lines": "222-280"
+    },
+    {
+     "path": "tests/test_relay_graph.py",
+     "lines": ""
+    }
+   ]
+  },
+  {
+   "sub": "C11c",
+   "text": "Analyses maker and taker behaviour or order types.",
+   "candidate_evidence": [
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "4-14,27,46"
+    },
+    {
+     "path": "investigations/counterparty-network/scripts/counterparty_graph.py",
+     "lines": "24-86"
+    },
+    {
+     "path": "investigations/counterparty-network/tests/test_counterparty.py",
+     "lines": ""
+    },
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "4-14,29"
+    },
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_report.py",
+     "lines": "130"
+    },
+    {
+     "path": "investigations/counterparty-network/scripts/counterparty_graph.py",
+     "lines": "24-80"
+    },
+    {
+     "path": "investigations/counterparty-network/tests/test_counterparty.py",
+     "lines": "50-75"
+    }
+   ]
+  },
+  {
+   "sub": "C11d",
+   "text": "Compares a wallet with a reference population.",
+   "candidate_evidence": [
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/wallet_behavior.py",
+     "lines": "90-116"
+    },
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "40-46"
+    },
+    {
+     "path": "tests/test_signal_engine.py",
+     "lines": ""
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/comparators.py",
+     "lines": "32-95"
+    },
+    {
+     "path": "investigations/polysentinel/sources/tests/test_signal_engine.py",
+     "lines": "120-135"
+    },
+    {
+     "path": "investigations/maduro-iran/sources/scripts/popstats.py",
+     "lines": "39-46"
+    }
+   ]
+  },
+  {
+   "sub": "C12c",
+   "text": "Excludes mechanical co-occurrence (batch redemptions, co-makers of one transaction, relayer batches).",
+   "candidate_evidence": [
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/scripts/ledger.py",
+     "lines": "510-560"
+    },
+    {
+     "path": "integrations/forensic-intelligence/tests/test_integration.py",
+     "lines": "98-102"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/exposure-signals/params.json",
+     "lines": "8,20-27"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/position-ledger/tests/test_ledger.py",
+     "lines": "195,225"
+    },
+    {
+     "path": "phi_forensics/compare.py",
+     "lines": "52-62"
+    },
+    {
+     "path": "tests/test_signals.py",
+     "lines": ""
+    },
+    {
+     "path": "phi_forensics/cluster.py",
+     "lines": "8,86,108-109"
+    },
+    {
+     "path": "integrations/quantitative_engine/executions.py",
+     "lines": "1-130"
+    },
+    {
+     "path": "tests/test_ledger.py",
+     "lines": ""
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/exposure-signals/scripts/signals.py",
+     "lines": "125-150,210-232"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/exposure-signals/tests/test_signals.py",
+     "lines": "146-149"
+    }
+   ]
+  },
+  {
+   "sub": "C13d",
+   "text": "Reports a measured false-positive rate or precision on labelled or negative-control data.",
+   "candidate_evidence": [
+    {
+     "path": "integrations/quantitative_engine/pass4.py",
+     "lines": "151-190"
+    },
+    {
+     "path": "research_notes/early-detection-2026-11-13/study/code/ctrl_10_positive_controls.py",
+     "lines": "1-56"
+    },
+    {
+     "path": "investigations/polysentinel/sources/evidence/experimental_bench_20261101/seq_20261103.json",
+     "lines": ""
+    },
+    {
+     "path": "research_notes/early-detection-2026-11-13/study/controles/positive_controls.md",
+     "lines": "1-40"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/tests/audit/test_final_audit.py",
+     "lines": "51-62"
+    },
+    {
+     "path": "investigations/polysentinel/sources/signal_engine/experimental/bench.py",
+     "lines": "92-112"
+    },
+    {
+     "path": "investigations/collective-exposure-shifts/tests/audit/test_final_audit.py",
+     "lines": ""
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/verify.py",
+     "lines": "81-92,116-118"
+    }
+   ]
+  },
+  {
+   "sub": "C14d",
+   "text": "Checks feed integrity (gaps, crossed books, sequence).",
+   "candidate_evidence": [
+    {
+     "path": "integrations/quantitative_engine/tests/test_engine.py",
+     "lines": ""
+    },
+    {
+     "path": "monitoring/livecollect/decode.py",
+     "lines": "255-353"
+    },
+    {
+     "path": "integrations/quantitative_engine/tests/test_engine.py",
+     "lines": "617-628"
+    },
+    {
+     "path": "monitoring/livecollect/decode.py",
+     "lines": "282-315"
+    },
+    {
+     "path": "monitoring/livecollect/__main__.py",
+     "lines": "412-450"
+    },
+    {
+     "path": "research_notes/book-feed-integrity-20261119/README.md",
+     "lines": "1-40"
+    },
+    {
+     "path": "research_notes/book-feed-integrity-20261119/recheck.py",
+     "lines": "1-25"
+    }
+   ]
+  }
+ ]
+}

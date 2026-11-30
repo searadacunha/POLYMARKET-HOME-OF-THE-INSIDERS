@@ -1,0 +1,488 @@
+{
+ "reviewer": "refute-3",
+ "rows": [
+  {
+   "snapshot": "baseline",
+   "sub": "C15a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "news.py L86-97 public_timing classifies trade time vs sourced public milestone; test_news.py L25-35 asserts statuses.",
+   "checked": "investigations/polysentinel/sources/polysentinel/news.py L86-97; investigations/polysentinel/sources/tests/test_news.py L25-35; research_notes/nobel-strict-replay-2026-11-20/scripts/analyse_timeline.py L19"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C15a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "market.py L150-173 event_ts reference + wallets with lead_seconds; test_market.py L106-114 asserts it.",
+   "checked": "phi_forensics/market.py L95-104,150-173; phi_forensics/tests/test_market.py L106-114; research_notes/nobel-strict-replay-2026-11-20/verify.py L213-215"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C15b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "detect.py L15-62 ignition run-up + initiator positioning; test_replay.py L32-42 asserts alert, share15>0.9, >9.5h before announcement.",
+   "checked": "monitoring/phi_monitor/detect.py L15-62; monitoring/tests/test_replay.py L32-49; research_notes/nobel-strict-replay-2026-11-20/scripts/analyse_timeline.py L121-133"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C15b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "market.py L45-63 _moves largest rise + L159-173 wallets positioned before; test_market.py L71-77,97-104 asserts rise and positioned wallets.",
+   "checked": "phi_forensics/market.py L45-63,159-173; phi_forensics/tests/test_market.py L71-77,97-104; monitoring/tests/test_replay.py L32-42"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C15c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_signals.py L152-165 asserts day-shift null output; realtime verify.py L82-104 (identical in both trees) asserts T2 diff vs control cells and negative-control T1 recomputed.",
+   "checked": "investigations/collective-exposure-shifts/scripts/stats.py L132-137; investigations/collective-exposure-shifts/exposure-signals/tests/test_signals.py L152-165; investigations/collective-exposure-shifts/tests/test_exposure.py L81-87"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C15c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same test_signals L152-165 + realtime verify.py L77-109 + quant test_engine L529-537 planted passes/null rejected.",
+   "checked": "investigations/collective-exposure-shifts/exposure-signals/tests/test_signals.py L152-165; research_notes/realtime-intelligence-2026-11-14/verify.py L77-84,99-102; integrations/quantitative_engine/tests/test_engine.py L529-541"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C15d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_replay.py L44-57 asserts no alert before alert time and later rows cannot change it; news.py public_timing tested.",
+   "checked": "monitoring/tests/test_replay.py L44-57; investigations/polysentinel/sources/tests/test_news.py L25-35; investigations/polysentinel/sources/polysentinel/news.py L86-97"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C15d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical test_replay.py L44-57 (diff same) asserts point-in-time discipline.",
+   "checked": "monitoring/tests/test_replay.py L44-57; monitoring/phi_engine/asof.py L28-100; phi_forensics/market.py L66-69,159-161; research_notes/nobel-strict-replay-2026-11-20/verify.py L213-215"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C16a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_engine feed.watch reads chain head/OrderFilled logs; test_engine.py L108-127 asserts every fill of a 5000-block outage ingested (fake chain).",
+   "checked": "monitoring/phi_engine/__main__.py L59-95; monitoring/tests/test_engine.py L108-209; integrations/quantitative_engine/tests/test_engine.py L238-314; monitoring/livecollect/__main__.py L142-230"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C16a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical feed.py and test_engine.py L108-127.",
+   "checked": "monitoring/phi_engine/feed.py L42-149; monitoring/livecollect/__main__.py L142-248,505; monitoring/tests/test_engine.py L108-127"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C16b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "radar/record.py+chain.py seal alerts with inputs at trigger; test_radar.py L56-97 asserts required fields, no outcome, tamper detection.",
+   "checked": "monitoring/radar/record.py L11-91; monitoring/tests/test_radar.py L56-118; monitoring/tests/test_replay.py L91-95"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C16b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical radar files and test_radar.py L56-97.",
+   "checked": "monitoring/radar/__main__.py L25-80; monitoring/radar/chain.py L49-95; monitoring/radar/record.py L85-120; monitoring/tests/test_radar.py L56-109"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C16c",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "report.py L111 computes seconds_from_trade_to_alert, but no test asserts it: test_radar.py L69 asserts emitted_t, and L12 only lists data_latency as a required key; same code as final (2).",
+   "checked": "monitoring/phi_engine/report.py L111; monitoring/tests/test_radar.py L69; research_notes/realtime-intelligence-2026-11-14/LIVE_RUN.md L21-25"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C16c",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "identical code; grep finds no test asserting latency value.",
+   "checked": "monitoring/livecollect/__main__.py L240-248; research_notes/realtime-intelligence-2026-11-14/scripts/summarize_live_run.py L31-39; research_notes/realtime-intelligence-2026-11-14/data/live_run_20261114_run5.json L1; monitoring/radar/record.py L115"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C16d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_engine.py Feed class (L108-209) asserts outage catch-up/crash counts every fill once, on fakes.",
+   "checked": "monitoring/tests/test_engine.py L108-209; monitoring/tests/test_units.py L186; monitoring/livecollect/HEALTHCHECK.md L1-26"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C16d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical test_engine.py; quant test_engine restart/high-water tests (identical in both trees).",
+   "checked": "monitoring/tests/test_engine.py L108-209; integrations/quantitative_engine/tests/test_engine.py L238-320; monitoring/livecollect/__main__.py L96-140,577-690; monitoring/livecollect/HEALTHCHECK.md"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C16e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "evaluate.py L49-131 evaluates each alert against resolution (outcome_won) and later prices; test_radar.py L133-212 asserts outcome_won, entry, shadow return; realtime verify.py recomputes wins/n per class.",
+   "checked": "monitoring/radar/evaluate.py L49-131; monitoring/tests/test_radar.py L133-245; integrations/quantitative_engine/pass4.py L162-187"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C16e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical evaluate.py and test_radar.py.",
+   "checked": "monitoring/radar/evaluate.py L49-133; monitoring/tests/test_radar.py L133-249; research_notes/realtime-intelligence-2026-11-14/verify.py L86-95"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C17a",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "data_gap_matrix.py (246 lines) generates per-dataset first/last timestamps and coverage; coverage_by_chain.csv; no test asserting it.",
+   "checked": "investigations/data-completion-20261123/results/contract_semantics.json L1; investigations/data-completion-20261123/results/data_gap_matrix.csv L1; investigations/data-completion-20261123/results/coverage_by_chain.csv L1-3; investigations/data-completion-20261123/scripts/data_gap_matrix.py L1-246; investigations/data-completion-20261123/README.md L23"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C17a",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "data-completion folder identical to baseline (diff -rq empty); same code.",
+   "checked": "investigations/data-completion-20261123/results/coverage_by_chain.csv L1-3; investigations/data-completion-20261123/results/data_gap_matrix.csv L1-4; investigations/data-completion-20261123/verify.py L69-87"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C17b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "ledger_collect.run_stream L147-195 range halving to finalized head, ledger_sources activity cursor paging; test_ledger.py L289-314 asserts cap halving and contiguous resume to end.",
+   "checked": "investigations/data-completion-20261123/scripts/ledger_collect.py L40-41; investigations/data-completion-20261123/scripts/ledger_collect.py L147-195; investigations/data-completion-20261123/scripts/ledger_sources.py L261-290; investigations/data-completion-20261123/tests/test_ledger.py L281-314"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C17b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/sources.py (final only) cursor paging; test_sources.py L58-79 asserts list followed to end, cut read incomplete.",
+   "checked": "phi_forensics/sources.py L62-319; phi_forensics/tests/test_sources.py L58-79,158-166,210-243"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C17c",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "coverage.py L46-106 measures block-range scan coverage and states independent_event_completeness NOT_VERIFIED (not a share of fills); the share-of-fills code (ledger_report.py L266-283 API vs chain txs) has no test (test_ledger imports only ledger_build/ledger_collect).",
+   "checked": "investigations/data-completion-20261123/results/REPORT.md L18-41; investigations/data-completion-20261123/results/REPORT.md L95-102; investigations/data-completion-20261123/scripts/ledger_report.py L274-280; integrations/forensic-intelligence/coverage.py L46-90; integrations/forensic-intelligence/tests/test_coverage.py L22-62"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C17c",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "same identical code; archived_vs_chain.py has no test; test_engine L120-121 asserts the engine's own fill counter on a fake chain, not a captured share.",
+   "checked": "integrations/forensic-intelligence/coverage.py L46-106; integrations/forensic-intelligence/tests/test_coverage.py L22-62; monitoring/tests/test_engine.py L120-121; investigations/data-completion-20261123/scripts/archived_vs_chain.py L1-30"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C17d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "ledger_build.py L23-42 v1/v2/v3 exchanges, 4 collaterals, V1/V2 topics; test_ledger.py L216-226 asserts V1 fee-refund shares; test_coverage L39-43 no v1-to-v2 false coverage.",
+   "checked": "investigations/data-completion-20261123/scripts/ledger_build.py L23-42; investigations/data-completion-20261123/tests/test_ledger.py L216-226; integrations/forensic-intelligence/tests/test_coverage.py L39-43; investigations/data-completion-20261123/README.md L47"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C17d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/ledger.py L18-25 fee-era flag, test_ledger.py L183-192 asserts it; test_engine.py L281-296 V2 position ids (in both trees).",
+   "checked": "phi_forensics/ledger.py L18-25; phi_forensics/tests/test_ledger.py L183-192; monitoring/tests/test_engine.py L85-92,281-296; integrations/quantitative_engine/tests/test_engine.py L51-66,554"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C18a",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "field tables in POSITION_SCHEMA.md / radar README, no test of a published dataset's schema.",
+   "checked": "investigations/collective-exposure-shifts/position-ledger/POSITION_SCHEMA.md L11-25; monitoring/radar/README.md L22-36; monitoring/radar/record.py L11"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C18a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "datasets/catalog.json + scripts/test_dataset_catalog.py exist only in final (ls); test L62-75 asserts exact columns/format per table, L110 real catalogue up to date; WALLET_INDEX.md has column meanings.",
+   "checked": "datasets/catalog.json; scripts/test_dataset_catalog.py L57-110; datasets/WALLET_INDEX.md"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C18b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "validate_evidence.py check_manifest re-hashes manifest entries; test_integrity_regressions.py L135-151 asserts bad hashes/disagreeing bytes are reported.",
+   "checked": "scripts/validate_evidence.py L160-206; scripts/test_integrity_regressions.py L136-151; scripts/test_evidence_paths.py L64-83; research_notes/nobel-funder-exit-2026-11-20/verify.py L133-140"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C18b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "catalog.json sha256 per table; test_dataset_catalog.py L85-95 asserts check fails when a table changes.",
+   "checked": "datasets/catalog.json; scripts/test_dataset_catalog.py L85-95; research_notes/nobel-funder-exit-2026-11-20/SHA256SUMS"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C18d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "data_gap_matrix missing records; test_ledger.py L262-286 asserts duplicates/conflicts reported and gap not complete.",
+   "checked": "investigations/data-completion-20261123/results/data_gap_matrix.csv L1; investigations/data-completion-20261123/results/REPORT.md L183-214; investigations/data-completion-20261123/tests/test_ledger.py L262-286; integrations/forensic-intelligence/tests/test_coverage.py L29-62"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C18d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical data-completion folder and test_ledger.py.",
+   "checked": "investigations/data-completion-20261123/results/data_gap_matrix.csv L1-4; investigations/data-completion-20261123/tests/test_ledger.py L262-286; investigations/ledger-benchmark-20261128/data_manifest.json"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C18e",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "phi_registry check queries a findings index; not raised.",
+   "checked": "integrations/phi_registry/phi_registry.py L266-292; integrations/phi_registry/README.md L9-22; integrations/phi_registry/tests/test_registry.py L60-70"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C18e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/archive.py (final only) query_dataset over catalogued tables; test_archive.py L211-243 asserts query rows, scan and refusals.",
+   "checked": "phi_forensics/archive.py L178-282; phi_forensics/tests/test_archive.py L203-243,316-333; phi_forensics/mcp/server.py"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C19a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "realtime verify.py L62-75 checks every frozen file against PROTOCOL.lock (CI); test_cost_gate L16-25 asserts frozen cohort refusal.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/study/PROTOCOL.lock L1; research_notes/realtime-intelligence-2026-11-14/verify.py L63-74; edge_research/tests/test_cost_gate.py L16-25"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C19a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical realtime verify.py freeze check.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/verify.py L62-75; research_notes/realtime-intelligence-2026-11-14/study/PROTOCOL.lock; investigations/ledger-benchmark-20261128/README.md L1-30"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C19b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "study stats.py _selftest L126-147 asserts Poisson-binomial values and planted vs null T1/T2; verify.py recomputes T1/T2.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/study/code/stats.py L19-125; research_notes/realtime-intelligence-2026-11-14/study/code/tests_lib.py L203; edge_research/tests/test_cost_gate.py L52-63"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C19b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/stats.py permutation/bootstrap; test_stats.py L71-120 planted effects.",
+   "checked": "phi_forensics/stats.py L74-131; phi_forensics/tests/test_stats.py L71-120; phi_forensics/tests/test_stats_against_archives.py L27-40"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C19c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "realtime verify.py L111-118 recomputes alpha=0.05/n real comparisons and every verdict (CI).",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/verify.py L111-118; research_notes/realtime-intelligence-2026-11-14/study/code/ana_90_verdict.py L23-27; research_notes/realtime-intelligence-2026-11-14/study/code/registre.py L339-340"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C19c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/stats.py Bonferroni/Holm/BH; test_stats.py L122-143 known adjusted values.",
+   "checked": "phi_forensics/stats.py L133-153; phi_forensics/tests/test_stats.py L122-143; research_notes/realtime-intelligence-2026-11-14/verify.py L104-109"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C19d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "frozen_deps test_signals.py L173-188 asserts partition guard refuses VALID/TEST; test_ledger L228 future price never used.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/study/code/tests_lib.py L63-79; investigations/collective-exposure-falsification/sources/frozen_deps/exposure-signals/tests/test_signals.py L173; investigations/collective-exposure-falsification/sources/tests/test_feat.py L102; investigations/data-completion-20261123/tests/test_ledger.py L228-232"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C19d",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/stats.py walk_forward; test_stats.py L156-166 asserts no training on future with embargo.",
+   "checked": "phi_forensics/stats.py L188-205; phi_forensics/tests/test_stats.py L156-173; investigations/collective-exposure-shifts/exposure-signals/tests/test_signals.py L167-180; integrations/quantitative_engine/pass4.py L34-50"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C19e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_cost_gate.py L42-51 asserts cost sensitivity and NO_EDGE_VALIDATED; negative results published in EDGE_VERDICT.md.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/study/code/ctrl_10_positive_controls.py L18-121; edge_research/tests/test_cost_gate.py L42-51; EDGE_VERDICT.md L8-21; MASTER_REPORT.md L185"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C19e",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/stats.py power/MDE; test_stats.py L150-154 asserts MDE reaches power; negative results published.",
+   "checked": "phi_forensics/stats.py L167-186; phi_forensics/tests/test_stats_against_archives.py L42-47; research_notes/radar-asof-benchmark-2026-11-21/FINAL_VERDICT.md L1-3; EDGE_VERDICT.md"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C20a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "realtime verify.py L82-109 recomputes negative-control population T1 and uses its p in each verdict (CI); test_signals null.",
+   "checked": "investigations/collective-exposure-shifts/scripts/stats.py L132-137; research_notes/realtime-intelligence-2026-11-14/study/code/tests_lib.py L203; research_notes/realtime-intelligence-2026-11-14/verify.py L116-118; investigations/collective-exposure-shifts/exposure-signals/tests/test_signals.py L152-165"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C20a",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "identical verify.py; quant test_engine.py L529-537 null arm REJECTED.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/verify.py L77-84,104-109; integrations/quantitative_engine/tests/test_engine.py L529-546; research_notes/financial-cycle-negative-control-20261118/tests/test_replay.py L29-75; research_notes/radar-asof-benchmark-2026-11-21/verify_outputs.py L1,24-40"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C20b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "realtime verify.py L82-89 (identical in both trees) asserts n and wins per class on the defined validation population; evaluate.py outcomes tested.",
+   "checked": "monitoring/radar/evaluate.py L49-131; monitoring/tests/test_radar.py L133-245; research_notes/realtime-intelligence-2026-11-14/study/code/ctrl_10_positive_controls.py L113-121; integrations/quantitative_engine/pass4.py L176-184"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C20b",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same verify.py; test_stats precision_recall.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/verify.py L86-95; integrations/quantitative_engine/pass4.py L151-190; phi_forensics/stats.py L206-221"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C20c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "test_integration.py L45-50 service/unknown/exchange common funder gives no link; test_engine.py L466 service never completes a group; historical_funding L134.",
+   "checked": "integrations/forensic-intelligence/ledger.py L173; integrations/forensic-intelligence/tests/test_integration.py L45; monitoring/tests/test_engine.py L467; monitoring/tests/test_phi_engine_historical_funding.py L134; integrations/quantitative_engine/tests/test_engine.py L72-73"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C20c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "phi_forensics/cluster.py; test_cluster.py L32-65 asserts shared service, fan-out and popular funder are not links.",
+   "checked": "phi_forensics/cluster.py L29-114; phi_forensics/tests/test_cluster.py L32-65,80-86; monitoring/tests/test_replay.py L59-89; integrations/quantitative_engine/tests/test_engine.py L38-50"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C20d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "corrections published (MASTER_REPORT L364-372, FINDINGS F-003, iran erratum); no test asserting a retraction; not raised.",
+   "checked": "MASTER_REPORT.md L364-372; investigations/data-completion-20261123/FINDINGS.md L12-16; research_notes/iran-cluster-e-erratum-2026-11-06/REPORT.md L1-5"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C20d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "kpmg-statistical-correction and iran-cluster-e-erratum folders are identical in baseline (diff -rq empty), so cannot stay above baseline; test_verify.py L24-67 asserts cohort/outcome-rule guards, not the retraction of a false positive.",
+   "checked": "research_notes/kpmg-statistical-correction-2026-11-10/REPORT.md L1-30; research_notes/kpmg-statistical-correction-2026-11-10/test_verify.py L25-60; research_notes/iran-cluster-e-erratum-2026-11-06/verify.py L1-60; investigations/ballon-dor-wallets/FINDINGS.md L143"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C21a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "nobel verify.py (identical in both trees) blocks network, re-derives case/replay/relay/native outputs byte for byte from 434 SHA256SUMS-listed archived pages (no local_only), receipts 48/48 on 2 RPC endpoints, negative self-tests F; CI repository-integrity.yml L132.",
+   "checked": "research_notes/nobel-funder-exit-2026-11-20/verify.py L33-47; research_notes/nobel-funder-exit-2026-11-20/verify.py L133-172; research_notes/nobel-funder-exit-2026-11-20/verify.py L192-199; research_notes/nobel-funder-exit-2026-11-20/native/manifest.jsonl L1; research_notes/nobel-funder-exit-2026-11-20/SHA256SUMS L1"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C21a",
+   "tier_before": 4,
+   "tier_after": 4,
+   "reason": "identical folder and verify.py; same CI step.",
+   "checked": "research_notes/nobel-funder-exit-2026-11-20/verify.py L1-12,159-199; research_notes/nobel-funder-exit-2026-11-20/case/replay.json; research_notes/nobel-funder-exit-2026-11-20/SHA256SUMS; research_notes/nobel-funder-exit-2026-11-20/relay/raw/"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C21b",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "partial pins (requirements.lock, websockets==15.0.1, SHA-pinned actions); no test; not raised.",
+   "checked": "investigations/polysentinel/sources/requirements.lock L1-8; monitoring/livecollect/requirements.txt L1; pipeline/.github/workflows/repository-integrity.yml L20,173-176"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C21b",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "pyproject stdlib-only, partial pins; no test.",
+   "checked": "pyproject.toml L1-24; monitoring/livecollect/requirements.txt L1; investigations/polysentinel/sources/requirements.lock L1-5; deploy/viewer/Dockerfile L4; .github/workflows/phi-forensics.yml L54,71"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C21c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "workflow repository-integrity.yml L24-178 runs verify.py/unittest steps; scripts/test_run_all_checks.py L13-24 asserts steps read from the workflow (in CI L142).",
+   "checked": "pipeline/.github/workflows/repository-integrity.yml L24-158; pipeline/.github/workflows/data-completion.yml L22-26; scripts/test_run_all_checks.py L13-24; scripts/run_all_checks.py L1-63"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C21c",
+   "tier_before": 3,
+   "tier_after": 3,
+   "reason": "same workflow and identical test_run_all_checks.py, plus phi-forensics.yml matrix.",
+   "checked": ".github/workflows/repository-integrity.yml L14-178; .github/workflows/phi-forensics.yml L44-129; phi_forensics/tests/test_archive.py L168-200"
+  },
+  {
+   "snapshot": "baseline",
+   "sub": "C21d",
+   "tier_before": 2,
+   "tier_after": 2,
+   "reason": "REPRODUCTION.txt fresh-copy reruns documented; no test.",
+   "checked": "research_notes/realtime-intelligence-2026-11-14/study/audit/REPRODUCTION.txt L7-22; investigations/changenow-proof/tests/check_published.py L2; CONTRIBUTING.md L11"
+  },
+  {
+   "snapshot": "final",
+   "sub": "C21d",
+   "tier_before": 3,
+   "tier_after": 2,
+   "reason": "scripts/test_phi_forensics_install.py (final only) builds a wheel from a copy of 5 source paths and checks install/CLI/MCP tools; it reproduces no result and is not a fresh clone; ledger-benchmark repro is a documented project run, not a test.",
+   "checked": "scripts/test_phi_forensics_install.py L1-30; research_notes/early-detection-2026-11-13/study/audit/REPRODUCTION.txt L1-12; research_notes/realtime-intelligence-2026-11-14/study/audit/REPRODUCTION.txt L1-20; investigations/ledger-benchmark-20261128/sources/results.md L12-16"
+  }
+ ],
+ "lowered": 5,
+ "not_checked": "",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/refute-3/result.json"
+}

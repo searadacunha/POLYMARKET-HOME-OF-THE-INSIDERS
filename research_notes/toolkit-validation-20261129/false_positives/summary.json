@@ -1,0 +1,257 @@
+{
+ "accounts_read": 91,
+ "accounts_used": 46,
+ "near_shift_121_to_600_s_not_a_clean_control": {
+  "at_0.01": {
+   "exact_95": [
+    0.0,
+    0.042965
+   ],
+   "flagged": 0,
+   "rate": 0.0
+  },
+  "at_0.05": {
+   "exact_95": [
+    0.0,
+    0.042965
+   ],
+   "flagged": 0,
+   "rate": 0.0
+  },
+  "pairs": 84,
+  "statistic_above_0": 2
+ },
+ "negative_controls": {
+  "pooled": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.014532
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.014532
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 252,
+   "statistic_above_0": 0
+  },
+  "shift_3601_to_86400_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.042965
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.042965
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 84,
+   "statistic_above_0": 0
+  },
+  "shift_601_to_3600_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.042965
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.042965
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 84,
+   "statistic_above_0": 0
+  },
+  "shift_86401_to_604800_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.042965
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.042965
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 84,
+   "statistic_above_0": 0
+  }
+ },
+ "null_simulations": 199,
+ "pairs": 84,
+ "positive_controls": {
+  "1_buys_within_30_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.007801,
+     0.105702
+    ],
+    "flagged": 3,
+    "rate": 0.0375
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.020603,
+     0.139857
+    ],
+    "flagged": 5,
+    "rate": 0.0625
+   },
+   "pairs": 80,
+   "statistic_above_0": 80
+  },
+  "2_buys_within_30_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.338486,
+     0.565326
+    ],
+    "flagged": 36,
+    "rate": 0.45
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.894298,
+     0.992199
+    ],
+    "flagged": 77,
+    "rate": 0.9625
+   },
+   "pairs": 80,
+   "statistic_above_0": 80
+  },
+  "3_buys_within_30_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.860143,
+     0.979397
+    ],
+    "flagged": 75,
+    "rate": 0.9375
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.954936,
+     1.0
+    ],
+    "flagged": 80,
+    "rate": 1.0
+   },
+   "pairs": 80,
+   "statistic_above_0": 80
+  },
+  "5_buys_within_300_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.007801,
+     0.105702
+    ],
+    "flagged": 3,
+    "rate": 0.0375
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.052752,
+     0.202847
+    ],
+    "flagged": 9,
+    "rate": 0.1125
+   },
+   "pairs": 80,
+   "statistic_above_0": 52
+  },
+  "5_buys_within_30_s": {
+   "at_0.01": {
+    "exact_95": [
+     0.954936,
+     1.0
+    ],
+    "flagged": 80,
+    "rate": 1.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.954936,
+     1.0
+    ],
+    "flagged": 80,
+    "rate": 1.0
+   },
+   "pairs": 80,
+   "statistic_above_0": 80
+  },
+  "base": "the 3601 to 86400 s controls whose account a has at least 5 outcomes to synchronise on",
+  "without_injection": {
+   "at_0.01": {
+    "exact_95": [
+     0.0,
+     0.045064
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "at_0.05": {
+    "exact_95": [
+     0.0,
+     0.045064
+    ],
+    "flagged": 0,
+    "rate": 0.0
+   },
+   "pairs": 80,
+   "statistic_above_0": 0
+  }
+ },
+ "rule": "accounts with at most 3500 activity rows; every pair of them that bought one same outcome",
+ "smallest_p_value": 0.005,
+ "thresholds": [
+  0.05,
+  0.01
+ ],
+ "unshifted_pairs_not_controls": {
+  "at_0.01": {
+   "exact_95": [
+    0.026663,
+    0.149012
+   ],
+   "flagged": 6,
+   "rate": 0.071429
+  },
+  "at_0.05": {
+   "exact_95": [
+    0.04202,
+    0.17906
+   ],
+   "flagged": 8,
+   "rate": 0.095238
+  },
+  "pairs": 84,
+  "statistic_above_0": 23
+ }
+}

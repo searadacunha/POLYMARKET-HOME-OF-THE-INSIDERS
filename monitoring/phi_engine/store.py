@@ -12,6 +12,7 @@ create table if not exists fills(tx text, log_index integer, block integer, ts i
 create index if not exists fills_token_ts on fills(token_id, ts);
 create index if not exists fills_wallet on fills(wallet, ts);
 create table if not exists tokens(token_id text primary key, condition_id text, oi integer, status text, checked real);
+create index if not exists tokens_condition on tokens(condition_id, oi);
 create table if not exists markets(condition_id text primary key, event_slug text, title text, outcomes text, tags text, family text,
   neg_risk integer, version text, end_ts integer, updated real);
 create table if not exists entries(wallet text, condition_id text, oi integer, t integer, block integer, price real, cash real, tx text,

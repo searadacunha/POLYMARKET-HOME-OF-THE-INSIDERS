@@ -192,5 +192,101 @@ class PassThrough(unittest.TestCase):
         self.assertEqual(funding.pass_throughs([move(9, P1, WALLET, 7)], [move(3, WALLET, P3, 7)]), [])
 
 
+
+A, B, C = WALLET, "0x" + "bb" * 20, "0x" + "cc" * 20
+HOUR, DAY = 3600, 86_400
+
+
+def pay(n, other, units, at, kind="key"):
+    """One leg of a cash_flows answer: `units` whole dollars at time `at`, with `other` on the other side."""
+    return {**move(n, A, other, units * 1_000_000, block=1000 + at), "ts": 1_700_000_000 + at, "counterparty": other, "counterparty_kind": kind}
+
+
+def flow(wallet, deposits=(), withdrawals=(), kinds=None):
+    return {"wallet": wallet, "deposits": list(deposits), "withdrawals": list(withdrawals),
+            "counterparties": {a: {"address": a, "kind": k} for a, k in (kinds or {}).items()}}
+
+
+class Recycling(unittest.TestCase):
+    """Expected answers are worked out by hand from the legs of each case."""
+
+    def found(self, *flows):
+        got = funding.recycling(list(flows))
+        return [(c["from_wallet"], c["to_wallet"], c["via"], c["grade"], c["explained"], c["seconds_between"]) for c in got["cases"]], got
+
+    def test_a_transfer_between_two_wallets_is_a_demonstrated_transfer(self):
+        leg = pay(1, B, 500, 0)
+        cases, got = self.found(flow(A, withdrawals=[leg]), flow(B, deposits=[{**leg, "counterparty": A}]))
+        self.assertEqual(cases, [(A, B, None, funding.DEMONSTRATED, "500.000000", 0)])
+        self.assertEqual((got["cases"][0]["withdrawal"]["tx"], got["cases"][0]["funding"]["tx"]), (leg["tx"], leg["tx"]))
+
+    def test_a_payment_to_another_wallet_in_another_transaction_is_not_that_wallets_funding(self):
+        cases, _ = self.found(flow(A, withdrawals=[pay(1, B, 500, 0)]), flow(B, deposits=[pay(2, A, 500, 10)]))
+        self.assertEqual(cases, [])
+
+    def test_through_a_personal_key_paid_on_within_the_hour_and_within_one_percent_is_a_tight_path(self):
+        sent, got = pay(1, P1, 1000, 0), pay(2, P1, 995, HOUR)
+        cases, answer = self.found(flow(A, withdrawals=[sent], kinds={P1: "key"}), flow(B, deposits=[got], kinds={P1: "key"}))
+        self.assertEqual(cases, [(A, B, P1, funding.TIGHT, "995.000000", HOUR)])
+        self.assertEqual((answer["cases"][0]["withdrawal"]["tx"], answer["cases"][0]["funding"]["tx"]), (sent["tx"], got["tx"]))
+        self.assertEqual(answer["rejected_pairs"], {})
+
+    def test_a_service_never_carries_the_relation(self):
+        for via, kind in ((RELAY, "labelled_service"), (BIG, "high_volume_key"), (CODE, "contract"), (P3, "unknown")):
+            with self.subTest(kind=kind):
+                cases, got = self.found(flow(A, withdrawals=[pay(1, via, 1000, 0)], kinds={via: kind}), flow(B, deposits=[pay(2, via, 1000, HOUR)]))
+                self.assertEqual((cases, got["rejected_pairs"]), ([], {"through a service": 1}))
+
+    def test_a_key_that_one_wallet_reads_as_a_long_history_key_is_a_service_for_all(self):
+        for first, second in (("key", "high_volume_key"), ("high_volume_key", "key")):
+            with self.subTest(first=first):
+                cases, got = self.found(flow(A, withdrawals=[pay(1, P1, 1000, 0)], kinds={P1: first}),
+                                        flow(B, deposits=[pay(2, P1, 1000, HOUR)], kinds={P1: second}))
+                self.assertEqual((cases, got["rejected_pairs"]), ([], {"through a service": 1}))
+
+    def test_a_key_that_pays_more_than_ten_wallets_of_the_set_is_a_service(self):
+        others = [flow("0x" + f"{i:040x}", deposits=[pay(10 + i, P1, 5, 2 * HOUR)]) for i in range(1, 11)]   # B and ten more: eleven paid
+        cases, got = self.found(flow(A, withdrawals=[pay(1, P1, 1000, 0)], kinds={P1: "key"}), flow(B, deposits=[pay(2, P1, 1000, HOUR)]), *others)
+        self.assertEqual((cases, got["rejected_pairs"]), ([], {"through a service": 11}))
+
+    def test_a_funding_before_the_withdrawal_is_not_explained_by_it(self):
+        cases, got = self.found(flow(A, withdrawals=[pay(2, P1, 1000, HOUR)], kinds={P1: "key"}), flow(B, deposits=[pay(1, P1, 1000, 0)]))
+        self.assertEqual((cases, got["rejected_pairs"]), ([], {"funding not after the withdrawal": 1}))
+
+    def test_amounts_far_apart_or_a_long_delay_give_a_loose_path_and_past_thirty_days_none(self):
+        far = self.found(flow(A, withdrawals=[pay(1, P1, 1000, 0)], kinds={P1: "key"}), flow(B, deposits=[pay(2, P1, 10, HOUR)]))[0]
+        self.assertEqual(far, [(A, B, P1, funding.LOOSE, "10.000000", HOUR)])   # 10 of the 1000 explained, 990 apart
+        slow = self.found(flow(A, withdrawals=[pay(1, P1, 1000, 0)], kinds={P1: "key"}), flow(B, deposits=[pay(2, P1, 1000, 2 * DAY)]))[0]
+        self.assertEqual(slow, [(A, B, P1, funding.LOOSE, "1000.000000", 2 * DAY)])
+        cases, got = self.found(flow(A, withdrawals=[pay(1, P1, 1000, 0)], kinds={P1: "key"}), flow(B, deposits=[pay(2, P1, 1000, 31 * DAY)]))
+        self.assertEqual((cases, got["rejected_pairs"]), ([], {"more than thirty days apart": 1}))
+
+    def test_one_withdrawal_never_explains_more_than_its_amount(self):
+        sent = flow(A, withdrawals=[pay(1, P1, 100, 0)], kinds={P1: "key"})
+        cases, _ = self.found(sent, flow(B, deposits=[pay(2, P1, 60, HOUR)]), flow(C, deposits=[pay(3, P1, 60, 2 * HOUR)]))
+        self.assertEqual(cases, [(A, B, P1, funding.LOOSE, "60.000000", HOUR), (A, C, P1, funding.LOOSE, "40.000000", 2 * HOUR)])
+        cases, got = self.found(sent, flow(B, deposits=[pay(2, P1, 100, HOUR)]), flow(C, deposits=[pay(3, P1, 100, 2 * HOUR)]))
+        self.assertEqual((cases, got["rejected_pairs"]), ([(A, B, P1, funding.TIGHT, "100.000000", HOUR)], {"amount already explained": 1}))
+
+    def test_one_funding_is_never_explained_beyond_its_amount_by_two_withdrawals(self):
+        cases, _ = self.found(flow(A, withdrawals=[pay(1, P1, 50, 0)], kinds={P1: "key"}), flow(C, withdrawals=[pay(2, P1, 80, HOUR)]),
+                              flow(B, deposits=[pay(3, P1, 100, 2 * HOUR)]))
+        # the closer withdrawal (C, an hour before) is taken first; A explains only the 20 left
+        self.assertEqual(cases, [(A, B, P1, funding.LOOSE, "20.000000", 2 * HOUR), (C, B, P1, funding.LOOSE, "80.000000", HOUR)])
+
+    def test_money_sent_back_to_the_same_wallet_and_small_payments_are_not_recycling(self):
+        self.assertEqual(self.found(flow(A, withdrawals=[pay(1, P1, 100, 0)], deposits=[pay(2, P1, 100, HOUR)], kinds={P1: "key"}))[0], [])
+        small = {**pay(2, P1, 0, HOUR), "amount_raw": 999_999}
+        self.assertEqual(self.found(flow(A, withdrawals=[pay(1, P1, 100, 0)], kinds={P1: "key"}), flow(B, deposits=[small]))[0], [])
+
+    def test_on_the_answers_of_cash_flows(self):
+        rows = [move(1, A, P1, 700_000_000), move(2, P1, B, 700_000_000), move(3, A, B, 50_000_000)]
+        flows = [funding.cash_flows(Chain(rows), wallet, kind_reader=kinds) for wallet in (A, B)]
+        got = funding.recycling(flows)
+        self.assertEqual([(c["grade"], c["via"], c["explained"], c["seconds_between"], c["withdrawal"]["tx"], c["funding"]["tx"]) for c in got["cases"]],
+                         [(funding.TIGHT, P1, "700.000000", 60, rows[0]["tx"], rows[1]["tx"]),
+                          (funding.DEMONSTRATED, None, "50.000000", 0, rows[2]["tx"], rows[2]["tx"])])
+
+
 if __name__ == "__main__":
     unittest.main()

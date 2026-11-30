@@ -1,0 +1,72 @@
+{
+ "accounts": 108,
+ "accounts_with_activity_rows": 91,
+ "accounts_with_cash_flows": 108,
+ "cases_by_grade": {},
+ "cash_flow_failures": {},
+ "control_every_counterparty_a_key": {
+  "cases_by_grade": {
+   "PATH_LOOSE": 42,
+   "PATH_TIGHT": 1
+  },
+  "intermediaries": [
+   {
+    "accounts_touched": 9,
+    "address": "0xc590175e458b83680867afd273527ff58f74c02b",
+    "cases": 29,
+    "kind": "contract",
+    "label": null
+   },
+   {
+    "accounts_touched": 6,
+    "address": "0x67366782805870060151383f4bbff9dab53e5cd6",
+    "cases": 6,
+    "kind": "contract",
+    "label": null
+   },
+   {
+    "accounts_touched": 3,
+    "address": "0xa374094527e1673a86de625aa59517c5de346d32",
+    "cases": 3,
+    "kind": "contract",
+    "label": null
+   },
+   {
+    "accounts_touched": 10,
+    "address": "0xb92fe925dc43a0ecde6c8b1a2709c170ec4fff4f",
+    "cases": 2,
+    "kind": "contract",
+    "label": null
+   },
+   {
+    "accounts_touched": 3,
+    "address": "0xd36ec33c8bed5a9f7b6630855f1533455b98a418",
+    "cases": 2,
+    "kind": "contract",
+    "label": null
+   },
+   {
+    "accounts_touched": 2,
+    "address": "0x9e620e9ad9dda5051cfbf7e9714ac106dec8b299",
+    "cases": 1,
+    "kind": "contract",
+    "label": null
+   }
+  ]
+ },
+ "counterparties_not_in_the_archive": 34,
+ "deposits": 1259,
+ "limits": {
+  "min_amount": "1.000000",
+  "reading": "a path through an intermediary shows two payments by and to one address; it does not show that the same money continued, and no case says who controls either wallet",
+  "tight_seconds": 86400,
+  "tight_share": 0.01,
+  "within_seconds": 2592000
+ },
+ "personal_keys_touching_two_accounts_or_more": 4,
+ "rejected_pairs": {
+  "through a service": 1952
+ },
+ "withdrawals": 3720,
+ "withdrawals_to_another_account_of_the_set": 0
+}
