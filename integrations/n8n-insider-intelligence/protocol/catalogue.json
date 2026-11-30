@@ -1,0 +1,535 @@
+{
+ "system.status": {
+  "module": "POLYMARKET_HEALTHCHECK",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "inventory.get": {
+  "module": "POLYMARKET_REPLICATION_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "market.discover": {
+  "module": "POLYMARKET_MARKET_DISCOVERY",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "max_events": {
+     "type": "integer",
+     "minimum": 10,
+     "maximum": 1000
+    }
+   }
+  }
+ },
+ "market.list": {
+  "module": "POLYMARKET_MARKET_DISCOVERY",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "asym_class": {
+     "enum": [
+      "HIGH",
+      "MEDIUM",
+      "LOW",
+      "AMBIGUOUS",
+      "EXCLUDED"
+     ]
+    },
+    "watch_only": {
+     "type": "boolean"
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   }
+  }
+ },
+ "market.set_watch": {
+  "module": "POLYMARKET_MARKET_DISCOVERY",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "condition_id",
+    "watch"
+   ],
+   "properties": {
+    "condition_id": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{64}$"
+    },
+    "watch": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ "market.fetch": {
+  "module": "POLYMARKET_MARKET_DISCOVERY",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "condition_id"
+   ],
+   "properties": {
+    "condition_id": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{64}$"
+    }
+   }
+  }
+ },
+ "trades.fetch": {
+  "module": "POLYMARKET_LIVE_MONITOR",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "condition_ids"
+   ],
+   "properties": {
+    "condition_ids": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 20,
+     "items": {
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{64}$"
+     }
+    },
+    "max_pages": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 40
+    }
+   }
+  }
+ },
+ "monitor.run": {
+  "module": "POLYMARKET_LIVE_MONITOR",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "max_pages": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 20
+    }
+   }
+  }
+ },
+ "position.reconstruct": {
+  "module": "POLYMARKET_REPLICATION_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wallet",
+    "condition_id"
+   ],
+   "properties": {
+    "wallet": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$"
+    },
+    "condition_id": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{64}$"
+    }
+   }
+  }
+ },
+ "replication.case": {
+  "module": "POLYMARKET_REPLICATION_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "condition_id",
+    "wallets"
+   ],
+   "properties": {
+    "condition_id": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{64}$"
+    },
+    "wallets": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 20,
+     "items": {
+      "type": "string",
+      "pattern": "^0x[a-fA-F0-9]{40}$"
+     }
+    },
+    "public_event_ts": {
+     "type": "integer",
+     "minimum": 1420070400,
+     "maximum": 4102444800
+    }
+   }
+  }
+ },
+ "wallet.funding": {
+  "module": "POLYMARKET_WALLET_FORENSICS",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wallet",
+    "before_ts"
+   ],
+   "properties": {
+    "wallet": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$"
+    },
+    "before_ts": {
+     "type": "integer",
+     "minimum": 1420070400,
+     "maximum": 4102444800
+    },
+    "window_hours": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 168
+    }
+   }
+  }
+ },
+ "wallet.history_at": {
+  "module": "POLYMARKET_WALLET_FORENSICS",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wallet",
+    "at_ts"
+   ],
+   "properties": {
+    "wallet": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$"
+    },
+    "at_ts": {
+     "type": "integer",
+     "minimum": 1420070400,
+     "maximum": 4102444800
+    }
+   }
+  }
+ },
+ "features.entry_at": {
+  "module": "POLYMARKET_FEATURE_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wallet",
+    "condition_id",
+    "at_ts",
+    "usd",
+    "price"
+   ],
+   "properties": {
+    "wallet": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$"
+    },
+    "condition_id": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{64}$"
+    },
+    "at_ts": {
+     "type": "integer",
+     "minimum": 1420070400,
+     "maximum": 4102444800
+    },
+    "usd": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100000000.0
+    },
+    "price": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "outcome": {
+     "type": "string",
+     "maxLength": 60
+    },
+    "token_id": {
+     "type": "string",
+     "pattern": "^[0-9]{10,90}$"
+    },
+    "with_funding": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ "features.leak_audit": {
+  "module": "POLYMARKET_FEATURE_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "entries.list": {
+  "module": "POLYMARKET_FEATURE_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "min_level": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    }
+   }
+  }
+ },
+ "backtest.run": {
+  "module": "POLYMARKET_BACKTEST_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "min_level": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "split_ts": {
+     "type": "integer",
+     "minimum": 1420070400,
+     "maximum": 4102444800
+    },
+    "fee_per_usd": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 0.2
+    }
+   }
+  }
+ },
+ "stats.binomial": {
+  "module": "POLYMARKET_BACKTEST_ENGINE",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wins",
+    "n",
+    "p0"
+   ],
+   "properties": {
+    "wins": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 10000000
+    },
+    "p0": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    }
+   }
+  }
+ },
+ "validation.resolve": {
+  "module": "POLYMARKET_PROSPECTIVE_VALIDATION",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "max_markets": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 300
+    }
+   }
+  }
+ },
+ "validation.paper_report": {
+  "module": "POLYMARKET_PROSPECTIVE_VALIDATION",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "research.collect": {
+  "module": "POLYMARKET_EXTERNAL_RESEARCH",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "queries": {
+     "type": "array",
+     "maxItems": 10,
+     "items": {
+      "type": "string",
+      "maxLength": 120,
+      "pattern": "^[^`$<>{};|&]*$"
+     }
+    },
+    "langs": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "enum": [
+       "en",
+       "fr",
+       "pt",
+       "es"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "research.list": {
+  "module": "POLYMARKET_EXTERNAL_RESEARCH",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "limit": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "only_with_wallets": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ "research.set_status": {
+  "module": "POLYMARKET_EXTERNAL_RESEARCH",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "url",
+    "status"
+   ],
+   "properties": {
+    "url": {
+     "type": "string",
+     "maxLength": 600,
+     "pattern": "^https?://"
+    },
+    "status": {
+     "enum": [
+      "UNVERIFIED",
+      "VERIFIED",
+      "PARTIALLY_VERIFIED",
+      "REFUTED",
+      "INSUFFICIENT_DATA",
+      "NON_PREDICTIVE",
+      "POTENTIALLY_PREDICTIVE"
+     ]
+    }
+   }
+  }
+ },
+ "storage.report": {
+  "module": "POLYMARKET_STORAGE_CLEANUP",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "storage.cleanup": {
+  "module": "POLYMARKET_STORAGE_CLEANUP",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "dry_run": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ "github.stage_note": {
+  "module": "POLYMARKET_GITHUB_SYNC",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "markdown"
+   ],
+   "properties": {
+    "name": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_\\-/]{0,120}\\.md$"
+    },
+    "markdown": {
+     "type": "string",
+     "maxLength": 60000
+    }
+   }
+  }
+ },
+ "github.status": {
+  "module": "POLYMARKET_GITHUB_SYNC",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "report.daily": {
+  "module": "POLYMARKET_MASTER_ORCHESTRATOR",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ }
+}

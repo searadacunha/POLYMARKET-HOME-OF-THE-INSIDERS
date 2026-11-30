@@ -1,0 +1,120 @@
+{
+ "id": "PMIExtResearch01",
+ "name": "POLYMARKET_EXTERNAL_RESEARCH",
+ "active": false,
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "hours",
+       "hoursInterval": 6
+      }
+     ]
+    }
+   },
+   "name": "Planification",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "id": "a8ca735f-c697-41f8-9d8f-92ea9a144fd7"
+  },
+  {
+   "parameters": {},
+   "name": "Test manuel",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "id": "43ff3ea7-4f30-41de-bb96-ea2c104d9f03"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/module/EXTERNAL_RESEARCH",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 30000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={}"
+   },
+   "name": "Runtime: EXTERNAL_RESEARCH",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    260,
+    100
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "31b1b97c-4afa-4208-85b3-81a434113a6d",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "content": "## POLYMARKET_EXTERNAL_RESEARCH\nToutes les 6 h : Google News RSS (en/fr/pt/es), arXiv, GitHub, Hacker News. Références seulement ; textes jamais exécutés.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+    "height": 260,
+    "width": 520
+   },
+   "name": "Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -320
+   ],
+   "id": "466b0c8b-8a58-4be0-ab83-2be45693997d"
+  }
+ ],
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "timezone": "Europe/Lisbon",
+  "executionTimeout": 300,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {},
+ "tags": [],
+ "connections": {
+  "Planification": {
+   "main": [
+    [
+     {
+      "node": "Runtime: EXTERNAL_RESEARCH",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test manuel": {
+   "main": [
+    [
+     {
+      "node": "Runtime: EXTERNAL_RESEARCH",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

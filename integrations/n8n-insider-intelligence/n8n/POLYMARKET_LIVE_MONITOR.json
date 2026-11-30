@@ -1,0 +1,120 @@
+{
+ "id": "PMILiveMonitor01",
+ "name": "POLYMARKET_LIVE_MONITOR",
+ "active": false,
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "seconds",
+       "secondsInterval": 60
+      }
+     ]
+    }
+   },
+   "name": "Planification",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "id": "6032c386-3133-416a-a3b7-3fcc01203978"
+  },
+  {
+   "parameters": {},
+   "name": "Test manuel",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "id": "166ebc40-c131-4bf6-9a2c-af254c7b4822"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/module/LIVE_MONITOR",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 30000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={}"
+   },
+   "name": "Runtime: LIVE_MONITOR",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    260,
+    100
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "8680834b-04a4-443d-8b9a-c604ff75539b",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "content": "## POLYMARKET_LIVE_MONITOR\nToutes les 60 s : Data API v2 trades (20 conditions/appel, checkpoint), features point-in-time, alertes dédupliquées.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+    "height": 260,
+    "width": 520
+   },
+   "name": "Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -320
+   ],
+   "id": "a7a65039-2f50-4fd8-9db8-f6a040ea7a29"
+  }
+ ],
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "timezone": "Europe/Lisbon",
+  "executionTimeout": 300,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {},
+ "tags": [],
+ "connections": {
+  "Planification": {
+   "main": [
+    [
+     {
+      "node": "Runtime: LIVE_MONITOR",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test manuel": {
+   "main": [
+    [
+     {
+      "node": "Runtime: LIVE_MONITOR",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

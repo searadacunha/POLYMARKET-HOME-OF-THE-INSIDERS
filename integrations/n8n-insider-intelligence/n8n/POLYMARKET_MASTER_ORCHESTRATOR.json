@@ -1,0 +1,120 @@
+{
+ "id": "PMIMasterOrch001",
+ "name": "POLYMARKET_MASTER_ORCHESTRATOR",
+ "active": false,
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 2
+      }
+     ]
+    }
+   },
+   "name": "Planification",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "id": "3de9cd58-2703-4e76-8357-2b7dcd14abb2"
+  },
+  {
+   "parameters": {},
+   "name": "Test manuel",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "id": "8c9879db-975b-44bc-9601-32772d3514a6"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/module/MASTER_ORCHESTRATOR",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 30000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={}"
+   },
+   "name": "Runtime: MASTER_ORCHESTRATOR",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    260,
+    100
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "dc81b920-7c54-48c7-80e6-8ab5b5392015",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "content": "## POLYMARKET_MASTER_ORCHESTRATOR\nToutes les 2 min : exécute la file de MISSIONS (validées), puis DAILY_REPORT (07:00) et WEEKLY/STORAGE_REPORT (lundi 08:00).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+    "height": 260,
+    "width": 520
+   },
+   "name": "Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -320
+   ],
+   "id": "80297125-d5f9-46e7-87f3-8a5411f22407"
+  }
+ ],
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "timezone": "Europe/Lisbon",
+  "executionTimeout": 300,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {},
+ "tags": [],
+ "connections": {
+  "Planification": {
+   "main": [
+    [
+     {
+      "node": "Runtime: MASTER_ORCHESTRATOR",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test manuel": {
+   "main": [
+    [
+     {
+      "node": "Runtime: MASTER_ORCHESTRATOR",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,13 @@
+(version 1)
+(allow default)
+(deny file-read* file-write* (subpath "/Volumes"))
+(deny file-read* file-write* (subpath "/Users/benjamindacunha/.config/phi-backup"))
+(deny file-read* file-write* (subpath "/Users/benjamindacunha/Documents/Crypto"))
+(deny file-read* (subpath "/Users/benjamindacunha/.local/state/triagent-n8n"))
+(deny file-read* (subpath "/Users/benjamindacunha/Projects/solana-audit-runtime"))
+(deny file-write* (subpath "/Users/benjamindacunha"))
+(allow file-write* (subpath "/Users/benjamindacunha/Projects/polymarket-insider-runtime/state"))
+; Exécution limitée à python et gh (+ /usr/bin/security utilisé par gh pour son jeton du trousseau) ; branche/dossier imposés dans pmi/ghsync.py
+(deny process-exec)
+(allow process-exec (literal "/Users/benjamindacunha/Projects/polymarket-insider-runtime/venv/bin/python") (subpath "/opt/homebrew/Cellar/python@3.12")
+       (literal "/usr/bin/security") (literal "/Users/benjamindacunha/.local/bin/gh") (literal "/Users/benjamindacunha/.agent-reach/tools/gh/bin/gh"))

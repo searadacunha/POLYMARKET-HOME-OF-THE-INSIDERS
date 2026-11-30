@@ -1,0 +1,336 @@
+{
+ "id": "PMIGmailBridge01",
+ "name": "POLYMARKET_GMAIL_BRIDGE",
+ "active": false,
+ "nodes": [
+  {
+   "parameters": {
+    "pollTimes": {
+     "item": [
+      {
+       "mode": "everyX",
+       "value": 5,
+       "unit": "minutes"
+      }
+     ]
+    },
+    "simple": false,
+    "filters": {
+     "q": "subject:\"[POLYMARKET-N8N] MISSION\" from:searadacunha@gmail.com in:sent newer_than:7d",
+     "includeSpamTrash": false
+    },
+    "options": {}
+   },
+   "name": "Gmail: nouvelles MISSION",
+   "type": "n8n-nodes-base.gmailTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "credentials": {
+    "gmailOAuth2": {
+     "id": "gmailOAuthSolana1",
+     "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+    }
+   },
+   "id": "16115586-e8b6-446e-80fc-fa8a9ecfaaf5"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/ingest",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($json) }}"
+   },
+   "name": "Runtime: ingest MISSION (provenance + schéma + chaîne)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    280,
+    0
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "eee6af4a-dc24-45f8-8af4-9d7198826775",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 5
+      }
+     ]
+    }
+   },
+   "name": "Toutes les 5 min (outbox)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    260
+   ],
+   "id": "f02766e3-1022-4260-a91e-fadfcd904fd2"
+  },
+  {
+   "parameters": {},
+   "name": "Test manuel",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    460
+   ],
+   "id": "4a604e58-caa3-4852-9e85-ac8811987546"
+  },
+  {
+   "parameters": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8798/outbox?limit=10",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 60000
+    }
+   },
+   "name": "Runtime: lire outbox",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    280,
+    300
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "e12e3ff8-3b35-424c-9274-2c4a5c1e7103",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "fieldToSplitOut": "messages",
+    "options": {}
+   },
+   "name": "Un item par message",
+   "type": "n8n-nodes-base.splitOut",
+   "typeVersion": 1,
+   "position": [
+    520,
+    300
+   ],
+   "id": "2c6fa67f-3920-4603-b22c-2dd638fb72da"
+  },
+  {
+   "parameters": {
+    "resource": "message",
+    "operation": "send",
+    "sendTo": "={{ $json.to }}",
+    "subject": "={{ $json.subject }}",
+    "emailType": "text",
+    "message": "={{ $json.body }}",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "name": "Gmail: envoyer",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    760,
+    300
+   ],
+   "credentials": {
+    "gmailOAuth2": {
+     "id": "gmailOAuthSolana1",
+     "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+    }
+   },
+   "id": "a610324e-95c5-4d8b-bfae-ae36b756b2e3",
+   "onError": "continueErrorOutput"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/outbox/ack",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ msg_id: $('Un item par message').item.json.msg_id, gmail_id: $json.id || null }) }}"
+   },
+   "name": "Runtime: ack envoyé",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1000,
+    220
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "a1a9344f-8ff5-4167-97d8-dea6b32aee4a",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/outbox/ack",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 60000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ msg_id: $('Un item par message').item.json.msg_id, error: ($json.error && ($json.error.message || JSON.stringify($json.error))) || 'gmail send error' }) }}"
+   },
+   "name": "Runtime: ack erreur",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    1000,
+    400
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "1fc73583-0cfd-4861-860d-42b299c69258",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "content": "## POLYMARKET_GMAIL_BRIDGE\nRéception : Gmail Trigger (5 min) sur `[POLYMARKET-N8N] MISSION` envoyés par searadacunha@gmail.com (libellé SENT exigé par le runtime).\nEnvoi : outbox du runtime toutes les 5 min (RESULTS, VALIDATION, ALERT, ERROR, rapports).\nRequête Gmail distincte de Solana (SOLANA_AUDIT_TASK) : aucun recouvrement.",
+    "height": 260,
+    "width": 520
+   },
+   "name": "Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -320
+   ],
+   "id": "02bd811e-76bf-4092-b5fd-090eb6ceb357"
+  }
+ ],
+ "connections": {
+  "Gmail: nouvelles MISSION": {
+   "main": [
+    [
+     {
+      "node": "Runtime: ingest MISSION (provenance + schéma + chaîne)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Toutes les 5 min (outbox)": {
+   "main": [
+    [
+     {
+      "node": "Runtime: lire outbox",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test manuel": {
+   "main": [
+    [
+     {
+      "node": "Runtime: lire outbox",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Runtime: lire outbox": {
+   "main": [
+    [
+     {
+      "node": "Un item par message",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Un item par message": {
+   "main": [
+    [
+     {
+      "node": "Gmail: envoyer",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Gmail: envoyer": {
+   "main": [
+    [
+     {
+      "node": "Runtime: ack envoyé",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Runtime: ack erreur",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "timezone": "Europe/Lisbon",
+  "executionTimeout": 300,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {},
+ "tags": []
+}
