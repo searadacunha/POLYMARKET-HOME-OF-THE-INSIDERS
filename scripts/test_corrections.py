@@ -29,7 +29,7 @@ KINDS = {"false positive of a detector", "false positive of an investigation", "
 STATUSES = {"replaced", "marked", "original not marked"}
 # Originals that still state the old claim without the correction. Each one is an open item, not a pass.
 KNOWN_OPEN = {"C-002", "C-003", "C-005", "C-006", "C-007", "C-008", "C-009", "C-010", "C-011", "C-017", "C-018",
-              "C-019", "C-024"}
+              "C-019", "C-022", "C-024"}
 
 
 def flat(text):

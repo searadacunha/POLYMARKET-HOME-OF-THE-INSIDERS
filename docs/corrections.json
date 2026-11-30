@@ -40,7 +40,10 @@
         "commit": "4bb7402"
       },
       "also_in": [
-        {"file": "AUDIT_20261113.md", "quote": "| M2 | KPMG notes of 7 November | p-values of 0.00116 and 0.040 | Still printed after the correction of 10 November, which shows they are not an inference | no |"}
+        {
+          "file": "AUDIT_20261113.md",
+          "quote": "| M2 | KPMG notes of 7 November | p-values of 0.00116 and 0.040 | Still printed after the correction of 10 November, which shows they are not an inference | no |"
+        }
       ],
       "status": "original not marked",
       "marker": null,
@@ -55,7 +58,10 @@
         "quote": "The behaviour (gas from the exchange's funder, full sweeps to the exchange) is checked by `verify.py` independently of the labels.",
         "date": "2026-11-05",
         "commit": "f9ef4c1",
-        "date_quote": {"file": "research_notes/iran-cluster-e-network-2026-11-05/REPORT.md", "quote": "Date: 5 November 2026."}
+        "date_quote": {
+          "file": "research_notes/iran-cluster-e-network-2026-11-05/REPORT.md",
+          "quote": "Date: 5 November 2026."
+        }
       },
       "replaced_by": "The checks of the Binance and Bybit deposit addresses also require the Blockscout tags of the gas funder and of every sweep recipient. What is checked without labels is the shape of the behaviour; the exchange names rest on one label source.",
       "correction": {
@@ -63,7 +69,10 @@
         "quote": "That is not exact. The checks for the Binance and Bybit deposit addresses also require the Blockscout tags of the gas funder",
         "date": "2026-11-06",
         "commit": "f9ef4c1",
-        "date_quote": {"file": "research_notes/iran-cluster-e-erratum-2026-11-06/REPORT.md", "quote": "Date: 6 November 2026."}
+        "date_quote": {
+          "file": "research_notes/iran-cluster-e-erratum-2026-11-06/REPORT.md",
+          "quote": "Date: 6 November 2026."
+        }
       },
       "status": "original not marked",
       "marker": null,
@@ -131,7 +140,13 @@
       },
       "status": "original not marked",
       "marker": null,
-      "findings": [{"file": "investigations/followup-20261113/FINDINGS.md", "id": "F-006", "level": "CONFIRMED"}],
+      "findings": [
+        {
+          "file": "investigations/followup-20261113/FINDINGS.md",
+          "id": "F-006",
+          "level": "CONFIRMED"
+        }
+      ],
       "note": "research_notes/realtime-intelligence-2026-11-14/SIGNALS_REGISTER.md (A03) says \"Wording corrected\"; the finding still carries the old wording."
     },
     {
@@ -238,7 +253,10 @@
         "commit": "5f17af6"
       },
       "also_in": [
-        {"file": "research_notes/forensic-engine-2026-11-13/AVANTAGE.md", "quote": "il ne valide pas une absence générale d'ignitions"}
+        {
+          "file": "research_notes/forensic-engine-2026-11-13/AVANTAGE.md",
+          "quote": "il ne valide pas une absence générale d'ignitions"
+        }
       ],
       "status": "original not marked",
       "marker": null,
@@ -303,7 +321,10 @@
         "file": "research_notes/forensic-engine-2026-11-13/REJOU_HISTORIQUE.md",
         "quote": "Les « conclusions inchangées » ci-dessous désignent uniquement cette revue limitée des sources `poly_data` et PendulumFlow.",
         "date": "2026-11-14",
-        "date_quote": {"file": "research_notes/forensic-engine-2026-11-13/REJOU_HISTORIQUE.md", "quote": "Erratum du 14 novembre 2026."}
+        "date_quote": {
+          "file": "research_notes/forensic-engine-2026-11-13/REJOU_HISTORIQUE.md",
+          "quote": "Erratum du 14 novembre 2026."
+        }
       },
       "status": "marked",
       "marker": "Les « conclusions inchangées » ci-dessous désignent uniquement cette revue limitée",
@@ -317,21 +338,38 @@
         "file": "investigations/ballon-dor-wallets/sources/reports/rapport_final.md",
         "quote": "0 transfert direct de fonds, 0 adresse partagée discriminante sur 55 paires",
         "date": "2026-11-02T08:18Z",
-        "archive": {"file": "investigations/ballon-dor-wallets/sources/archive/20261102_avant_amendement_audit/rapport_final.md", "sha256": "de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0"},
-        "date_quote": {"file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md", "quote": "version 1 du 02/11 08:18 UTC, sha256 `de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0`"}
+        "archive": {
+          "file": "investigations/ballon-dor-wallets/sources/archive/20261102_avant_amendement_audit/rapport_final.md",
+          "sha256": "de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0"
+        },
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+          "quote": "version 1 du 02/11 08:18 UTC, sha256 `de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0`"
+        }
       },
       "replaced_by": "One native ETH transfer from the key of brace227 to the key of kraben006 (about 5.53 USD): the first scan read neither native ETH nor the older history of the keys.",
       "correction": {
         "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
         "quote": "1 transfert natif direct, le seul entre ces deux clés sur Ethereum.",
         "date": "2026-11-02T12:39Z",
-        "date_quote": {"file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md", "quote": "à 2026-11-02 12:39 UTC"}
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
       },
       "status": "replaced",
       "marker": "Transfert natif direct brace227 vers kraben006, lu sur deux nœuds.",
       "findings": [
-        {"file": "investigations/ballon-dor-wallets/FINDINGS.md", "id": "F-005", "level": "REFUTED"},
-        {"file": "investigations/ballon-dor-audit/FINDINGS.md", "id": "F-002", "level": "REFUTED"}
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-005",
+          "level": "REFUTED"
+        },
+        {
+          "file": "investigations/ballon-dor-audit/FINDINGS.md",
+          "id": "F-002",
+          "level": "REFUTED"
+        }
       ],
       "note": "Version 1 was written outside the repository and imported with versions 2 and 3 on 2 November; its archive is the copy whose SHA-256 the amendment states."
     },
@@ -343,21 +381,38 @@
         "file": "investigations/ballon-dor-wallets/sources/reports/rapport_final.md",
         "quote": "3/11 contre 1/50, p ≈ 0,016 non corrigé",
         "date": "2026-11-02T08:18Z",
-        "archive": {"file": "investigations/ballon-dor-wallets/sources/archive/20261102_avant_amendement_audit/rapport_final.md", "sha256": "de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0"},
-        "date_quote": {"file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md", "quote": "version 1 du 02/11 08:18 UTC, sha256 `de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0`"}
+        "archive": {
+          "file": "investigations/ballon-dor-wallets/sources/archive/20261102_avant_amendement_audit/rapport_final.md",
+          "sha256": "de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0"
+        },
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
+          "quote": "version 1 du 02/11 08:18 UTC, sha256 `de683ab687b293fca7d2ed9d09cda0aefe4341e0ee956510238022f76021c8c0`"
+        }
       },
       "replaced_by": "48 of 78 comparator wallets were unusable (never read, no origin, or cut histories counted as negatives), and the KuCoin label is read only on a Solana origin; no trait passes the corrected threshold.",
       "correction": {
         "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
         "quote": "**Le 3/11 contre 1/50 est retiré.**",
         "date": "2026-11-02T12:39Z",
-        "date_quote": {"file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md", "quote": "à 2026-11-02 12:39 UTC"}
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
       },
       "status": "replaced",
       "marker": "**Le « KuCoin plus fréquent » de la version 1, 3/11 contre 1/50, est retiré.**",
       "findings": [
-        {"file": "investigations/ballon-dor-wallets/FINDINGS.md", "id": "F-009", "level": "UNRESOLVED"},
-        {"file": "investigations/ballon-dor-audit/FINDINGS.md", "id": "F-003", "level": "REFUTED"}
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-009",
+          "level": "UNRESOLVED"
+        },
+        {
+          "file": "investigations/ballon-dor-audit/FINDINGS.md",
+          "id": "F-003",
+          "level": "REFUTED"
+        }
       ]
     },
     {
@@ -369,24 +424,44 @@
         "quote": "La proximité de 0x86544e4dfde et walletwallet8424 (1,6 min) s'explique par la redemption du marché Kane, qu'ils venaient de faire tous les deux. **Faux positif évité** : c'est le calendrier qui les rapproche.",
         "date": "2026-11-02T09:05Z",
         "commit": "64f0e40",
-        "date_quote": {"file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md", "quote": "Audit du 2 novembre 2026, de 08:22 à 09:05 UTC"}
+        "date_quote": {
+          "file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md",
+          "quote": "Audit du 2 novembre 2026, de 08:22 à 09:05 UTC"
+        }
       },
       "replaced_by": "Two facts: the simultaneous redemption is a false positive as a link (one batch of 2,711 accounts), but the calendar explains the payout, not the withdrawal that follows, which stays a weak post hoc indication (1 of 175 comparable accounts within 5 minutes).",
       "correction": {
         "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
         "quote": "La redemption simultanée est un **faux positif comme lien**, déclencheur du lot non lu. La vitesse de retrait reste **un indice faible**",
         "date": "2026-11-02T12:39Z",
-        "date_quote": {"file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md", "quote": "à 2026-11-02 12:39 UTC"}
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
       },
       "also_in": [
-        {"file": "investigations/ballon-dor-wallets/sources/reports/CONTRE_VERIFICATION.md", "quote": "« Faux positif évité » est trop fort pour la vitesse de retrait."},
-        {"file": "investigations/ballon-dor-wallets/FINDINGS.md", "quote": "The audit calls the fast withdrawals of 0x86544e4dfde and walletwallet8424 a false positive: the calendar explains the redemption, not the withdrawal (F-016)."}
+        {
+          "file": "investigations/ballon-dor-wallets/sources/reports/CONTRE_VERIFICATION.md",
+          "quote": "« Faux positif évité » est trop fort pour la vitesse de retrait."
+        },
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "quote": "The audit calls the fast withdrawals of 0x86544e4dfde and walletwallet8424 a false positive: the calendar explains the redemption, not the withdrawal (F-016)."
+        }
       ],
       "status": "original not marked",
       "marker": null,
       "findings": [
-        {"file": "investigations/ballon-dor-wallets/FINDINGS.md", "id": "F-007", "level": "REFUTED"},
-        {"file": "investigations/ballon-dor-wallets/FINDINGS.md", "id": "F-016", "level": "UNRESOLVED"}
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-007",
+          "level": "REFUTED"
+        },
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-016",
+          "level": "UNRESOLVED"
+        }
       ]
     },
     {
@@ -398,18 +473,30 @@
         "quote": "9 décisions d'achat à moins de 5 min sur un même token, surtout Kane le 24 oct., p ≈ 0,0012 contre des décalages temporels",
         "date": "2026-11-02T09:05Z",
         "commit": "64f0e40",
-        "date_quote": {"file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md", "quote": "Audit du 2 novembre 2026, de 08:22 à 09:05 UTC"}
+        "date_quote": {
+          "file": "investigations/ballon-dor-audit/sources/RAPPORT_AUDIT.md",
+          "quote": "Audit du 2 novembre 2026, de 08:22 à 09:05 UTC"
+        }
       },
       "replaced_by": "0 close buys before 13 October, 1 on 17 October, 8 on 24 October after the article; inside that afternoon p = 0.40. The audit's p mostly measured two accounts active the same afternoon.",
       "correction": {
         "file": "investigations/ballon-dor-wallets/sources/reports/AMENDEMENT_AUDIT_2026-11-02.md",
         "quote": "le p de l'audit mesure surtout deux comptes actifs le même après-midi.",
         "date": "2026-11-02T12:39Z",
-        "date_quote": {"file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md", "quote": "à 2026-11-02 12:39 UTC"}
+        "date_quote": {
+          "file": "investigations/ballon-dor-wallets/sources/reports/JOURNAL_MODIFICATIONS_2026-11-02.md",
+          "quote": "à 2026-11-02 12:39 UTC"
+        }
       },
       "status": "original not marked",
       "marker": null,
-      "findings": [{"file": "investigations/ballon-dor-wallets/FINDINGS.md", "id": "F-017", "level": "UNRESOLVED"}],
+      "findings": [
+        {
+          "file": "investigations/ballon-dor-wallets/FINDINGS.md",
+          "id": "F-017",
+          "level": "UNRESOLVED"
+        }
+      ],
       "note": "The audit already called the figure exploratory and above its corrected threshold; the correction is about what the p measured."
     },
     {
@@ -431,7 +518,13 @@
       },
       "status": "original not marked",
       "marker": null,
-      "findings": [{"file": "investigations/ballon-dor-flow-trace/FINDINGS.md", "id": "F-010", "level": "REFUTED"}],
+      "findings": [
+        {
+          "file": "investigations/ballon-dor-flow-trace/FINDINGS.md",
+          "id": "F-010",
+          "level": "REFUTED"
+        }
+      ],
       "note": "The audit reports this point from a sub-agent and says it did not re-check it; the arithmetic was recomputed for this register (two-sided 1.0, one-sided 0.692)."
     },
     {
@@ -473,7 +566,10 @@
         "commit": "37a1bf1"
       },
       "also_in": [
-        {"file": "CHANGELOG.md", "quote": "on a pair that only shares transactions it reported two co-timed outcomes with p = 0.005."}
+        {
+          "file": "CHANGELOG.md",
+          "quote": "on a pair that only shares transactions it reported two co-timed outcomes with p = 0.005."
+        }
       ],
       "status": "replaced",
       "marker": "Two buys in ONE transaction are mechanical co-occurrence",
@@ -497,9 +593,16 @@
         "date": "2026-11-29",
         "commit": "ecbc685"
       },
-      "status": "replaced",
-      "marker": "so it is not an independent truth",
-      "findings": []
+      "status": "original not marked",
+      "marker": null,
+      "findings": [],
+      "also_in": [
+        {
+          "file": "investigations/ledger-benchmark-20261128/HOWTO_RECHECK.md",
+          "quote": "so it is not an independent truth"
+        }
+      ],
+      "note": "On 2026-11-30 the investigation README was restored to origin/main under the owner's rule that existing READMEs may only receive spelling or grammar fixes. The published README therefore again states the original claim. The correction remains in the closing audit and in HOWTO_RECHECK.md."
     },
     {
       "id": "C-023",
@@ -520,7 +623,13 @@
       },
       "status": "replaced",
       "marker": "Every wrong figure of the exact mode in the run sits in the six accounts",
-      "findings": [{"file": "investigations/ledger-benchmark-20261128/FINDINGS.md", "id": "F-002", "level": "CONFIRMED"}]
+      "findings": [
+        {
+          "file": "investigations/ledger-benchmark-20261128/FINDINGS.md",
+          "id": "F-002",
+          "level": "CONFIRMED"
+        }
+      ]
     },
     {
       "id": "C-024",
@@ -540,13 +649,16 @@
         "commit": "ecbc685"
       },
       "also_in": [
-        {"file": "investigations/ledger-benchmark-20261128/README.md", "quote": "The row should read 10,474 pairs for the accounts scored apart and 56,225 for all held-out accounts"}
+        {
+          "file": "investigations/ledger-benchmark-20261128/HOWTO_RECHECK.md",
+          "quote": "The row should read 10,474 pairs for the accounts scored apart and 56,225 for all held-out accounts"
+        }
       ],
       "status": "original not marked",
       "marker": null,
       "frozen": true,
       "findings": [],
-      "note": "The investigation's README and closing audit carry the correction."
+      "note": "The frozen results are not rewritten. The closing audit and HOWTO_RECHECK.md carry the correction. The investigation README was restored to origin/main on 2026-11-30 under the owner's README rule."
     }
   ]
 }
