@@ -1,0 +1,160 @@
+{
+ "read_utc": "2026-11-15 00:10:48",
+ "nodes": [
+  [
+   "https://polygon-bor-rpc.publicnode.com",
+   25
+  ],
+  [
+   "https://gateway.tenderly.co/public/polygon",
+   15
+  ],
+  [
+   "https://polygon.drpc.org",
+   1
+  ]
+ ],
+ "max_requests_a_second": 2,
+ "receipts": {
+  "in_cache": 0,
+  "requested": 2403,
+  "received": 2403
+ },
+ "http_requests": {
+  "requested": 176,
+  "ok": 149,
+  "http_429": 27
+ },
+ "study_rows": {
+  "links_of_groups_sqlite": 2134,
+  "key_wallet_pairs": 1847,
+  "deposits": 2441,
+  "deposits_feat_40_stored": 2028,
+  "deposits_other": 413,
+  "rows_deposit_and_transfer": 2725,
+  "distinct_transfers": 2428,
+  "distinct_transfers_in_amendment_002": 2207,
+  "distinct_transfers_with_a_value": 570,
+  "usd_distinct_transfers": 5232447.11,
+  "usd_distinct_transfers_in_amendment_002": 5192589.63,
+  "distinct_funding_transactions": 2403
+ },
+ "log_rows_written": 2725,
+ "logs_that_answer_no_row_of_the_study": {
+  "distinct_logs": 0,
+  "usd": 0.0
+ },
+ "distinct_logs": 2403,
+ "usd_distinct_logs": 20452928.09,
+ "every_deposit": {
+  "distinct_transfers": 2428,
+  "with_a_value_in_the_study": 570,
+  "by_status": {
+   "FOUND": 2346,
+   "FOUND_VIA_CONTRACT": 82
+  },
+  "rows_split_into_several_logs": {
+   "with_a_value_in_the_study": 0,
+   "without_a_value_in_the_study": 0
+  },
+  "distinct_logs": 2403,
+  "usd_study_rows": 5232447.11,
+  "usd_logs_of_rows_with_a_value": 5232447.11,
+  "usd_logs_of_rows_without_a_value": 15254990.74,
+  "usd_logs": 20452928.09
+ },
+ "amendment_002_rows": {
+  "distinct_transfers": 2207,
+  "with_a_value_in_the_study": 549,
+  "by_status": {
+   "FOUND": 2131,
+   "FOUND_VIA_CONTRACT": 76
+  },
+  "rows_split_into_several_logs": {
+   "with_a_value_in_the_study": 0,
+   "without_a_value_in_the_study": 0
+  },
+  "distinct_logs": 2207,
+  "usd_study_rows": 5192589.63,
+  "usd_logs_of_rows_with_a_value": 5192589.63,
+  "usd_logs_of_rows_without_a_value": 12016935.82,
+  "usd_logs": 17209525.44
+ },
+ "other_deposits_rows": {
+  "distinct_transfers": 221,
+  "with_a_value_in_the_study": 21,
+  "by_status": {
+   "FOUND": 215,
+   "FOUND_VIA_CONTRACT": 6
+  },
+  "rows_split_into_several_logs": {
+   "with_a_value_in_the_study": 0,
+   "without_a_value_in_the_study": 0
+  },
+  "distinct_logs": 220,
+  "usd_study_rows": 39857.48,
+  "usd_logs_of_rows_with_a_value": 39857.48,
+  "usd_logs_of_rows_without_a_value": 3238054.92,
+  "usd_logs": 3276914.4
+ },
+ "logs_behind_another_deposit_only": {
+  "distinct_logs": 196,
+  "usd": 3243402.65
+ },
+ "reconciliation_with_links_other_deposits_json": {
+  "published": {
+   "roots_rows_with_another_deposit_of_the_same_entry": 342,
+   "key_wallet_pairs_with_transfers_missing_from_the_export": 187,
+   "of_which_with_an_amount": 12,
+   "missing_distinct_transfers": 221,
+   "missing_usd": 39857.48
+  },
+  "recomputed_from_the_study_rows": {
+   "roots_rows_with_another_deposit_of_the_same_entry": 342,
+   "key_wallet_pairs_with_transfers_missing_from_the_export": 187,
+   "of_which_with_an_amount": 12,
+   "missing_distinct_transfers": 221,
+   "missing_usd": 39857.48
+  },
+  "equal": true
+ },
+ "keys_behind_two_wallets_or_more": {
+  "undocumented key 1": {
+   "distinct_transfers": 3,
+   "with_a_value_in_the_study": 3,
+   "by_status": {
+    "FOUND": 3
+   },
+   "rows_split_into_several_logs": {
+    "with_a_value_in_the_study": 0,
+    "without_a_value_in_the_study": 0
+   },
+   "distinct_logs": 3,
+   "usd_study_rows": null,
+   "usd_logs_of_rows_with_a_value": null,
+   "usd_logs_of_rows_without_a_value": null,
+   "usd_logs": null,
+   "wallets": 2,
+   "deposits": 3
+  },
+  "0xe206961002feebd9edb152eed9b630a351874043": {
+   "distinct_transfers": 9,
+   "with_a_value_in_the_study": 9,
+   "by_status": {
+    "FOUND": 9
+   },
+   "rows_split_into_several_logs": {
+    "with_a_value_in_the_study": 0,
+    "without_a_value_in_the_study": 0
+   },
+   "distinct_logs": 9,
+   "usd_study_rows": 260000.0,
+   "usd_logs_of_rows_with_a_value": 260000.0,
+   "usd_logs_of_rows_without_a_value": 0.0,
+   "usd_logs": 260000.0,
+   "wallets": 8,
+   "deposits": 9
+  }
+ },
+ "rows_published": 10
+}

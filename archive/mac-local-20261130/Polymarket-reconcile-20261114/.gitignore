@@ -1,0 +1,19 @@
+.env
+.env.*
+*.pem
+*.key
+*.sqlite3-shm
+*.sqlite3-wal
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# Local agent journal
+/JOURNAL_AGENTS.md
+
+# Confidential local extracts. Never commit.
+/.local/
+
+# Refusal log of the local freeze guard: it quotes command lines. Never commit.
+refus_garde.jsonl

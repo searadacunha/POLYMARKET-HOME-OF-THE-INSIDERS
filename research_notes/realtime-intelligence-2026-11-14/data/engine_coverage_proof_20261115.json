@@ -1,0 +1,233 @@
+{
+ "what": "Measurements behind the proof that a block was read (monitoring/phi_monitor/chain.py, proven_logs). Written by scripts/probe_block_hash.py and scripts/live_coverage_run.py of this note.",
+ "probe_of_the_endpoints": {
+  "read_utc": "2026-11-14 19:45:55",
+  "endpoints": {
+   "https://polygon.drpc.org": {
+    "finalized": {
+     "number": 97320056,
+     "hash_present": true
+    },
+    "logs_of_a_known_block_by_hash": {
+     "logs": 66,
+     "all_in_that_block": true,
+     "carry_blockTimestamp": true
+    },
+    "same_block_by_range": {
+     "logs": 66,
+     "carry_blockHash": true
+    },
+    "header_by_number": {
+     "same_hash": true
+    },
+    "logs_of_an_unknown_hash": {
+     "refused": true,
+     "answer": "{\"error\": {\"code\": -32000, \"message\": \"unknown block\"}}"
+    },
+    "header_of_a_future_block": "null"
+   },
+   "https://polygon-bor-rpc.publicnode.com": {
+    "finalized": {
+     "number": 97320058,
+     "hash_present": true
+    },
+    "logs_of_a_known_block_by_hash": {
+     "transport_or_http_error": "HTTP 403 for https://polygon-bor-rpc.publicnode.com: b'{\"jsonrpc\":\"2.0\",\"error\":{\"code\":-32602,\"message\":\"Archive requests require a personal token. Get one at:"
+    },
+    "same_block_by_range": {
+     "logs": 65,
+     "carry_blockHash": true
+    },
+    "header_by_number": {
+     "same_hash": true
+    },
+    "logs_of_an_unknown_hash": {
+     "refused": true,
+     "answer": "{\"transport_or_http_error\": \"HTTP 403 for https://polygon-bor-rpc.publicnode.com: b'{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"error\\\":{\\\"code\\\":-32602,\\\"message\\\":\\\"Archive requests require a personal token. Get one at:"
+    },
+    "header_of_a_future_block": "null"
+   },
+   "https://gateway.tenderly.co/public/polygon": {
+    "finalized": {
+     "number": 97320059,
+     "hash_present": true
+    },
+    "logs_of_a_known_block_by_hash": {
+     "logs": 63,
+     "all_in_that_block": true,
+     "carry_blockTimestamp": true
+    },
+    "same_block_by_range": {
+     "logs": 63,
+     "carry_blockHash": true
+    },
+    "header_by_number": {
+     "same_hash": true
+    },
+    "logs_of_an_unknown_hash": {
+     "refused": true,
+     "answer": "{\"error\": {\"code\": 3, \"message\": \"unknown block\"}}"
+    },
+    "header_of_a_future_block": "null"
+   },
+   "https://1rpc.io/matic": {
+    "finalized": {
+     "number": 97319821,
+     "hash_present": true
+    },
+    "logs_of_a_known_block_by_hash": {
+     "logs": 40,
+     "all_in_that_block": true,
+     "carry_blockTimestamp": true
+    },
+    "same_block_by_range": {
+     "logs": 40,
+     "carry_blockHash": true
+    },
+    "header_by_number": {
+     "same_hash": true
+    },
+    "logs_of_an_unknown_hash": {
+     "refused": true,
+     "answer": "{\"error\": {\"code\": -32000, \"message\": \"unknown block\"}}"
+    },
+    "header_of_a_future_block": "null"
+   }
+  },
+  "finalized_block_spread": 238,
+  "reading": "every endpoint refuses the logs of a block hash it does not hold (an error, or a refusal of the method); none answers an empty list. One endpoint was behind the others by finalized_block_spread blocks."
+ },
+ "live_run_final_code": {
+  "read_utc": "2026-11-15 04:49:24",
+  "passes": 8,
+  "first_block": 97341736,
+  "last_block": 97341775,
+  "blocks": 40,
+  "requests": {
+   "eth_getBlockByNumber": 8,
+   "eth_getLogs": 8
+  },
+  "blocks_proven_by_their_hash": 0,
+  "of_which_held_fills": 0,
+  "fills_counted_by_the_feed": 3004,
+  "logs_quarantined": 0,
+  "orderfilled_logs_read_again_block_by_block": 3004,
+  "equal": true,
+  "per_pass": [
+   {
+    "pass": 0,
+    "from": 97341736,
+    "to": 97341736,
+    "behind": 0,
+    "fills": 43,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.35
+   },
+   {
+    "pass": 1,
+    "from": 97341737,
+    "to": 97341741,
+    "behind": 0,
+    "fills": 311,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.29
+   },
+   {
+    "pass": 2,
+    "from": 97341742,
+    "to": 97341747,
+    "behind": 0,
+    "fills": 550,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.29
+   },
+   {
+    "pass": 3,
+    "from": 97341748,
+    "to": 97341750,
+    "behind": 0,
+    "fills": 306,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.33
+   },
+   {
+    "pass": 4,
+    "from": 97341751,
+    "to": 97341758,
+    "behind": 0,
+    "fills": 808,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.36
+   },
+   {
+    "pass": 5,
+    "from": 97341759,
+    "to": 97341764,
+    "behind": 0,
+    "fills": 352,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.31
+   },
+   {
+    "pass": 6,
+    "from": 97341765,
+    "to": 97341770,
+    "behind": 0,
+    "fills": 315,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.31
+   },
+   {
+    "pass": 7,
+    "from": 97341771,
+    "to": 97341775,
+    "behind": 0,
+    "fills": 319,
+    "requests": {
+     "eth_getBlockByNumber": 1,
+     "eth_getLogs": 1
+    },
+    "seconds": 0.46
+   }
+  ],
+  "reading": "feed.watch alone on the live chain; every block of the run was then read again by its hash, one block at a time, and the OrderFilled logs counted."
+ },
+ "live_run_first_version_of_the_fix": {
+  "read_utc": "2026-11-14 19:55:59",
+  "passes": 6,
+  "first_block": 97320413,
+  "last_block": 97320442,
+  "blocks": 30,
+  "requests": {
+   "eth_getBlockByNumber": 6,
+   "eth_getLogs": 6
+  },
+  "blocks_proven_by_their_hash": 0,
+  "of_which_held_fills": 0,
+  "fills_counted_by_the_feed": 2670,
+  "logs_quarantined": 0,
+  "orderfilled_logs_read_again_block_by_block": 2670,
+  "equal": true
+ }
+}

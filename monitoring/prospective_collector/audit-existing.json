@@ -1,0 +1,274 @@
+{
+  "runs": [
+    {
+      "run_id": 1,
+      "started_utc": "2026-11-16T10:42:43.505688Z",
+      "ended_utc": "2026-11-16T10:42:43.821440Z",
+      "markets_seen": 100,
+      "pages": 1,
+      "status": "ok"
+    },
+    {
+      "run_id": 2,
+      "started_utc": "2026-11-16T13:34:55.542673Z",
+      "ended_utc": "2026-11-16T13:34:55.882726Z",
+      "markets_seen": 100,
+      "pages": 1,
+      "status": "ok"
+    }
+  ],
+  "markets": 100,
+  "market_observations": 200,
+  "observation_count": 206,
+  "duplicate_observations_within_same_run": 0,
+  "repeated_market_ids": 100,
+  "identity_issues": [],
+  "payload_id_or_event_mismatches": [],
+  "projection_mismatches": [],
+  "missing_field_counts": {
+    "bestBid": 57
+  },
+  "snapshot_pairs": 100,
+  "price_comparable_pairs": 100,
+  "price_delta_abs_mean_by_outcome": [
+    5e-05,
+    5e-05
+  ],
+  "price_changed_pairs": 6,
+  "liquidity_changed_pairs": 100,
+  "volume_changed_pairs": 55,
+  "run_gaps": [
+    {
+      "from_run": 1,
+      "to_run": 2,
+      "seconds_between_run_starts": 10332.037
+    }
+  ],
+  "integrity": {
+    "ok": true,
+    "checked": 206,
+    "broken_seq": null
+  },
+  "sample_price_deltas": [
+    {
+      "market_id": "559651",
+      "event_id": "30828",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.0175,
+        0.9825
+      ],
+      "outcome_prices_after": [
+        0.0175,
+        0.9825
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 325382.87373,
+      "liquidity_after": 329501.69763,
+      "volume_before": 17302017.308271997,
+      "volume_after": 17303103.268272
+    },
+    {
+      "market_id": "559652",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.102,
+        0.898
+      ],
+      "outcome_prices_after": [
+        0.102,
+        0.898
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 494057.40716,
+      "liquidity_after": 489363.5984,
+      "volume_before": 28753295.572738998,
+      "volume_after": 28753638.392738998
+    },
+    {
+      "market_id": "559653",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.1465,
+        0.8535
+      ],
+      "outcome_prices_after": [
+        0.1465,
+        0.8535
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 488008.50822,
+      "liquidity_after": 486081.08966,
+      "volume_before": 16018917.942005003,
+      "volume_after": 16018917.942005005
+    },
+    {
+      "market_id": "559654",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.0535,
+        0.9465
+      ],
+      "outcome_prices_after": [
+        0.0535,
+        0.9465
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 810993.92303,
+      "liquidity_after": 810407.17343,
+      "volume_before": 12476908.109266,
+      "volume_after": 12476908.109265998
+    },
+    {
+      "market_id": "559655",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.0535,
+        0.9465
+      ],
+      "outcome_prices_after": [
+        0.0535,
+        0.9465
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 390471.19891,
+      "liquidity_after": 404558.60599,
+      "volume_before": 10829216.636728002,
+      "volume_after": 10829218.746728003
+    },
+    {
+      "market_id": "559656",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.0225,
+        0.9775
+      ],
+      "outcome_prices_after": [
+        0.0225,
+        0.9775
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 492235.69364,
+      "liquidity_after": 486323.58938,
+      "volume_before": 18776225.43175499,
+      "volume_after": 18776225.431754995
+    },
+    {
+      "market_id": "559657",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.0015,
+        0.9985
+      ],
+      "outcome_prices_after": [
+        0.0015,
+        0.9985
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 1585434.39788,
+      "liquidity_after": 1582228.20889,
+      "volume_before": 23639913.161689,
+      "volume_after": 23639913.161689002
+    },
+    {
+      "market_id": "559658",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.0515,
+        0.9485
+      ],
+      "outcome_prices_after": [
+        0.0515,
+        0.9485
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 370114.20361,
+      "liquidity_after": 368086.2412,
+      "volume_before": 14913066.545271,
+      "volume_after": 14913069.917191
+    },
+    {
+      "market_id": "559659",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.007,
+        0.993
+      ],
+      "outcome_prices_after": [
+        0.007,
+        0.993
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 137460.15592,
+      "liquidity_after": 132807.64455,
+      "volume_before": 12285355.904057,
+      "volume_after": 12285358.664056998
+    },
+    {
+      "market_id": "559660",
+      "event_id": "30829",
+      "from_utc": "2026-11-16T10:42:43.793951Z",
+      "to_utc": "2026-11-16T13:34:55.835876Z",
+      "outcome_prices_before": [
+        0.0385,
+        0.9615
+      ],
+      "outcome_prices_after": [
+        0.0385,
+        0.9615
+      ],
+      "delta": [
+        0.0,
+        0.0
+      ],
+      "liquidity_before": 348122.12315,
+      "liquidity_after": 345939.86514,
+      "volume_before": 13731974.654431997,
+      "volume_after": 13731977.045273997
+    }
+  ]
+}

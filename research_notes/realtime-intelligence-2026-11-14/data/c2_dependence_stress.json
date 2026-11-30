@@ -1,0 +1,288 @@
+{
+ "structure": {
+  "validation_info": {
+   "alerts": 154,
+   "days": 70,
+   "sum_sq_over_n": 3.7142857142857144,
+   "largest_days": [
+    [
+     "2026-06-30",
+     12
+    ],
+    [
+     "2026-06-29",
+     8
+    ],
+    [
+     "2026-01-01",
+     5
+    ],
+    [
+     "2026-10-05",
+     5
+    ],
+    [
+     "2026-04-30",
+     5
+    ],
+    [
+     "2026-09-30",
+     5
+    ]
+   ],
+   "share_of_alerts_on_the_largest_day": 0.07792207792207792,
+   "alerts_on_31dec_or_1jan": 6,
+   "alerts_on_30jun_or_1jul": 15
+  },
+  "discovery_info": {
+   "alerts": 312,
+   "days": 108,
+   "sum_sq_over_n": 14.006410256410257,
+   "largest_days": [
+    [
+     "2025-12-31",
+     52
+    ],
+    [
+     "2025-06-30",
+     25
+    ],
+    [
+     "2026-03-31",
+     14
+    ],
+    [
+     "2025-12-30",
+     10
+    ],
+    [
+     "2025-01-20",
+     8
+    ],
+    [
+     "2025-03-31",
+     8
+    ]
+   ],
+   "share_of_alerts_on_the_largest_day": 0.16666666666666666,
+   "alerts_on_31dec_or_1jan": 57,
+   "alerts_on_30jun_or_1jul": 26
+  },
+  "union_22_months": {
+   "alerts": 466,
+   "days": 171,
+   "sum_sq_over_n": 11.197424892703863,
+   "largest_days": [
+    [
+     "2025-12-31",
+     53
+    ],
+    [
+     "2025-06-30",
+     25
+    ],
+    [
+     "2026-03-31",
+     17
+    ],
+    [
+     "2026-06-30",
+     12
+    ],
+    [
+     "2026-01-01",
+     10
+    ],
+    [
+     "2025-12-30",
+     10
+    ]
+   ],
+   "share_of_alerts_on_the_largest_day": 0.11373390557939914,
+   "alerts_on_31dec_or_1jan": 63,
+   "alerts_on_30jun_or_1jul": 41
+  },
+  "validation_info_by_real_close_day": {
+   "alerts": 154,
+   "days": 86,
+   "sum_sq_over_n": 3.2987012987012987,
+   "largest_days": [
+    [
+     "2026-07-01",
+     10
+    ],
+    [
+     "2026-05-01",
+     9
+    ],
+    [
+     "2026-01-01",
+     6
+    ],
+    [
+     "2026-04-01",
+     5
+    ],
+    [
+     "2026-06-04",
+     5
+    ],
+    [
+     "2026-10-05",
+     5
+    ]
+   ],
+   "share_of_alerts_on_the_largest_day": 0.06493506493506493,
+   "alerts_on_31dec_or_1jan": 6,
+   "alerts_on_30jun_or_1jul": 13
+  }
+ },
+ "implied": {
+  "rho_same_scheduled_end_day_from_1.598": 0.2203401052631579,
+  "rho_same_real_close_day_from_1.176": 0.07646187005649713,
+  "design_effect_on_union_clusters_with_rho_end": 3.2469016742715158,
+  "design_effect_on_union_clusters_with_half_rho_end": 2.123450837135758,
+  "design_effect_on_union_clusters_with_quarter_rho_end": 1.561725418567879,
+  "design_effect_on_discovery_clusters_with_rho_end": 3.8658338049932524
+ },
+ "year_end_cluster": {
+  "day": "2025-12-31",
+  "alerts": 52,
+  "made_in_the_last_5_weeks": 4,
+  "lead_hours_p25_p50_p75": [
+   1805.341,
+   3809.399,
+   5434.315
+  ]
+ },
+ "mix_model": {
+  "a_squared_needed_on_validation": 0.3728467340092725,
+  "reachable": true
+ },
+ "gauss_model": {
+  "latent_correlation_calibrated_on_validation": 0.4239746093749999
+ },
+ "simulations": {
+  "validation_clusters_independent": {
+   "runs": 30000,
+   "model_design_effect": 1.0016186971999916,
+   "T1_rejects": 0.048266666666666666,
+   "T1_and_5pts": 0.048266666666666666,
+   "D1_rejects": 0.056666666666666664,
+   "T1_and_5pts_and_D1": 0.045033333333333335,
+   "k_crit": 88,
+   "k_5pts": 87,
+   "n": 154
+  },
+  "validation_clusters_mix_calibrated": {
+   "runs": 30000,
+   "model_design_effect": 1.6000997344780103,
+   "T1_rejects": 0.0933,
+   "T1_and_5pts": 0.0933,
+   "D1_rejects": 0.06166666666666667,
+   "T1_and_5pts_and_D1": 0.06076666666666666,
+   "k_crit": 88,
+   "k_5pts": 87,
+   "n": 154
+  },
+  "validation_clusters_gauss_calibrated": {
+   "runs": 30000,
+   "model_design_effect": 1.584897744140022,
+   "T1_rejects": 0.0985,
+   "T1_and_5pts": 0.0985,
+   "D1_rejects": 0.06253333333333333,
+   "T1_and_5pts_and_D1": 0.06166666666666667,
+   "k_crit": 88,
+   "k_5pts": 87,
+   "n": 154
+  },
+  "union_clusters_independent": {
+   "runs": 30000,
+   "model_design_effect": 1.0072184524430343,
+   "T1_rejects": 0.0464,
+   "T1_and_5pts": 0.005166666666666667,
+   "D1_rejects": 0.0559,
+   "T1_and_5pts_and_D1": 0.005166666666666667,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  },
+  "union_clusters_mix_same_dependence": {
+   "runs": 30000,
+   "model_design_effect": 2.8319033552789237,
+   "T1_rejects": 0.16233333333333333,
+   "T1_and_5pts": 0.06413333333333333,
+   "D1_rejects": 0.06976666666666667,
+   "T1_and_5pts_and_D1": 0.04886666666666667,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  },
+  "union_clusters_gauss_same_dependence": {
+   "runs": 30000,
+   "model_design_effect": 3.005671035893893,
+   "T1_rejects": 0.1716,
+   "T1_and_5pts": 0.0718,
+   "D1_rejects": 0.06916666666666667,
+   "T1_and_5pts_and_D1": 0.05213333333333333,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  },
+  "union_clusters_mix_half_dependence": {
+   "runs": 30000,
+   "model_design_effect": 1.928347445952425,
+   "T1_rejects": 0.11273333333333334,
+   "T1_and_5pts": 0.030966666666666667,
+   "D1_rejects": 0.0663,
+   "T1_and_5pts_and_D1": 0.028733333333333333,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  },
+  "union_clusters_gauss_half_dependence": {
+   "runs": 30000,
+   "model_design_effect": 2.0012112474495045,
+   "T1_rejects": 0.1217,
+   "T1_and_5pts": 0.034833333333333334,
+   "D1_rejects": 0.06516666666666666,
+   "T1_and_5pts_and_D1": 0.0304,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  },
+  "union_gauss_same_dependence_true_4.65": {
+   "runs": 20000,
+   "model_design_effect": 3.073870101412138,
+   "T1_rejects": 0.65935,
+   "T1_and_5pts": 0.463,
+   "D1_rejects": 0.4646,
+   "T1_and_5pts_and_D1": 0.4171,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  },
+  "union_gauss_same_dependence_true_5": {
+   "runs": 20000,
+   "model_design_effect": 3.0746579952670827,
+   "T1_rejects": 0.6932,
+   "T1_and_5pts": 0.506,
+   "D1_rejects": 0.50435,
+   "T1_and_5pts_and_D1": 0.45795,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  },
+  "union_independent_true_4.65": {
+   "runs": 20000,
+   "model_design_effect": 1.0096184486874864,
+   "T1_rejects": 0.76435,
+   "T1_and_5pts": 0.43265,
+   "D1_rejects": 0.7846,
+   "T1_and_5pts_and_D1": 0.43265,
+   "k_crit": 251,
+   "k_5pts": 259,
+   "n": 466
+  }
+ }
+}
