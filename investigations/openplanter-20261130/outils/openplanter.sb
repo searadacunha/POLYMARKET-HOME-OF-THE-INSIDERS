@@ -1,0 +1,49 @@
+;; Bac à sable d'OpenPlanter (sandbox-exec). Ajoute des interdictions, ne désactive aucune protection de macOS.
+;; Paramètres (-D) : LIB, STATE, WORKSPACE, OLLAMA_PORT, NET (local | web).
+;; Testé par outils/test_sandbox.sh : relancer ce test après toute modification.
+(version 1)
+(allow default)
+
+;; Lecture : rien sous /Users (dossier personnel, autres comptes), /Volumes, ni dans les dossiers temporaires partagés
+;; (sorties d'autres sessions Claude), sauf l'outil, son état et l'espace de travail.
+(deny file-read-data
+  (subpath "/Users") (subpath "/Volumes")
+  (subpath "/private/tmp") (subpath "/private/var/folders"))
+(allow file-read-data
+  (subpath (param "LIB"))
+  (subpath (param "STATE"))
+  (subpath (param "WORKSPACE")))
+
+;; Écriture : seulement l'espace de travail et l'état de l'outil.
+(deny file-write* (subpath "/"))
+(allow file-write*
+  (subpath (param "WORKSPACE"))
+  (subpath (param "STATE"))
+  (literal "/dev/null") (literal "/dev/zero") (literal "/dev/dtracehelper") (literal "/dev/ptmx")
+  (regex #"^/dev/tty") (regex #"^/dev/fd/"))
+
+;; Exécution : rien depuis les dossiers inscriptibles (pas de binaire copié), pas d'outils qui sortent du bac à sable.
+(deny process-exec
+  (subpath (param "WORKSPACE")) (subpath (param "STATE"))
+  (literal "/bin/launchctl") (literal "/usr/bin/osascript") (literal "/usr/bin/open")
+  (literal "/usr/bin/security") (literal "/usr/sbin/screencapture")
+  (literal "/usr/bin/pbcopy") (literal "/usr/bin/pbpaste") (literal "/usr/bin/defaults")
+  (literal "/usr/bin/crontab") (literal "/usr/bin/at") (literal "/usr/bin/sudo") (literal "/usr/bin/tccutil")
+  (literal "/usr/bin/ssh") (literal "/usr/bin/scp") (literal "/usr/bin/sftp"))
+
+;; Trousseau, presse-papiers, Apple Events, ouverture d'applications, écran.
+(deny appleevent-send)
+(deny mach-lookup
+  (global-name "com.apple.SecurityServer")
+  (global-name "com.apple.securityd.xpc")
+  (global-name "com.apple.pasteboard.1")
+  (global-name "com.apple.coreservices.launchservicesd")
+  (global-name "com.apple.windowserver.active"))
+
+;; Réseau : seulement le serveur Ollama privé ; en mode web, en plus HTTP(S) et la résolution DNS.
+(deny network-outbound)
+(allow network-outbound (remote ip (string-append "localhost:" (param "OLLAMA_PORT"))))
+(if (equal? (param "NET") "web")
+  (allow network-outbound
+    (remote ip "*:443") (remote ip "*:80")
+    (remote unix-socket (path-literal "/private/var/run/mDNSResponder"))))

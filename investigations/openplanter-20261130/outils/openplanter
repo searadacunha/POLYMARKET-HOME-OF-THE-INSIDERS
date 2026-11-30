@@ -1,0 +1,76 @@
+#!/bin/zsh
+# openplanter : OpenPlanter dans son bac à sable, sur l'IA locale (serveur Ollama privé, borné), avec chien de garde.
+#
+#   openplanter                      interface terminal (Textual + graphe), espace ~/Projects/OpenPlanter-Investigations/agent
+#   openplanter --task "objectif"    une tâche sans interface, puis sortie
+#   openplanter --resume             reprend la dernière session (ou --session-id ID)
+#   openplanter test [local|web]     rejoue les tests du bac à sable
+# Options : --web (HTTP/HTTPS publics, sinon aucun réseau), --think (raisonnement du modèle, lent),
+#           --model NOM (défaut deepseek-heretic:latest), --workspace DOSSIER, --steps N (défaut 40),
+#           --recursive (sous-agents ; par défaut agent simple, plus fiable avec un modèle local de 9B).
+# Toute autre option est passée telle quelle à openplanter-agent.
+set -uo pipefail
+INV=${0:A:h:h}
+LIB=$HOME/.local/lib/openplanter
+STATE=$HOME/.local/state/openplanter
+PORT=11435 NET=local EFFORT=none MODEL=deepseek-heretic:latest WS=$INV/agent STEPS=40
+args=()
+[[ ${1:-} == test ]] && exec $INV/outils/test_sandbox.sh ${2:-local}
+while (( $# )); do
+  case $1 in
+    --web) NET=web ;;
+    --think) EFFORT=medium ;;
+    --model) MODEL=$2; shift ;;
+    --workspace) WS=${2:A}; shift ;;
+    --steps) STEPS=$2; shift ;;
+    *) args+=("$1") ;;
+  esac
+  shift
+done
+JOURNAL=$INV/journal/run_log.jsonl
+jlog() { $LIB/venv/bin/python -c 'import json,sys,time; d=dict(a.split("=",1) for a in sys.argv[2:]); d["t"]=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()); open(sys.argv[1],"a").write(json.dumps(d,ensure_ascii=False)+"\n")' $JOURNAL "$@" }
+
+# 1. Vérifications avant de charger un modèle (le swap prend le disque partagé avec PolySentinel).
+mkdir -p $WS $STATE/{home,tmp,logs}
+python3 $HOME/.local/lib/disk-guard/diskguard.py check --need 0.05G >/dev/null || {
+  echo "Refus : disque trop juste (plancher commun 13,5 Go). Rien n'est lancé." >&2; exit 1 }
+[[ $(sysctl -n kern.memorystatus_vm_pressure_level) -le 1 ]] || {
+  echo "Refus : pression mémoire déjà élevée. Fermer des applications puis relancer." >&2; exit 1 }
+# Le 12/11, un chargement avec 876 Mo de swap libre a fait créer un fichier de swap de 1 Go (disque 13,66 -> 12,57 Go) ;
+# le premier, avec 1,69 Go libres, était passé. On exige donc 1,5 Go de swap libre avant de charger le modèle.
+swap_free=$(sysctl -n vm.swapusage | awk '{for(i=1;i<=NF;i++) if($i=="free") {sub("M","",$(i+2)); print int($(i+2))}}')
+(( swap_free >= 1500 )) || {
+  echo "Refus : swap libre ${swap_free} Mo < 1500 Mo ; charger le modèle (6 Go) créerait un fichier de swap de 1 Go sur le disque." >&2
+  echo "Fermer des applications (ou redémarrer le Mac) puis relancer." >&2; exit 1 }
+if curl -s -m 2 http://127.0.0.1:11434/api/ps 2>/dev/null | grep -q '"name"'; then
+  echo "Refus : un modèle est déjà chargé dans l'application Ollama (deux modèles saturent 16 Go). Lancer ia-stop." >&2; exit 1
+fi
+
+# 2. Serveur Ollama privé sur 127.0.0.1:$PORT, cache de prompts borné à 1 Go (sans borne : pression critique le 09/11).
+OPID=0
+if ! curl -s -m 1 http://127.0.0.1:$PORT/api/version >/dev/null 2>&1; then
+  OLLAMA_HOST=127.0.0.1:$PORT OLLAMA_MODELS=$HOME/.ollama/models LLAMA_ARG_CACHE_RAM=1024 OLLAMA_KEEP_ALIVE=2m \
+  OLLAMA_NUM_PARALLEL=1 OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NOPRUNE=1 \
+    /Applications/Ollama.app/Contents/Resources/ollama serve >>$STATE/logs/ollama.log 2>&1 &
+  OPID=$!
+  for i in {1..30}; do curl -s -m 1 http://127.0.0.1:$PORT/api/version >/dev/null 2>&1 && break; sleep 1; done
+fi
+
+# 3. Chien de garde : arrête tout si disque < 13,5 Go ou pression mémoire critique.
+$LIB/venv/bin/python $INV/outils/garde.py --parent $$ --ollama-pid $OPID --log $JOURNAL & GPID=$!
+cleanup() { kill $GPID 2>/dev/null; (( OPID )) && kill $OPID 2>/dev/null; wait $OPID 2>/dev/null }
+trap cleanup EXIT INT TERM
+jlog event=debut model=$MODEL net=$NET effort=$EFFORT workspace=$WS pid=$$
+
+# 4. L'agent, environnement vidé (aucune clé ni variable héritée), dans le bac à sable.
+cd $WS
+sandbox-exec -f $INV/outils/openplanter.sb \
+  -D LIB=$LIB -D STATE=$STATE -D WORKSPACE=$WS -D OLLAMA_PORT=$PORT -D NET=$NET \
+  /usr/bin/env -i HOME=$STATE/home TMPDIR=$STATE/tmp LANG=${LANG:-fr_FR.UTF-8} TERM=${TERM:-xterm-256color} \
+  PATH=$LIB/venv/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin PYTHONDONTWRITEBYTECODE=1 \
+  OPENPLANTER_OLLAMA_BASE_URL=http://127.0.0.1:$PORT/v1 OPENPLANTER_RECURSIVE=false \
+  $LIB/venv/bin/openplanter-agent --provider ollama --model $MODEL --reasoning-effort $EFFORT \
+    --workspace $WS --max-steps $STEPS "${args[@]}"
+rc=$?
+jlog event=fin rc=$rc pid=$$
+exit $rc
