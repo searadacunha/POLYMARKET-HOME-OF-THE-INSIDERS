@@ -1,0 +1,109 @@
+{
+ "adjudicator": "paired-1",
+ "rows": [
+  {
+   "sub": "C01b",
+   "tier": 4,
+   "evidence": [
+    {"path": "monitoring/livecollect/decode.py", "lines": "1-31, 372-470", "note": "decode_logs: V1 and V2 OrderFilled topics on CTF and NegRisk exchanges, maker/taker/side/token/amounts/fee"},
+    {"path": "research_notes/f2020-bet-reconstruction-2026-11-22/scripts/decode.py", "lines": "34-44, 79-108", "note": "fill(): OrderFilled decode with shape checks; wallet_view() applies it to real receipts"},
+    {"path": "monitoring/tests/test_units.py", "lines": "34-43", "note": "Decoder.test_real_logs_equal_the_data_api_rows: decoded real logs (fixtures/orderfilled_20261113.json) equal data-api rows"},
+    {"path": "monitoring/tests/test_decoder_conformance.py", "lines": "16-55", "note": "three decoders agree field by field on 14 real V2 logs"},
+    {"path": "research_notes/f2020-bet-reconstruction-2026-11-22/tests/test_reconstruct.py", "lines": "31-42", "note": "test_w1_bet_receipt asserts side, role, shares, cash, fee of a real archived receipt"},
+    {"path": "research_notes/f2020-bet-reconstruction-2026-11-22/scripts/reconstruct.py", "lines": "215-262", "note": "running positions from decoded fills asserted equal to on-chain balanceOf reads at the same blocks"},
+    {"path": "research_notes/f2020-bet-reconstruction-2026-11-22/verify.py", "lines": "39-80", "note": "checks SHA256SUMS, rebuilds results offline with sockets blocked, byte-compares"}
+   ],
+   "test_or_run": "monitoring/tests/test_units.py::Decoder.test_real_logs_equal_the_data_api_rows; research_notes/f2020-bet-reconstruction-2026-11-22/tests/test_reconstruct.py::Decoding.test_w1_bet_receipt",
+   "validation": "research_notes/f2020-bet-reconstruction-2026-11-22: archived receipts and balanceOf state reads in data/raw/chain/focus_W1..W4.json.gz (tracked in git, hashed in SHA256SUMS); reconstruct.py 255-260 asserts the position built from decoded OrderFilled fills equals the independent on-chain balanceOf at the same blocks; verify.py re-checks hashes and rebuilds results/ offline byte-for-byte. Secondary: monitoring/fixtures/orderfilled_20261113.json compares decoded real logs with data-api rows (second source) in test_units.",
+   "reason": "Decoder code read and applied to real receipts; tests assert decoded output on real logs; an archived real run compares decoded fills with on-chain balanceOf state and is re-checkable offline with hashes. Top tier reached."
+  },
+  {
+   "sub": "C03d",
+   "tier": 4,
+   "evidence": [
+    {"path": "integrations/forensic-intelligence/relay_graph.py", "lines": "126-145", "note": "account_edges: value leaving one archived trading account that reaches another, directly or through one intermediate address"},
+    {"path": "integrations/forensic-intelligence/tests/test_relay_graph.py", "lines": "47-59, 148-166", "note": "asserts direct and via edges, refunds excluded, via_pays count, round trip not a via pair"},
+    {"path": "research_notes/cross-investigation-relay-transfers-2026-11-20/verify.py", "lines": "97-131, 172-185", "note": "A1 SHA256SUMS; B1-B2 recompute pairs and check via orders dated after the first payment; C1-C6 Relay order checked against five receipts from two nodes"},
+    {"path": "research_notes/early-detection-2026-11-13/scripts/c7_s5_ledger.py", "lines": "1-46", "note": "chronological funder ledger flags fundings paid with recycled withdrawals (one case, external input path)"},
+    {"path": "research_notes/early-detection-2026-11-13/verify.py", "lines": "41-56", "note": "re-reads the stored summary (n_fundings_paid_with_recycled == 4), does not recompute it"}
+   ],
+   "test_or_run": "integrations/forensic-intelligence/tests/test_relay_graph.py::RelayGraphTest.test_direct_and_via_edges_and_what_is_not_a_transfer (also test_via_pays_counts_every_account_the_address_pays, test_a_round_trip_is_not_a_via_pair)",
+   "validation": "research_notes/cross-investigation-relay-transfers-2026-11-20: data/transfers.csv, data/pairs.csv, evidence/relay/*.json.gz and evidence/receipts/*.json (Polygon and Ethereum, two nodes each) listed in SHA256SUMS and tracked in git; verify.py recomputes the account-to-account pairs with relay_graph.account_edges and checks transfer 1 (a trading account paying, 88 s later, collateral credited to another trading account) against the receipts, offline.",
+   "reason": "account_edges detects value leaving one trading account that funds another, tested on its output, and a real run is checked against on-chain receipts from two nodes with hashes and an offline script. Limit: account_edges itself has no time-order rule; 'later' is checked only in verify.py B2."
+  },
+  {
+   "sub": "C11c",
+   "tier": 2,
+   "evidence": [
+    {"path": "investigations/maduro-iran/sources/scripts/popstats.py", "lines": "4-14", "note": "role_info: taker capital vs maker capital per wallet from real fills (taker == exchange means taker leg)"},
+    {"path": "investigations/maduro-iran/sources/scripts/popstats.py", "lines": "27, 46", "note": "taker_share_capital per group; taker_cap and maker_cap in per-wallet ranks"},
+    {"path": "investigations/counterparty-network/scripts/counterparty_graph.py", "lines": "24-86", "note": "maker_buy/maker_sell legs per counterparty edge; an execution graph, not a behaviour analysis"},
+    {"path": "investigations/counterparty-network/tests/test_counterparty.py", "lines": "50-75", "note": "asserts dedup, cutoff and maker_sell_legs of the graph, not maker/taker behaviour"},
+    {"path": "investigations/data-completion-20261123/scripts/ledger_report.py", "lines": "130", "note": "per-fill role label only"}
+   ],
+   "test_or_run": "",
+   "validation": "",
+   "reason": "popstats.py analyses maker vs taker capital per wallet and per group on real fills (tier 2). No test asserts these maker/taker aggregates: the tests found check a single fill's role field (f2020 test_w1_bet_receipt) or the leg counts of the counterparty graph. A test on the role_info or taker_share_capital output is needed for tier 3."
+  },
+  {
+   "sub": "C11d",
+   "tier": 3,
+   "evidence": [
+    {"path": "investigations/polysentinel/sources/signal_engine/comparators.py", "lines": "32-95", "note": "stratified reference population; tail() and joint_tail() give a wallet value's upper-tail share with fallback strata and an insufficiency status"},
+    {"path": "investigations/polysentinel/sources/signal_engine/wallet_behavior.py", "lines": "90-116", "note": "wallet_anomalies: a finding needs an extreme tail against its comparator"},
+    {"path": "investigations/polysentinel/sources/tests/test_signal_engine.py", "lines": "120-135", "note": "ComparatorsBehaviour: tail == 1/251 on the fallback stratum, no tail when the population is too small"},
+    {"path": "investigations/maduro-iran/sources/scripts/popstats.py", "lines": "39-46", "note": "percentile ranks of network wallets within the market population (untested)"}
+   ],
+   "test_or_run": "investigations/polysentinel/sources/tests/test_signal_engine.py::ComparatorsBehaviour.test_falls_back_and_says_so and test_too_few_values_give_no_tail",
+   "validation": "",
+   "reason": "The comparison with a reference population is implemented and a test asserts its output (tail value, stratum, insufficiency). No archived real run whose comparison was checked against an independent source, with hashes and an offline re-check, so not tier 4."
+  },
+  {
+   "sub": "C12c",
+   "tier": 3,
+   "evidence": [
+    {"path": "investigations/polysentinel/sources/polysentinel/signals.py", "lines": "299-322", "note": "synchrony counts only transactions with a single wallet; a transaction shared by several wallets (two sides of a match, batch) is dropped"},
+    {"path": "investigations/polysentinel/sources/tests/test_signals.py", "lines": "112-116", "note": "test_same_transaction_is_not_synchronization_evidence: three wallets in one shared transaction give no synchronized_entries signal"},
+    {"path": "phi_forensics/compare.py", "lines": "52-62", "note": "shared transactions reported with grade NOT_A_LINK"},
+    {"path": "phi_forensics/tests/test_compare.py", "lines": "50-51", "note": "asserts the shared transaction is graded NOT_A_LINK"},
+    {"path": "investigations/collective-exposure-shifts/exposure-signals/params.json", "lines": "8, 20-27", "note": "excluded technical classes and infrastructure contracts"},
+    {"path": "investigations/collective-exposure-shifts/exposure-signals/scripts/signals.py", "lines": "141-151, 210-232", "note": "infra wallets and C_TECHNICAL/complete-set changes excluded from contributors and counterparties"},
+    {"path": "investigations/collective-exposure-shifts/exposure-signals/tests/test_signals.py", "lines": "146-149", "note": "test_infra_wallets_never_contribute"}
+   ],
+   "test_or_run": "investigations/polysentinel/sources/tests/test_signals.py::test_same_transaction_is_not_synchronization_evidence; phi_forensics/tests/test_compare.py::Compare.test_pair_overlap_counts",
+   "validation": "",
+   "reason": "Code excludes same-transaction co-occurrence and infrastructure or technical events, and tests assert that exclusion on output. No archived real run checked against an independent source with an offline re-check, so not tier 4."
+  },
+  {
+   "sub": "C13d",
+   "tier": 3,
+   "evidence": [
+    {"path": "investigations/polysentinel-harness/sources/harness/promotion.py", "lines": "18-23, 55-61", "note": "score(): tp/fp/tn/fn, recall and false_positive_rate on labelled units (injected cases and known controls); gate blocks a rise in FPR"},
+    {"path": "investigations/polysentinel-harness/sources/tests/test_harness.py", "lines": "666-678", "note": "asserts the gate reports 'false positive rate rises' and compares measured recall minus FPR"},
+    {"path": "integrations/quantitative_engine/pass4.py", "lines": "151-190", "note": "precision and recall with Wilson CI, against fixed and random baselines, on labelled moves (no test found)"},
+    {"path": "research_notes/early-detection-2026-11-13/study/code/ctrl_10_positive_controls.py", "lines": "1-56", "note": "null-row SUPPORTED count on synthetic negative-control tables"},
+    {"path": "research_notes/realtime-intelligence-2026-11-14/verify.py", "lines": "81-92, 116-118", "note": "recomputes T1 on the negative-control population from the exported alerts; a recomputation, not an independent comparison"},
+    {"path": "investigations/collective-exposure-shifts/tests/audit/test_final_audit.py", "lines": "51-62", "note": "checks that the published false-positive table matches the scored file; no rate asserted"}
+   ],
+   "test_or_run": "investigations/polysentinel-harness/sources/tests/test_harness.py::test_a_rule_that_adds_false_positives_is_blocked and test_a_rule_tuned_to_its_development_data_fails_on_the_holdout",
+   "validation": "",
+   "reason": "A measured FPR on labelled or control data is implemented, and a test asserts it on the reported output. Tier 4 is not reached: no archived run on real data compares the measured precision or FPR with an independent source. realtime-intelligence verify.py only recomputes the figures from the project's own export."
+  },
+  {
+   "sub": "C14d",
+   "tier": 3,
+   "evidence": [
+    {"path": "monitoring/livecollect/decode.py", "lines": "282-353", "note": "concordance of the local book with the official snapshot (best quotes, depth, hash), level_diffs, classify_divergence into sequencing, missing delta, race, format"},
+    {"path": "monitoring/livecollect/__main__.py", "lines": "405-450", "note": "live check: rebuilt book vs REST snapshot, stale snapshot skipped, desynchronization logged with diffs"},
+    {"path": "integrations/quantitative_engine/tests/test_engine.py", "lines": "617-628", "note": "test_divergence_classes asserts the a/b/c/d classes and the concordance result"},
+    {"path": "research_notes/book-feed-integrity-20261119/recheck.py", "lines": "1-80", "note": "recounts flags in edge_research/data/book_status.jsonl against expected counts; no raw deltas or snapshots, no independent source"},
+    {"path": "research_notes/book-feed-integrity-20261119/README.md", "lines": "1-40", "note": "status-record recount; says the result is consistency within the archive"}
+   ],
+   "test_or_run": "integrations/quantitative_engine/tests/test_engine.py::test_divergence_classes",
+   "validation": "",
+   "reason": "Checks for gaps and sequence against the official snapshot are implemented, and a test asserts the classification output. Tier 4 is not reached: recheck.py only recounts the archived status flags, with no archived raw feed and no hash file, so the comparison cannot be replayed. No crossed-book check was found."
+  }
+ ],
+ "not_checked": "None. Pointers that could not be opened as given: '.../SHA256SUMS' (unspecified folder; read the f2020 and cross-investigation ones instead), 'tests/test_relay_graph.py', 'tests/test_signal_engine.py', 'tests/test_signals.py', 'tests/test_ledger.py' at repository root (resolved to the in-project test files), polysentinel seq_20261103.json (not opened). Nothing was executed.",
+ "result_file": "~/.cache/phi-work/mission-20261127/self/review/paired/adjudicate-1/result.json"
+}

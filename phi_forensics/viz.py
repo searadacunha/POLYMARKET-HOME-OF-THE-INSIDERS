@@ -24,6 +24,7 @@ from monitoring.phi_monitor import chain
 
 from . import cluster, registry, sources as src
 from .ledger import amount
+from .identity import identity
 
 FORMAT = "phi-forensics-graph/1"
 TOKENS = {chain.USDC: "USDC", chain.USDC_E: "USDC.e", chain.PUSD: "pUSD"}
@@ -76,11 +77,11 @@ def verify_command(edge):
 
 
 def _edge(row, investigated):
-    sender, receiver, raw = row["from"].lower(), row["to"].lower(), row.get("amount_raw")
+    sender, receiver, raw = identity(row["from"]), identity(row["to"]), row.get("amount_raw")
     token = str(row["token"]).lower() if row.get("token") else None
     direction = {(True, True): "between_investigated", (False, True): "deposit", (True, False): "withdrawal",
                  (False, False): "outside"}[(sender in investigated, receiver in investigated)]
-    edge = {"id": f"{row['tx'].lower()}:{row.get('log_index')}", "tx": row["tx"].lower(), "log_index": row.get("log_index"),
+    edge = {"id": f"{identity(row['tx'])}:{row.get('log_index')}", "tx": identity(row["tx"]), "log_index": row.get("log_index"),
             "block": row.get("block"), "ts": row.get("ts"), "time_utc": src.utc(row["ts"]) if row.get("ts") is not None else None,
             "token": token, "token_name": TOKENS.get(token), "amount": amount(int(raw)) if raw is not None else row.get("amount"),
             "amount_raw": str(int(raw)) if raw is not None else None, "from": sender, "to": receiver, "direction": direction,
@@ -112,7 +113,7 @@ def graph_document(*answers, sources=(), known=registry.known):
     investigated, classes, transfers, links, groups, stops, limits = set(), {}, {}, {}, {}, [], []
 
     def add(row):
-        merged = transfers.setdefault((row["tx"].lower(), row.get("log_index")), {})
+        merged = transfers.setdefault((identity(row["tx"]), row.get("log_index")), {})
         for key, value in row.items():  # the same log read from two answers is one transfer
             if value is not None:
                 merged.setdefault(key, value)
@@ -121,32 +122,32 @@ def graph_document(*answers, sources=(), known=registry.known):
         kind = _answer_kind(answer)
         if kind in ("wallet_links", "links"):
             found = (answer.get("links") or []) if kind == "wallet_links" else answer
-            investigated.update(w.lower() for w in ((answer.get("wallets") or []) if kind == "wallet_links" else ()))
+            investigated.update(identity(w) for w in ((answer.get("wallets") or []) if kind == "wallet_links" else ()))
             for link in found:
-                key = (link["a"].lower(), link["b"].lower(), link.get("type") or "", link["grade"], (link.get("via") or "").lower())
+                key = (identity(link["a"]), identity(link["b"]), link.get("type") or "", link["grade"], identity(link.get("via") or ""))
                 links.setdefault(key, link)
-                investigated.update((link["a"].lower(), link["b"].lower()))
+                investigated.update((identity(link["a"]), identity(link["b"])))
         if kind in ("wallet_links", "clusters"):
             for group in ((answer.get("clusters") or []) if kind == "wallet_links" else answer):
-                groups.setdefault(tuple(sorted(m.lower() for m in group["members"])), group)
+                groups.setdefault(tuple(sorted(identity(m) for m in group["members"])), group)
         if kind == "funding":
-            investigated.add(answer["wallet"].lower())
-            classes.update({a.lower(): c for a, c in (answer.get("counterparties") or {}).items()})
+            investigated.add(identity(answer["wallet"]))
+            classes.update({identity(a): c for a, c in (answer.get("counterparties") or {}).items()})
             for name in ("deposits", "withdrawals"):
                 value = answer.get(name)
                 if isinstance(value, dict) and value.get("returned", 0) < value.get("total", 0):
-                    limits.append(f"{answer['wallet'].lower()}: {value['returned']} of {value['total']} {name} are listed")
+                    limits.append(f"{identity(answer['wallet'])}: {value['returned']} of {value['total']} {name} are listed")
                 for row in _rows(value):
                     add(row)
                     if row.get("counterparty") and row.get("counterparty_kind"):
-                        classes.setdefault(row["counterparty"].lower(), {"kind": row["counterparty_kind"], "label": row.get("counterparty_label")})
+                        classes.setdefault(identity(row["counterparty"]), {"kind": row["counterparty_kind"], "label": row.get("counterparty_label")})
         if kind == "trace":
-            start = answer["start"].lower()
+            start = identity(answer["start"])
             investigated.add(start)
-            classes.update({a.lower(): c for a, c in (answer.get("nodes") or {}).items()})
+            classes.update({identity(a): c for a, c in (answer.get("nodes") or {}).items()})
             for row in answer["edges"]:
                 add(row)
-            stops += [{"address": s["address"].lower(), "reason": s.get("reason"), "hop": s.get("hop"), "trace": start,
+            stops += [{"address": identity(s["address"]), "reason": s.get("reason"), "hop": s.get("hop"), "trace": start,
                        "direction": answer.get("direction")} for s in answer.get("stops") or []]
             reading = (answer.get("limits") or {}).get("reading") if isinstance(answer.get("limits"), dict) else None
             if reading:
@@ -167,7 +168,7 @@ def graph_document(*answers, sources=(), known=registry.known):
             "id": f"L{index}", "a": key[0], "b": key[1], "type": link.get("type"), "grade": link["grade"],
             "style": link_style(link["grade"]), "demonstrated": link["grade"] in cluster.JOINING, "via": key[4] or None, "note": link.get("note"),
             "evidence_count": link.get("evidence_count"),
-            "edges": [f"{r['tx'].lower()}:{r.get('log_index')}" for r in link.get("evidence") or []]}.items() if v is not None})
+            "edges": [f"{identity(r['tx'])}:{r.get('log_index')}" for r in link.get("evidence") or []]}.items() if v is not None})
     out_clusters = [{"id": f"C{i}", **{k: group[k] for k in ("size", "links", "grade", "types", "statement") if k in group},
                      "members": list(members)}
                     for i, (members, group) in enumerate(sorted(groups.items(), key=lambda kv: (-len(kv[0]), kv[0])))]

@@ -1,0 +1,768 @@
+{
+ "scorer": "head-3",
+ "commit": "ecbc6853f14fb3eae3e04d624ac8ed55eac229a8",
+ "categories": [
+  "C15",
+  "C16",
+  "C17",
+  "C18",
+  "C19",
+  "C20",
+  "C21"
+ ],
+ "rows": [
+  {
+   "sub": "C15a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/market.py",
+     "lines": "95-173",
+     "note": "market_report takes a caller-sourced event_ts and splits the market's trades before/after it (falls back to the largest 6h rise and says which reference was used)"
+    },
+    {
+     "path": "research_notes/nobel-strict-replay-2026-11-20/scripts/analyse_timeline.py",
+     "lines": "19, 73-180",
+     "note": "one-case alignment of trades and alerts with a hard-coded announcement time (2025-10-10 09:00 UTC)"
+    },
+    {
+     "path": "monitoring/tests/test_replay.py",
+     "lines": "32-49",
+     "note": "real Nobel fixture: alert time asserted >9.5 h before ANNOUNCEMENT"
+    }
+   ],
+   "why_not_higher": "No archived official source for the event timestamps (the Nobel time is a constant in code) and no offline comparison against an independent record of announcement times.",
+   "test_or_run": "phi_forensics/tests/test_market.py::test_a_supplied_event_time_is_the_reference (L106); monitoring/tests/test_replay.py::test_replay_raises_one_alert_ten_hours_before_the_announcement (L32)"
+  },
+  {
+   "sub": "C15b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/market.py",
+     "lines": "127-132, 165-173",
+     "note": "largest 6h rise/fall of the price path, then wallets net long the rising outcome before the reference, with net shares, cash and lead_seconds"
+    },
+    {
+     "path": "research_notes/nobel-strict-replay-2026-11-20/scripts/analyse_timeline.py",
+     "lines": "117-193",
+     "note": "event buy cost and group share of buying before the announcement (one case)"
+    }
+   ],
+   "why_not_higher": "Tested on synthetic fixtures only; no recorded run of the positioning measure compared with an independent source with archived inputs and an offline recheck.",
+   "test_or_run": "phi_forensics/tests/test_market.py::test_largest_rise_and_fall_within_six_hours (L71), ::test_positioned_before_the_largest_rise (L97)"
+  },
+  {
+   "sub": "C15c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/study/code/ana_50_tests.py",
+     "lines": "4-52",
+     "note": "primary population vs PUBLIC_PROCESS negative-control population, discovery set, placebo classes"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/study/code/tests_lib.py",
+     "lines": "203-224",
+     "note": "placebo: 200 random classes, share of p<0.05"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/verify.py",
+     "lines": "68-118",
+     "note": "CI recomputes T1/T2 and the verdict (with the negative-control p) from the published derived files"
+    },
+    {
+     "path": "phi_forensics/compare.py",
+     "lines": "1-18",
+     "note": "co-timing compared with the circular-shift null model"
+    }
+   ],
+   "why_not_higher": "The null/control comparison is checked against the study's own frozen outputs, not against an independent source; the analytic table itself is not published (verify.py L13).",
+   "test_or_run": "research_notes/realtime-intelligence-2026-11-14/verify.py (CI repository-integrity.yml L126-130); phi_forensics/tests/test_stats_against_archives.py::test_poisson_binomial_tail_equals_the_frozen_p_value (L27)"
+  },
+  {
+   "sub": "C15d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/tests/test_replay.py",
+     "lines": "44-57",
+     "note": "nothing before the alert time (price not yet moved), later rows cannot change an alert"
+    },
+    {
+     "path": "monitoring/tests/test_account_kind_asof.py",
+     "lines": "20-128",
+     "note": "account kind read at the historical block, fails closed without a latest fallback"
+    },
+    {
+     "path": "research_notes/nobel-strict-replay-2026-11-20/scripts/analyse_timeline.py",
+     "lines": "73, 174-177",
+     "note": "public repricing point from the phi_monitor ignition rule; verdict DETECTED_BEFORE_PUBLIC_REPRICING vs after"
+    },
+    {
+     "path": "monitoring/tests/test_radar.py",
+     "lines": "162",
+     "note": "sparse history cannot fill earlier marks or use a future point"
+    }
+   ],
+   "why_not_higher": "Point-in-time discipline is tested on fixtures; the Nobel replay is one hard-coded case and its verify.py checks consistency of its own outputs, not an independent source.",
+   "test_or_run": "monitoring/tests/test_replay.py::test_nothing_before_the_alert_time (L44), ::test_later_rows_cannot_change_an_alert (L51); monitoring/tests/test_account_kind_asof.py"
+  },
+  {
+   "sub": "C16a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/livecollect/__main__.py",
+     "lines": "55, 143-330",
+     "note": "websocket market channel plus 90 s polling of data-api v2 trades, receipts queue"
+    },
+    {
+     "path": "monitoring/livecollect/trades.py",
+     "lines": "19-24, 89-100",
+     "note": "trade poller with cursor and page cap"
+    },
+    {
+     "path": "monitoring/tests/test_feed_integrity.py",
+     "lines": "43-87",
+     "note": "local book built with the collector's own functions from deltas vs official snapshot"
+    }
+   ],
+   "why_not_higher": "Live runs are recorded (research_notes/early-detection-2026-11-13/data/latency_run1.json, live_run_20261114.json) but their check (verify.py L234-235) only compares quoted figures; no archived raw feed re-checked offline against chain.",
+   "test_or_run": "monitoring/tests/test_feed_integrity.py (FeedIntegrity L43-87); monitoring/tests/test_decoder_conformance.py"
+  },
+  {
+   "sub": "C16b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/radar/chain.py",
+     "lines": "1-90",
+     "note": "append-only JSON lines each carrying the SHA-256 of the previous line, anchors, verify"
+    },
+    {
+     "path": "monitoring/tests/test_radar.py",
+     "lines": "51-109",
+     "note": "sealed record has every required field, sealing twice adds nothing, any edit is found, concurrent sealers"
+    }
+   ],
+   "why_not_higher": "No independent timestamping of sealed alerts and no recorded live alert compared with an independent source.",
+   "test_or_run": "monitoring/tests/test_radar.py::Seal (L51-109)"
+  },
+  {
+   "sub": "C16c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/tests/test_alert_latency.py",
+     "lines": "1-54",
+     "note": "seconds_from_trade_to_alert computed by phi_engine report.build and reused by radar record.build, known by subtraction"
+    },
+    {
+     "path": "research_notes/early-detection-2026-11-13/data/latency_run1.json",
+     "lines": "1",
+     "note": "recorded live runs with block-time truth (t_seen - t_exec)"
+    }
+   ],
+   "why_not_higher": "The recorded latency runs are summaries whose check (research_notes/early-detection-2026-11-13/verify.py L234-235) re-reads a quoted figure; no offline recomputation from archived raw frames and block timestamps.",
+   "test_or_run": "monitoring/tests/test_alert_latency.py::Latency (L38-54)"
+  },
+  {
+   "sub": "C16d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/livecollect/__main__.py",
+     "lines": "97-107, 267-269, 331, 515-516, 586-605",
+     "note": "state.json checkpoint with atomic replace, gaps.jsonl, heartbeats and uptime ratio"
+    },
+    {
+     "path": "scripts/livecollect_supervise.sh",
+     "lines": "2-11",
+     "note": "restart loop with restarts.log"
+    },
+    {
+     "path": "monitoring/tests/test_feed_integrity.py",
+     "lines": "53-62",
+     "note": "missed delta and page cap on the trade feed are reported as gaps"
+    }
+   ],
+   "why_not_higher": "Robustness is tested on fixtures; no archived long live run with restarts and gap accounting verified offline.",
+   "test_or_run": "monitoring/tests/test_feed_integrity.py::test_a_missed_delta_is_a_gap (L53), ::test_a_page_cap_on_the_trade_feed_is_a_gap_from_the_high_water_mark (L62); monitoring/tests/test_units.py::test_resume_from_checkpoint_without_gap_or_duplicate (L186)"
+  },
+  {
+   "sub": "C16e",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "monitoring/radar/evaluate.py",
+     "lines": "7-122",
+     "note": "later evaluation at 1h/6h/24h horizons from price history, never a future point, fees and resolution conventions"
+    }
+   ],
+   "why_not_higher": "Evaluation is tested on fixtures; no archived set of real alerts evaluated against resolutions with an offline recheck (PERFORMANCE_BENCHMARK says precision is undefined without labels).",
+   "test_or_run": "monitoring/tests/test_radar.py::Later (L121-236)"
+  },
+  {
+   "sub": "C17a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "integrations/forensic-intelligence/tests/test_coverage_dates.py",
+     "lines": "29-97",
+     "note": "first covered block and providers of coverage_report; published coverage_by_chain.csv and dated gap-matrix rows re-derived from their input files"
+    },
+    {
+     "path": "investigations/data-completion-20261123/results/data_gap_matrix.csv",
+     "lines": "1-3",
+     "note": "first/last timestamp and coverage per source"
+    }
+   ],
+   "why_not_higher": "No comparison of the documented coverage with an independent source; the raw logs behind data-completion are local_only.",
+   "test_or_run": "integrations/forensic-intelligence/tests/test_coverage_dates.py (FirstBlockAndProviders, PublishedCoverageTable)"
+  },
+  {
+   "sub": "C17b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "90-132",
+     "note": "cursor pagination to the end; complete=False when max_rows cuts; error when more rows are announced without a cursor; maker fills always requested"
+    },
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "226-257",
+     "note": "eth_getLogs range narrowed when the node refuses, nothing skipped"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/sources/code/col_10_api_rows.py",
+     "lines": "42-75",
+     "note": "benchmark collector uses the same pages() reader and records incomplete reads"
+    }
+   ],
+   "why_not_higher": "The backfill reader is tested on fixtures; the benchmark compares ledger results and API coverage, not the completeness of the paginated reads as such (3 transactions missed by the evaluated version's block window, defect D2).",
+   "test_or_run": "phi_forensics/tests/test_sources.py::test_a_list_is_followed_to_its_end (L58), ::test_a_cut_read_says_it_is_incomplete (L69), ::test_more_rows_without_a_cursor_is_an_error_not_an_end (L74), ::test_a_range_the_node_refuses_is_narrowed_and_nothing_is_skipped (L210)"
+  },
+  {
+   "sub": "C17c",
+   "tier": 4,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/ledger-benchmark-20261128/scripts/coverage.py",
+     "lines": "37-80",
+     "note": "share of on-chain outcome-token transactions (archived chain_rows transfer logs) that the activity API lists, recounted and compared with results/coverage.json and with the package's own counter"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/README.md",
+     "lines": "125-134",
+     "note": "172,645 of 172,765 (99.93 %) listed, 120 missing in 7 accounts, 117 counted by the package"
+    },
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "139-142",
+     "note": "CI runs recheck.py and coverage.py"
+    }
+   ],
+   "why_not_higher": "top tier",
+   "test_or_run": "investigations/ledger-benchmark-20261128/scripts/coverage.py (exit 1 when the recount differs from results/coverage.json), run in CI repository-integrity.yml L142",
+   "validation": "investigations/ledger-benchmark-20261128/sources/data/chain_rows/*.json.gz and api_rows/*.json.gz (+ results/redacted_inputs/), hashes in sources/data/MANIFEST.json and results/REDACTIONS.json, output results/coverage.json, re-checked offline by scripts/coverage.py (inputs hash-checked by scripts/recheck.py)"
+  },
+  {
+   "sub": "C17d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/scripts/ledger_build.py",
+     "lines": "24-41, 153-177",
+     "note": "USDC.e/pUSD/USDC collateral, V1/V2/V3 exchange addresses and per-version fee rules"
+    },
+    {
+     "path": "phi_forensics/sources.py",
+     "lines": "36-37",
+     "note": "Conditional Tokens and Protocol V2 PositionManager both read"
+    },
+    {
+     "path": "phi_forensics/data/protocol_contracts.json",
+     "lines": "1",
+     "note": "exchange generations v1, v2_2026, v3_protocol_v2"
+    }
+   ],
+   "why_not_higher": "The data-completion raw logs (sources/, ledger/) are local_only, so the cross-version ledger is not re-checkable offline from archived inputs.",
+   "test_or_run": "investigations/data-completion-20261123/tests/test_ledger.py::test_v1_fee_withheld_and_refunded_uses_actual_shares (L216)"
+  },
+  {
+   "sub": "C18a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "datasets/catalog.json",
+     "lines": "1",
+     "note": "700 tracked tables with format, bytes, sha256, column names, row counts"
+    },
+    {
+     "path": "datasets/WALLET_INDEX.md",
+     "lines": "18-30",
+     "note": "data dictionary of the wallet index: meaning and source of each column"
+    },
+    {
+     "path": "scripts/build_dataset_catalog.py",
+     "lines": "63-88",
+     "note": "columns and rows read from each table"
+    }
+   ],
+   "why_not_higher": "Column meanings are documented for the wallet index only; the catalogue lists names. Tier 4 (comparison with an independent source) does not fit a schema.",
+   "test_or_run": "scripts/test_dataset_catalog.py::test_entries_are_exact (L62), ::test_the_catalogue_of_this_checkout_is_up_to_date (L110)"
+  },
+  {
+   "sub": "C18b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "scripts/build_dataset_catalog.py",
+     "lines": "58-61, 96-104",
+     "note": "SHA-256 per table, --check fails on any difference"
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "102-105",
+     "note": "CI checks catalogue and wallet index"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/sources/data/MANIFEST.json",
+     "lines": "1",
+     "note": "size and SHA-256 of the 918 archived inputs"
+    }
+   ],
+   "why_not_higher": "Integrity metadata is checked against the repository itself, not against an independent source.",
+   "test_or_run": "scripts/test_dataset_catalog.py::test_check_passes_on_a_fresh_catalogue_and_fails_when_a_table_changes_or_appears (L85)"
+  },
+  {
+   "sub": "C18c",
+   "tier": 1,
+   "claimed": true,
+   "source_reviewed": false,
+   "evidence": [
+    {
+     "path": "LICENSE-CONTENT.md",
+     "lines": "5, 13",
+     "note": "CC BY-NC-ND 4.0 covers research narratives and figures; the excluded-material clause names 'datasets'"
+    },
+    {
+     "path": "CITATION.cff",
+     "lines": "26-28",
+     "note": "MIT and CC-BY-NC-ND-4.0"
+    }
+   ],
+   "why_not_higher": "No licence explicitly covers the published data tables: the content licence lists narratives and excludes datasets, and catalog.json carries no licence field."
+  },
+  {
+   "sub": "C18d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/data-completion-20261123/results/data_gap_matrix.csv",
+     "lines": "1-3",
+     "note": "expected/observed/missing records, coverage status per dataset"
+    },
+    {
+     "path": "datasets/WALLET_INDEX.md",
+     "lines": "32-41",
+     "note": "what the index is not: not a census, incomplete histories, empty means not measured"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/README.md",
+     "lines": "19-37",
+     "note": "closing audit lists unfavourable figures and a mislabelled row"
+    }
+   ],
+   "why_not_higher": "The gap matrix is tested for consistency with its inputs, whose raw sources are partly local_only; not compared with an independent source.",
+   "test_or_run": "integrations/forensic-intelligence/tests/test_coverage_dates.py::test_the_first_and_last_weeks_of_the_gap_matrix_are_the_earliest_and_latest_weeks_scanned (L91)"
+  },
+  {
+   "sub": "C18e",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/archive.py",
+     "lines": "178-242",
+     "note": "datasets() and query_dataset() over the catalogue, gzip CSV/JSONL, bounded scan"
+    },
+    {
+     "path": "datasets/WALLET_INDEX.md",
+     "lines": "30",
+     "note": "CLI query example"
+    }
+   ],
+   "why_not_higher": "Access is tested on fixtures; no comparison with an independent source applies.",
+   "test_or_run": "phi_forensics/tests/test_archive.py::test_query_dataset_* (L212-242); scripts/test_measure_footprint.py::test_a_lookup_reads_the_whole_published_index_and_finds_one_row (L74)"
+  },
+  {
+   "sub": "C19a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/ledger-benchmark-20261128/sources/PROTOCOL.lock",
+     "lines": "1",
+     "note": "989 frozen files with SHA-256, 2026-11-28 14:32:27 UTC"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/scripts/recheck.py",
+     "lines": "70-90",
+     "note": "every published frozen file checked against the lock"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/verify.py",
+     "lines": "68-74",
+     "note": "frozen files and post-freeze additions checked against study/PROTOCOL.lock"
+    }
+   ],
+   "why_not_higher": "The freeze time is asserted by the lock itself; no independent timestamp (commit before results, external anchor) proves the plan preceded the results.",
+   "test_or_run": "investigations/ledger-benchmark-20261128/scripts/recheck.py and research_notes/realtime-intelligence-2026-11-14/verify.py, both in CI repository-integrity.yml L126-142"
+  },
+  {
+   "sub": "C19b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/stats.py",
+     "lines": "74-131",
+     "note": "permutation test, bootstrap and cluster bootstrap intervals"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/study/code/tests_lib.py",
+     "lines": "203-224",
+     "note": "placebo null"
+    },
+    {
+     "path": "phi_forensics/compare.py",
+     "lines": "1-18",
+     "note": "circular-shift null for co-timing"
+    }
+   ],
+   "why_not_higher": "Checked against the repository's own frozen study, not against an independent implementation or source.",
+   "test_or_run": "phi_forensics/tests/test_stats.py (L71-120); phi_forensics/tests/test_stats_against_archives.py::test_cluster_bootstrap_agrees_with_the_frozen_interval (L32)"
+  },
+  {
+   "sub": "C19c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/stats.py",
+     "lines": "133-153",
+     "note": "Bonferroni, Holm, Benjamini-Hochberg"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/verify.py",
+     "lines": "114-118",
+     "note": "verdict recomputed with the corrected alpha over the comparisons on real data"
+    }
+   ],
+   "why_not_higher": "No independent check beyond known-value unit tests.",
+   "test_or_run": "phi_forensics/tests/test_stats.py::test_known_adjustments (L122), ::test_adjusted_values_never_fall_below_raw_ones_and_keep_the_order (L128)"
+  },
+  {
+   "sub": "C19d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/stats.py",
+     "lines": "188-205",
+     "note": "walk-forward splits with embargo"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/README.md",
+     "lines": "53-55",
+     "note": "held-out split by address hash fixed before the ledger was written; 5 exposed accounts scored apart"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/sources/code/split.py",
+     "lines": "1",
+     "note": "the split rule"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/study/code/ana_50_tests.py",
+     "lines": "4-23",
+     "note": "DISCOVERY vs VALIDATION populations"
+    }
+   ],
+   "why_not_higher": "The held-out run is archived and re-checked, but its leakage audits (exposure scans, five audit reports) are local_only and the truth's raw logs are local_only; the truth is by the same author.",
+   "test_or_run": "phi_forensics/tests/test_stats.py::test_walk_forward_never_trains_on_the_future (L156); investigations/ledger-benchmark-20261128/scripts/recheck.py (CI)"
+  },
+  {
+   "sub": "C19e",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/stats.py",
+     "lines": "167-186",
+     "note": "power of two proportions and minimum detectable effect"
+    },
+    {
+     "path": "EDGE_VERDICT.md",
+     "lines": "1",
+     "note": "standing verdict NO_EDGE_VALIDATED (negative result published)"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/README.md",
+     "lines": "19-37",
+     "note": "per-account bound, effective sample size, unfavourable figures reported"
+    }
+   ],
+   "why_not_higher": "Power functions are tested; the sensitivity statements are not compared with an independent source.",
+   "test_or_run": "phi_forensics/tests/test_stats.py::test_power_equals_alpha_without_an_effect_and_grows_with_the_sample (L145), ::test_minimum_detectable_effect_reaches_the_requested_power (L150); phi_forensics/tests/test_stats_against_archives.py::test_the_sample_could_not_exclude_a_moderate_excess (L42)"
+  },
+  {
+   "sub": "C20a",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/study/code/ana_50_tests.py",
+     "lines": "17-52",
+     "note": "negative-control population PUBLIC_PROCESS and placebo registered"
+    },
+    {
+     "path": "research_notes/realtime-intelligence-2026-11-14/study/code/tests_lib.py",
+     "lines": "203-224",
+     "note": "200 placebo classes"
+    },
+    {
+     "path": "research_notes/financial-cycle-negative-control-20261118/replay.py",
+     "lines": "1",
+     "note": "Railgun negative-control replay"
+    }
+   ],
+   "why_not_higher": "Controls are recomputed from the study's own derived files; no independent source.",
+   "test_or_run": "research_notes/financial-cycle-negative-control-20261118/tests/test_replay.py; research_notes/realtime-intelligence-2026-11-14/verify.py L118 (verdict with nc_p, CI)"
+  },
+  {
+   "sub": "C20b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "integrations/quantitative_engine/pass4.py",
+     "lines": "161-186",
+     "note": "precision and recall with Wilson intervals against price-move labels, random baseline"
+    },
+    {
+     "path": "integrations/quantitative_engine/score_trades.py",
+     "lines": "79-118",
+     "note": "precision of trade rules vs random and price-rule baselines, incomplete tapes excluded"
+    },
+    {
+     "path": "phi_forensics/stats.py",
+     "lines": "206-213",
+     "note": "precision_recall"
+    }
+   ],
+   "why_not_higher": "Precision is against price-move labels, not insider labels (research_notes/radar-asof-benchmark-2026-11-21/PERFORMANCE_BENCHMARK.md L54 says FP rate is undefined); test assertions cover counts and the metric function, not a recorded precision checked against an independent source.",
+   "test_or_run": "integrations/quantitative_engine/tests/test_engine.py::test_incomplete_tape_is_excluded_and_a_market_counts_once (L158); phi_forensics/tests/test_stats.py::test_precision_recall_with_empty_denominators (L175)"
+  },
+  {
+   "sub": "C20c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "phi_forensics/cluster.py",
+     "lines": "29-42",
+     "note": "unknown kind, service kinds and high fan-out addresses cannot carry a link"
+    },
+    {
+     "path": "phi_forensics/compare.py",
+     "lines": "1-18",
+     "note": "shared transactions (batches, two sides of a match) are NOT_A_LINK and leave the null input"
+    }
+   ],
+   "why_not_higher": "Rules are tested on fixtures; no archived real-data comparison of the rules' output with an independent source.",
+   "test_or_run": "phi_forensics/tests/test_cluster.py (L32-95); phi_forensics/tests/test_compare.py::test_unrelated_wallets_with_batched_redemptions_are_not_flagged (L133); phi_forensics/tests/test_funding.py (L143-247)"
+  },
+  {
+   "sub": "C20d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/ballon-dor-wallets/FINDINGS.md",
+     "lines": "39-43",
+     "note": "F-007 REFUTED: a simultaneous redemption is a batch of 2,711 accounts, not a link"
+    },
+    {
+     "path": "investigations/changenow-proof/FINDINGS.md",
+     "lines": "39-45",
+     "note": "F-007, F-008 REFUTED earlier link readings"
+    },
+    {
+     "path": "research_notes/kpmg-statistical-correction-2026-11-10/REPORT.md",
+     "lines": "1-12",
+     "note": "correction of an earlier statistical reading, original left unchanged"
+    }
+   ],
+   "why_not_higher": "The correction's test concerns the corrected statistics on fixtures; no correction re-checked offline against archived independent records was identified.",
+   "test_or_run": "research_notes/kpmg-statistical-correction-2026-11-10/test_verify.py (L25-52), CI repository-integrity.yml L118-121"
+  },
+  {
+   "sub": "C21a",
+   "tier": 4,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "investigations/ledger-benchmark-20261128/scripts/recheck.py",
+     "lines": "70-190",
+     "note": "checks frozen files against PROTOCOL.lock, checks held-out inputs, reruns the three frozen commands in a temp folder and compares six outputs byte for byte"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/sources/code/run_10_pnl_positions.py",
+     "lines": "35-59",
+     "note": "truth table (from Polygon logs) pinned by SHA-256, inputs checked against the manifest"
+    },
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "139-142",
+     "note": "CI runs the recheck"
+    }
+   ],
+   "why_not_higher": "top tier",
+   "test_or_run": "investigations/ledger-benchmark-20261128/scripts/recheck.py (REPRODUCED/NOT_REPRODUCED, exit code), run in CI",
+   "validation": "investigations/ledger-benchmark-20261128/sources/data/ (inputs of 108 held-out accounts, MANIFEST.json), results/redacted_inputs/ + results/REDACTIONS.json, sources/derived/test/ (outputs), sources/PROTOCOL.lock, truth investigations/data-completion-20261123/results/wallet_position_summary.csv.gz; script scripts/recheck.py"
+  },
+  {
+   "sub": "C21b",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": "requirements/build.txt",
+     "lines": "1-5",
+     "note": "hashed exact pins"
+    },
+    {
+     "path": "pyproject.toml",
+     "lines": "2, 24",
+     "note": "pinned build backend, no runtime dependency"
+    },
+    {
+     "path": "scripts/check_pins.py",
+     "lines": "25-86",
+     "note": "actions by SHA, requirements with exact pins and hashes, base image by digest"
+    }
+   ],
+   "why_not_higher": "Tier 4 (independent-source comparison) does not apply to pins; the research verify scripts rely on whatever Python CI provides (version pinned in workflows, standard library only).",
+   "test_or_run": "scripts/test_check_pins.py::test_the_repository_is_pinned (L55) and regressions (L17-58), CI phi-forensics.yml L78-81"
+  },
+  {
+   "sub": "C21c",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "24-171",
+     "note": "every offline verify and test on push/PR, then git diff --exit-code"
+    },
+    {
+     "path": ".github/workflows/phi-forensics.yml",
+     "lines": "65-127",
+     "note": "toolkit tests on 3.11-3.13, pins, coverage >= 98 %, catalogue, install"
+    },
+    {
+     "path": "scripts/run_all_checks.py",
+     "lines": "1-63",
+     "note": "local runner reads the workflow steps"
+    }
+   ],
+   "why_not_higher": "No recorded CI run is archived in the repository.",
+   "test_or_run": "scripts/test_run_all_checks.py; the workflow steps themselves"
+  },
+  {
+   "sub": "C21d",
+   "tier": 3,
+   "claimed": true,
+   "source_reviewed": true,
+   "evidence": [
+    {
+     "path": ".github/workflows/repository-integrity.yml",
+     "lines": "19-24, 139-142, 170-171",
+     "note": "fresh checkout, offline rechecks, tracked artefacts must stay unchanged"
+    },
+    {
+     "path": "investigations/ledger-benchmark-20261128/README.md",
+     "lines": "93-103",
+     "note": "how to reproduce from a clone; reproduced on 3.11, 3.12, 3.14"
+    },
+    {
+     "path": "scripts/test_phi_forensics_install.py",
+     "lines": "1-5",
+     "note": "wheel built and installed in a fresh venv, used outside the checkout"
+    }
+   ],
+   "why_not_higher": "The fresh-clone reproduction is documented and run by CI, but no record of a fresh-clone run (timing, outputs) is archived.",
+   "test_or_run": "scripts/test_phi_forensics_install.py (CI phi-forensics.yml L127); investigations/ledger-benchmark-20261128/scripts/recheck.py on the CI checkout"
+  }
+ ],
+ "not_read": "Did not read: the full analysis plans (ledger benchmark sources/analysis_plan.md, realtime study/analysis_plan.md), PATTERN_RESEARCH.md, EDGE_VERDICT.md beyond the map, edge_research/, phi_engine/ and phi_monitor/ source beyond tests, radar/record.py, the bodies of most verify.py scripts, investigations/polysentinel*, datasets/backup/, deploy/. Nothing was executed.",
+ "doubts": [
+  "C21a: 4 could be 3. The truth is by the same author and its raw Polygon logs are local_only in data-completion-20261123; only the derived summary and the held-out transfer logs are archived.",
+  "C17c: 4 could be 3. coverage.py is an equality check against its own published output, and the chain_rows were collected by the same project (a second node was not used, MASTER_REPORT L132).",
+  "C17b: 3 could be 4 through the benchmark's coverage measure of the archived activity backfill against chain logs.",
+  "C19d: 3 could be 4 through the archived held-out ledger benchmark; held back because the leakage audits are local_only.",
+  "C18c: 1 could be 2 if CC BY-NC-ND is read as covering the tables in investigations/; the 'datasets' exclusion makes it ambiguous.",
+  "C16c: 3 could be 4 if the recorded latency runs (early-detection data/latency_run*.json with block-time truth) are accepted without an offline recomputation.",
+  "C20b: 3 could be 2. The measured precision is against price-move labels, which the repo itself says are not insider labels.",
+  "C21c / C21d: CI and fresh-checkout reproduction are real, but nothing archives a CI run; 2 is arguable for C21d."
+ ],
+ "result_file": "~/.cache/phi-work/mission-20261127/self/scores/head-3/result.json"
+}

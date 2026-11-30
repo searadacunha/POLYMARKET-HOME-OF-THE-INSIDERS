@@ -581,5 +581,12 @@
       "data/chain_deltas/0xff691d38246d63bd8cb08cf936618d5b7ac175c4.json.gz"
     ],
     "local_only_reason": "inputs of the development accounts that the run on the held-out accounts does not read, which the frozen collectors can collect again; held-out API rows that carry a display name (published with that field emptied under results/redacted_inputs/); development copies of published tables; audit working files that quote local paths"
+  },
+  "capability-matrix-20261127": {
+    "local_only": [
+      "registre/refus_garde.jsonl",
+      "audit/"
+    ],
+    "local_only_reason": "the guard's log of refused commands, which quotes local commands and paths; no audit file exists for this study"
   }
 }

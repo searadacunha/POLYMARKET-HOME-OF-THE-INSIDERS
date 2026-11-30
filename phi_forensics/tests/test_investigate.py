@@ -198,16 +198,47 @@ def bought(timestamp, condition=C1, hash_number=1):
 
 class WhatTheAnswerSays(unittest.TestCase):
     def test_a_silent_wallet_says_where_the_chain_reading_stopped(self):
-        # Last row 100 days before the clock: the window ends 400 000 blocks after it, at block 1 400 000, far from the head.
+        # Default transfer_end is "activity": last row 100 days before the clock, the window
+        # ends 400 000 blocks after it, at block 1 400 000, far from the head.
         old = Stub([bought(1_790_000_000 - 100 * 86400)])
         book = investigate.wallet_ledger(old, W, exact=True, block_at=lambda timestamp: 1_000_000)
         said = [limit for limit in book["limits"] if "silent for more than 30 days" in limit]
         self.assertEqual(len(said), 1)
         self.assertIn("up to block 1400000,", said[0])
-        self.assertEqual(book["markets"][0]["flags"], [ledger.UNCONFIRMED])   # no transfer was found for its only row: API amounts, and it is said
+        self.assertEqual(book["markets"][0]["flags"], [ledger.UNCONFIRMED])   # no transfer was found for its only row
         recent = Stub([bought(1_790_000_000 - 1000)])   # read to the head: nothing to say
         book = investigate.wallet_ledger(recent, W, exact=True, block_at=lambda timestamp: 89_999_000)
         self.assertEqual([limit for limit in book["limits"] if "silent" in limit], [])
+
+    def test_transfer_end_head_reads_a_silent_wallet_to_the_head(self):
+        # Last API row 100 days before the clock. exact_window would stop at block 1_400_000;
+        # transfer_end="head" reads transfers to the head, because absence of trades is
+        # not absence of token transfers.
+        old = Stub([bought(1_790_000_000 - 100 * 86400)], head=2_000_000)
+        asked = []
+        real = old.position_transfers
+        def tracking(wallet, direction, first, last):
+            asked.append(last)
+            return real(wallet, direction, first, last)
+        old.position_transfers = tracking
+        book = investigate.wallet_ledger(old, W, exact=True, block_at=lambda timestamp: 1_000_000, transfer_end="head")
+        self.assertTrue(asked and all(last == 2_000_000 for last in asked))
+        self.assertEqual([limit for limit in book["limits"] if "silent for more than 30 days" in limit], [])
+        self.assertEqual(book["markets"][0]["flags"], [ledger.UNCONFIRMED])
+
+    def test_transfer_end_head_includes_transfers_after_the_activity_quiet_cut(self):
+        # Synthetic fixture, not a scored account: last API row at block 1_000_000,
+        # a position token leaves at 1_500_000, past the +400_000 activity cut.
+        when = 1_790_000_000 - 100 * 86400
+        later = {"tx": tx(9), "ts": when + 1_000_000, "block": 1_500_000, "direction": "out",
+                 "token_id": "91", "amount_raw": 12_000_000}
+        stub = Stub([bought(when)], logs=[later], head=2_000_000)
+        default = investigate.wallet_ledger(stub, W, exact=True, block_at=lambda timestamp: 1_000_000)
+        self.assertEqual(stub.tokens_asked, [])  # default activity cut at 1_400_000 misses the later transfer
+        stub.tokens_asked = []
+        book = investigate.wallet_ledger(stub, W, exact=True, block_at=lambda timestamp: 1_000_000, transfer_end="head")
+        self.assertEqual(stub.tokens_asked, [["91"]])
+        self.assertEqual([limit for limit in book["limits"] if "400,000 blocks after its last" in limit], [])
 
     def test_a_market_id_the_catalogue_refuses_does_not_stop_the_ledger(self):
         short = "0x" + "ab" * 31   # 31 bytes: ids of this length exist on the third exchange generation

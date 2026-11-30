@@ -1,0 +1,548 @@
+{
+ "accounts": 108,
+ "accounts_reconciled": 108,
+ "against_the_on_chain_ledger": {
+  "ledger_result_vs_cash_plus_inventory_value": {
+   "compared": 107,
+   "differ": {
+    "accounts": 5,
+    "largest": "0xafd88b3ed0b84ea01c5d388e37a80972acf824e7",
+    "max_abs": "74.419822",
+    "median_abs": "8.837500",
+    "p90_abs": "74.419822"
+   },
+   "within_one_cent": 102
+  },
+  "non_trading_net": {
+   "compared": 108,
+   "differ": {
+    "accounts": 1,
+    "largest": "0xe725c9416196433a6c245e915dafcccfcf20cf6c",
+    "max_abs": "10.000000",
+    "median_abs": "10.000000",
+    "p90_abs": "10.000000"
+   },
+   "within_one_cent": 107
+  },
+  "observed_balance_vs_its_implied_balance": {
+   "compared": 108,
+   "differ": null,
+   "within_one_cent": 108
+  },
+  "trading_cash": {
+   "compared": 108,
+   "differ": null,
+   "within_one_cent": 108
+  },
+  "truth_collateral_reconciled": {
+   "PASS": 108
+  }
+ },
+ "cash_identity": {
+  "accounts_that_do_not": [
+   "0xe725c9416196433a6c245e915dafcccfcf20cf6c"
+  ],
+  "closes": 107,
+  "does_not_close": 1,
+  "residual_of_those_that_do_not": {
+   "accounts": 1,
+   "largest": "0xe725c9416196433a6c245e915dafcccfcf20cf6c",
+   "max_abs": "10.000000",
+   "median_abs": "10.000000",
+   "p90_abs": "10.000000"
+  }
+ },
+ "explanations": {
+  "0x028a428565e3d297bb943004fad1845c824cd050": [
+   {
+    "amount": -4244354,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "8 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x0d914bcf0d2e187d7a5ff7f049b855b054fad429": [
+   {
+    "amount": 1376200,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 1.376200"
+    ]
+   }
+  ],
+  "0x2139eb851318034fd888a532208dc18ca61ca386": [
+   {
+    "amount": 141395300,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 85.872600",
+     "TAKER_REBATE: 55.522700"
+    ]
+   },
+   {
+    "amount": -20728315,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "62 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x3b93ec8806feef21e35619d48fb5bca43d90593d": [
+   {
+    "amount": -81636,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "8 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x3c9b37e4b02db7004761b15ff6510b48a9c2ad6c": [
+   {
+    "amount": 1687400,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 1.687400"
+    ]
+   }
+  ],
+  "0x4437f414b8c6002f3d565f9efc8fba54bafe0f73": [
+   {
+    "amount": 78153000,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 78.153000"
+    ]
+   }
+  ],
+  "0x443b9195789fcaec54060b6c3e06cf0a6a91f08e": [
+   {
+    "amount": 19524700,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 19.524700"
+    ]
+   }
+  ],
+  "0x58e34789689427fc79eb83890681c8b7d70b6efd": [
+   {
+    "amount": 3672300,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 3.672300"
+    ]
+   },
+   {
+    "amount": -514527,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "10 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x671e25dff0f297183c4e31aadd70ed422cd2c65c": [
+   {
+    "amount": 324100,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "YIELD: 0.324100"
+    ]
+   }
+  ],
+  "0x7272f7097c481312fc0e88574918de6df3775d6d": [
+   {
+    "amount": 87317000,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 87.317000"
+    ]
+   },
+   {
+    "amount": -40185940,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "32 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x796ba524965c8a1976b272f7a46d8182130c597a": [
+   {
+    "amount": 193138900,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 21.209900",
+     "REWARD: 3.291200",
+     "TAKER_REBATE: 168.637800"
+    ]
+   }
+  ],
+  "0x7dd600d10cfbd579516cf4cb700210a9f000258c": [
+   {
+    "amount": -374586,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "6 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x7eea403d1b6a4a7869d5388eb98d5cb1a4e966f2": [
+   {
+    "amount": 1676100,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 1.676100"
+    ]
+   }
+  ],
+  "0x828fe01c95e49c8babf173941bc5869ca7a918b4": [
+   {
+    "amount": 6054600,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 6.054600"
+    ]
+   }
+  ],
+  "0x8491a9acf52441b7542d34d93bb35d2a940d9260": [
+   {
+    "amount": 35488600,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 35.488600"
+    ]
+   },
+   {
+    "amount": 518491486,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "8 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x851fdc29a41ea75e337b5595e711e4c924ddcf5e": [
+   {
+    "amount": 93157600,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 93.157600"
+    ]
+   }
+  ],
+  "0x8c709f8be43dcea514fb4c1f67a87389852349d4": [
+   {
+    "amount": 1037700,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 1.037700"
+    ]
+   },
+   {
+    "amount": -2590025,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "6 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0x9fed84d86211d077277426db9831d74756531d1b": [
+   {
+    "amount": -237928,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "134 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0xa546b0915a9d5e5fd2862d8bec8865c5544e0923": [
+   {
+    "amount": 164300,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "YIELD: 0.164300"
+    ]
+   }
+  ],
+  "0xadd9ab62b2c22151c661b99821cbb7433df98df9": [
+   {
+    "amount": 119925300,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 15.633800",
+     "REWARD: 104.291500"
+    ]
+   },
+   {
+    "amount": -2440054,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "82 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0xafd88b3ed0b84ea01c5d388e37a80972acf824e7": [
+   {
+    "amount": -26949,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "10 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   },
+   {
+    "amount": -74420000,
+    "identity": "result",
+    "part": "holdings_difference",
+    "shown_by": [
+     "the ledger states: this wallet has been silent for more than 30 days: the chain was read up to block 86502547, 400,000 blocks after its last listed row; outcome tokens it moved later without a row in the API are not in this result",
+     "the ledger states: an open position is valued at a mark, which is not a price at which its size could be sold"
+    ]
+   }
+  ],
+  "0xb37e5e6c2050ac92616eb042ebe293e404cbabbf": [
+   {
+    "amount": -537155,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "2 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0xbcc4c697ca19b04b9546ec2957624edf9c30b443": [
+   {
+    "amount": 5447600,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "YIELD: 5.447600"
+    ]
+   }
+  ],
+  "0xc1a13065545fc3a60cb3c9388a990de4ef0c2c46": [
+   {
+    "amount": 1283200,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 1.283200"
+    ]
+   }
+  ],
+  "0xc3e01a5082c1be59fc699ff3d11595a611de6d0d": [
+   {
+    "amount": -4014455,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "6 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0xc86027e5d9df5a9b05e2b4cef3e96f02b95bb894": [
+   {
+    "amount": 4378200,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 4.378200"
+    ]
+   }
+  ],
+  "0xd3206428bd07df4efd75ad72fad72f92ccaaf000": [
+   {
+    "amount": 1369800,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 1.369800"
+    ]
+   }
+  ],
+  "0xdb0b0f016bc276017dfad92ad55db095a8448489": [
+   {
+    "amount": 4079500,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 4.079500"
+    ]
+   }
+  ],
+  "0xe227610a1514a16c2d450094c8033c41b551e9d0": [
+   {
+    "amount": -150502,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "12 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0xe725c9416196433a6c245e915dafcccfcf20cf6c": [
+   {
+    "amount": -10000000,
+    "identity": "cash",
+    "part": "non_funding_collateral_the_ledger_does_not_book",
+    "shown_by": [
+     "2 transactions moved collateral with trading contracts without an activity row: kept out of funding, booked by the ledger only when they move outcome tokens",
+     "the ledger states: this wallet has been silent for more than 30 days: the chain was read up to block 86443634, 400,000 blocks after its last listed row; outcome tokens it moved later without a row in the API are not in this result",
+     "the ledger states: an open position is valued at a mark, which is not a price at which its size could be sold"
+    ]
+   },
+   {
+    "amount": -10000000,
+    "identity": "result",
+    "part": "cash_residual",
+    "shown_by": [
+     "the cash residual above"
+    ]
+   }
+  ],
+  "0xf35bb28e32d170c42a93ee9481115ae432d78043": [
+   {
+    "amount": 7615000,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 6.843100",
+     "REWARD: 0.140600",
+     "YIELD: 0.631300"
+    ]
+   },
+   {
+    "amount": -18281037,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "18 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0xf59a7b728ef297cc4f4551c815ce0448dac8e6bb": [
+   {
+    "amount": 29405000,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 29.405000"
+    ]
+   },
+   {
+    "amount": -751914,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "6 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   }
+  ],
+  "0xf9f32a7526428be9663e6a9d6cf1902724f20498": [
+   {
+    "amount": 2661700,
+    "identity": "result",
+    "part": "other_income",
+    "shown_by": [
+     "MAKER_REBATE: 2.661700"
+    ]
+   }
+  ],
+  "0xfca218f9a7f14260ad7eebed5276b24ff998e2a0": [
+   {
+    "amount": -58337,
+    "identity": "result",
+    "part": "pass_through_net",
+    "shown_by": [
+     "4 collateral legs of transactions that received from and paid outside addresses at once"
+    ]
+   },
+   {
+    "amount": 1618,
+    "identity": "result",
+    "part": "holdings_difference",
+    "shown_by": [
+     "the ledger states: this wallet has been silent for more than 30 days: the chain was read up to block 87661424, 400,000 blocks after its last listed row; outcome tokens it moved later without a row in the API are not in this result",
+     "the ledger states: an open position is valued at a mark, which is not a price at which its size could be sold"
+    ]
+   }
+  ]
+ },
+ "failures": {},
+ "ledger_incomplete": 0,
+ "result_identity": {
+  "accounts_that_do_not": [
+   "0x028a428565e3d297bb943004fad1845c824cd050",
+   "0x0d914bcf0d2e187d7a5ff7f049b855b054fad429",
+   "0x2139eb851318034fd888a532208dc18ca61ca386",
+   "0x3b93ec8806feef21e35619d48fb5bca43d90593d",
+   "0x3c9b37e4b02db7004761b15ff6510b48a9c2ad6c",
+   "0x4437f414b8c6002f3d565f9efc8fba54bafe0f73",
+   "0x443b9195789fcaec54060b6c3e06cf0a6a91f08e",
+   "0x58e34789689427fc79eb83890681c8b7d70b6efd",
+   "0x671e25dff0f297183c4e31aadd70ed422cd2c65c",
+   "0x7272f7097c481312fc0e88574918de6df3775d6d",
+   "0x796ba524965c8a1976b272f7a46d8182130c597a",
+   "0x7dd600d10cfbd579516cf4cb700210a9f000258c",
+   "0x7eea403d1b6a4a7869d5388eb98d5cb1a4e966f2",
+   "0x828fe01c95e49c8babf173941bc5869ca7a918b4",
+   "0x8491a9acf52441b7542d34d93bb35d2a940d9260",
+   "0x851fdc29a41ea75e337b5595e711e4c924ddcf5e",
+   "0x8c709f8be43dcea514fb4c1f67a87389852349d4",
+   "0x9fed84d86211d077277426db9831d74756531d1b",
+   "0xa546b0915a9d5e5fd2862d8bec8865c5544e0923",
+   "0xadd9ab62b2c22151c661b99821cbb7433df98df9",
+   "0xafd88b3ed0b84ea01c5d388e37a80972acf824e7",
+   "0xb37e5e6c2050ac92616eb042ebe293e404cbabbf",
+   "0xbcc4c697ca19b04b9546ec2957624edf9c30b443",
+   "0xc1a13065545fc3a60cb3c9388a990de4ef0c2c46",
+   "0xc3e01a5082c1be59fc699ff3d11595a611de6d0d",
+   "0xc86027e5d9df5a9b05e2b4cef3e96f02b95bb894",
+   "0xd3206428bd07df4efd75ad72fad72f92ccaaf000",
+   "0xdb0b0f016bc276017dfad92ad55db095a8448489",
+   "0xe227610a1514a16c2d450094c8033c41b551e9d0",
+   "0xe725c9416196433a6c245e915dafcccfcf20cf6c",
+   "0xf35bb28e32d170c42a93ee9481115ae432d78043",
+   "0xf59a7b728ef297cc4f4551c815ce0448dac8e6bb",
+   "0xf9f32a7526428be9663e6a9d6cf1902724f20498",
+   "0xfca218f9a7f14260ad7eebed5276b24ff998e2a0"
+  ],
+  "closes": 73,
+  "difference_of_those_that_do_not": {
+   "accounts": 34,
+   "largest": "0x8491a9acf52441b7542d34d93bb35d2a940d9260",
+   "max_abs": "553.980086",
+   "median_abs": "4.079500",
+   "p90_abs": "117.485246"
+  },
+  "does_not_close": 34,
+  "evaluated": 107,
+  "not_evaluated_value_held_unknown": 1,
+  "of_which_other_income_and_pass_through_net_only": 32
+ },
+ "tolerance": "0.010000"
+}
