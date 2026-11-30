@@ -39,4 +39,4 @@ Une seule collecte : la semaine ISO 2026-W47, après sa clôture, avec le collec
 
 ## Langues et licences
 
-Les pages demandées par le propriétaire sont en français. Le code et les JSON de contrôle sont en anglais. Aucun jeu de données tiers n'a été recopié. Le texte des papiers n'est pas redéposé. Les README concurrents ont été lus via l'API GitHub et laissés hors du dépôt.
+Les pages demandées par le propriétaire sont en français. Le code et les JSON de contrôle sont en anglais. Le texte des papiers n'est pas redéposé. Les README concurrents ont été lus via l'API GitHub et laissés hors du dépôt. Des entrées d'API et une liste d'adresses tierce sont toutefois archivées dans cette note comme preuve de ce qui a été lu ; les restrictions de redistribution sont dans `SCOPE_AND_RIGHTS.md`. Cette phrase remplace l'affirmation trop large « aucun jeu de données tiers n'a été recopié ».

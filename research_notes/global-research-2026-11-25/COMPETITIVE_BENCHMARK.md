@@ -1,5 +1,7 @@
 # Benchmark
 
+Cette grille à 100 points, et les scores du 25 novembre 2026 (80 puis 90 pour ce dépôt), sont historiques et exploratoires. Ils sont distincts de l'étude figée à 28 catégories ouverte plus tard et n'en remplacent ni les poids, ni les snapshots, ni le head publié 5/8/12/3.
+
 La grille est dans `data/scorecard.json`. Le barème est fixe : 100 points, les mêmes items pour chaque dépôt. `yes` donne le poids, `no` donne zéro, `na` signifie que le fichier n'a pas été lu. Un `na` sort du dénominateur normalisé et ne donne rien au score brut. Un dépôt n'est classé que si au moins 75 % du poids a été lu. La grille ne donne pas de point à un détecteur parce qu'il annonce un profit.
 
 Les items et les preuves sont en anglais dans le JSON, parce que les tests les comparent caractère par caractère. Ce texte est la lecture.

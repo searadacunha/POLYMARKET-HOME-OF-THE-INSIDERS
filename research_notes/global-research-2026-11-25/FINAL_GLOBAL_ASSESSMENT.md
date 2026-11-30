@@ -2,6 +2,8 @@
 
 Date : 25 novembre 2026. Deux passes sur la même branche. Commit de départ : `9c279334a5dd77ef5fc30c9c2333c9f43aac5a5a`. Verdict prédictif : `NO_EDGE_VALIDATED`, inchangé. Aucun chiffre déjà accepté n'a été réécrit.
 
+Les scores de cette note (grille à 100 points, 80 puis 90) sont ceux du 25 novembre 2026. Ils sont historiques et exploratoires. Ils sont distincts de l'étude figée à 28 catégories ouverte plus tard (snapshots baseline / final / head ; head publié 5/8/12/3). Cette note ne remplace pas cette étude et n'en modifie aucun verdict. Le détail des droits sur les entrées archivées est dans `SCOPE_AND_RIGHTS.md`.
+
 ## Comptes
 
 | Objet | Nombre |
@@ -19,7 +21,7 @@ Date : 25 novembre 2026. Deux passes sur la même branche. Commit de départ : `
 | Semaine de financement collectée | 1, 2026-W47 |
 | Bandes du contrôle de cellule complètes | 45 sur 45, dont 44 avec un autre acheteur |
 | Méthodes codées et testées dans la note | 7 |
-| Hypothèses réfutées dans le périmètre testé | 6 |
+| Hypothèses réfutées dans le périmètre testé | 5 |
 | Chiffres acceptés corrigés | 0 |
 | Points de grille avant / après | 80 / 90 |
 
@@ -53,7 +55,7 @@ Les dix points sont W47, le contrôle de cellule, le ledger réel (y compris un 
 
 ## Troisième passe
 
-Le fichier `flows.csv` du 6 novembre contient 118 dépôts et retraits des cinq comptes, contreparties non vides. Deux retraits vont à la même adresse Bybit `0x93b7e169…`, pour 42 216,196194 USDC au total du fichier, pas seulement la fenêtre du 13 juin. Confiance : fortement soutenu pour un crédit au même compte d'échange, indéterminé pour une personne unique. Quatre des cinq reçoivent des dépôts de services déjà nommés (`0xf0fc40a6…`, `0x1929347e…`). Trois reçoivent ou envoient vers `0xf70da978…`, la même adresse que vsbtc marque comme financeur de service de 6 409 destinataires. L'adresse est la même : confirmé. Un client unique : réfuté par ce fan-out. Aucune de ces contreparties n'est un bénéficiaire f2020. Le reçu Polygon d'un hash du fichier n'a pas été relu : publicnode a répondu 403, et un autre point d'accès a renvoyé un reçu vide. Le graphe repose donc sur le fichier archivé.
+Le fichier `flows.csv` du 6 novembre contient 118 dépôts et retraits des cinq comptes, contreparties non vides. Deux retraits vont à la même adresse Bybit `0x93b7e169…`, pour 42 216,196194 USDC au total du fichier, pas seulement la fenêtre du 13 juin. Confiance : fortement soutenu pour un crédit au même compte d'échange, indéterminé pour une personne unique. Quatre des cinq reçoivent des dépôts de services déjà nommés (`0xf0fc40a6…`, `0x1929347e…`). Trois reçoivent ou envoient vers `0xf70da978…`, la même adresse que vsbtc marque comme financeur de service de 6 409 destinataires. L'adresse est la même : confirmé. Ce fan-out d'une adresse de service partagée étaye une classification de service et affaiblit l'attribution à un client nommé ; il n'établit pas une propriété bénéficiaire commune des comptes concernés, et ne la réfute pas. Aucune de ces contreparties n'est un bénéficiaire f2020. Le reçu Polygon d'un hash du fichier n'a pas été relu : publicnode a répondu 403, et un autre point d'accès a renvoyé un reçu vide. Le graphe repose donc sur le fichier archivé.
 
 OrcaLayer s'arrête sans `ORCALAYER_API_KEY`. Les 8 tests de score de rwondo passent. Ils entraînent le modèle sur des tirages du test, pas sur nos alertes. Le PnL de suiveur sous 0,85 n'existe dans pselamy que comme une phrase de `scorer.py`. Il n'y a pas de tableau à recalculer.
 
