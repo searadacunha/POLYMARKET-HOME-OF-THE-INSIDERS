@@ -8,8 +8,8 @@ refuted are not listed. Each entry quotes the original claim and the correction,
 archive), the levels of the cited findings, the order of the dates, and the state of the place where the claim was
 made.
 
-24 corrections. At the place of the original claim: 8 replaced by the corrected text, 3 kept with the correction
-beside it, 13 still stating the old claim without the correction.
+24 corrections. At the place of the original claim: 7 replaced by the corrected text, 3 kept with the correction
+beside it, 14 still stating the old claim without the correction.
 
 | Id | Kind | Claim | Claimed | Corrected | Original place |
 | --- | --- | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ beside it, 13 still stating the old claim without the correction.
 | [C-019](#c-019) | statistical error | Ballon d'Or flow trace: one-sided p quoted for a two-sided comparison | 2026-11-02, commit `b3e8758` | 2026-11-13, commit `0d63de7` | **not marked** |
 | [C-020](#c-020) | overstatement | Ballon d'Or long-form post: ranking said to be recovered and never edited | 2026-11-07, commit `e9364c2` | 2026-11-10, commit `4bb7402` | replaced |
 | [C-021](#c-021) | false positive of a detector | compare_traders: buys in one transaction counted as co-timing | 2026-11-27, commit `cabeade` | 2026-11-29, commit `37a1bf1` | replaced |
-| [C-022](#c-022) | overstatement | Ledger benchmark: the truth called an independent ledger | 2026-11-28, commit `128edb4` | 2026-11-29, commit `ecbc685` | replaced |
+| [C-022](#c-022) | overstatement | Ledger benchmark: the truth called an independent ledger | 2026-11-28, commit `128edb4` | 2026-11-29, commit `ecbc685` | **not marked** |
 | [C-023](#c-023) | overstatement | Ledger benchmark: every wrong figure said to sit in the predicted accounts | 2026-11-28, commit `128edb4` | 2026-11-29, commit `ecbc685` | replaced |
 | [C-024](#c-024) | wrong figure | Ledger benchmark: mislabelled variant row in the frozen results | 2026-11-28, commit `128edb4` | 2026-11-29, commit `ecbc685` | **not marked** |
 
@@ -552,11 +552,13 @@ Corrected on 2026-11-29 in
 A ledger rebuilt from Polygon logs by the same author with separate code, which the frozen plan already said was not
 independent.
 
-Original place: the sentence is gone from
-[`investigations/ledger-benchmark-20261128/README.md`](../investigations/ledger-benchmark-20261128/README.md), which
-now reads:
+Original place: the sentence still stands in
+[`investigations/ledger-benchmark-20261128/README.md`](../investigations/ledger-benchmark-20261128/README.md) without
+the correction, an open item.
 
-> so it is not an independent truth
+On 2026-11-30 the investigation README was restored to origin/main under the owner's rule that existing READMEs may
+only receive spelling or grammar fixes. The published README therefore again states the original claim. The correction
+remains in the closing audit and in HOWTO_RECHECK.md.
 
 ## C-023
 
@@ -606,4 +608,5 @@ Original place: the sentence still stands in
 [`investigations/ledger-benchmark-20261128/sources/results.md`](../investigations/ledger-benchmark-20261128/sources/results.md)
 without the correction, an open item. The file is frozen and is not rewritten.
 
-The investigation's README and closing audit carry the correction.
+The frozen results are not rewritten. The closing audit and HOWTO_RECHECK.md carry the correction. The investigation
+README was restored to origin/main on 2026-11-30 under the owner's README rule.

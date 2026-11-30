@@ -30,6 +30,8 @@ read-only toolkit: nothing here is a trading system, and no result below is a cl
 
 ## Repeat everything offline
 
+How to read the ledger re-check, including what the run can and cannot exclude: [HOWTO_RECHECK.md](../investigations/ledger-benchmark-20261128/HOWTO_RECHECK.md).
+
 ```
 python3 -I investigations/ledger-benchmark-20261128/scripts/recheck.py
 python3 -I investigations/ledger-benchmark-20261128/scripts/coverage.py

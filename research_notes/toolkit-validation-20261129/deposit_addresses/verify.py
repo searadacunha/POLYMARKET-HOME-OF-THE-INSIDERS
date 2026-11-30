@@ -174,10 +174,11 @@ def benchmark_cases():
 def table_addr(address):
     """Spelling used in the frozen comparison table: every address is lowercased.
 
-    `classify` now preserves Base58 case in its API. The published table is left
-    unchanged so this offline recheck stays a byte-identical rebuild of kinds
-    and counts; only typography of destinations, gas payers and named addresses
-    in the rule would otherwise change.
+    This is typography of the published archive only. Live identity joins in
+    `classify` / `fan_in` use `identity` and require exact Base58 keys; this
+    helper is not a join and is not a case-insensitive fallback. The frozen
+    `comparison.csv` is not rewritten: kinds and counts stay a byte-identical
+    rebuild. A reader of the table cannot recover original Base58 case.
     """
     return address.lower() if address else address
 
