@@ -62,6 +62,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(500, {'error': f'{type(e).__name__}: {e}'})
 def main():
     db.con()
+    # runs cut by a restart: mark them, missions resume from their per-step checkpoints
+    db.q("UPDATE module_runs SET status='INTERRUPTED', finished_utc=? WHERE status='RUNNING'", [db.now_utc()])
     srv = ThreadingHTTPServer((CFG['listen']['host'], int(CFG['listen']['port'])), H)
     def stop(*a):
         threading.Thread(target=srv.shutdown, daemon=True).start()

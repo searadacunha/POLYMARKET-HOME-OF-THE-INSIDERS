@@ -3,7 +3,7 @@ import json, time, gzip, random, threading, urllib.request, urllib.error, urllib
 from .config import CFG
 _LAST = {'t': 0.0}; _L = threading.Lock()
 STATS = {'calls': 0, 'errors': 0, 'retries': 0}
-ALLOWED_HOSTS = {'gamma-api.polymarket.com', 'data-api.polymarket.com', 'clob.polymarket.com', 'polygon-bor-rpc.publicnode.com',
+ALLOWED_HOSTS = {'gamma-api.polymarket.com', 'data-api.polymarket.com', 'clob.polymarket.com', 'polygon-bor-rpc.publicnode.com', 'polygon.gateway.tenderly.co',
                  'news.google.com', 'export.arxiv.org', 'api.github.com', 'hn.algolia.com', 'docs.polymarket.com'}
 class HttpError(Exception):
     def __init__(self, code, msg): super().__init__(f'HTTP {code}: {msg}'); self.code = code
