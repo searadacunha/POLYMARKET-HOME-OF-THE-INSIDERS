@@ -23,6 +23,9 @@ described here, or when this page names a path that does not exist.
 | `shared/` | An index (`shared/README.md`) pointing to reusable code that stays inside its investigation. |
 | `assets/` | Images of the main README. |
 | `.github/` | The CI workflows in `.github/workflows/`. Every action is pinned by commit SHA and every `pip install` checks hashes (`scripts/check_pins.py`). |
+| `archive/` | Side copies that are not the published file. `archive/mac-local-20261130/` holds Mac working-tree files from 2026-11-30 whose bytes differ from `main`, backup snapshots, and one partial investigation extract. It is not a validated result. |
+| `reports/` | Report exports preserved from a local checkout. `reports/changenow/` is the 2026-W46 ChangeNOW weekly export, added because those paths were absent from `main`. |
+| `scratch_r55/` | One preserved local script, `scratch_r55/build.py`, from a Mac worktree. Not a published study. |
 
 ## The package `phi_forensics`
 
