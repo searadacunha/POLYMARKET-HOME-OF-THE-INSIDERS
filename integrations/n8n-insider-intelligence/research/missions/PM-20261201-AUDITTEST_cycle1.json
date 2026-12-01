@@ -1,0 +1,218 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261201-AUDITTEST",
+ "cycle_id": 1,
+ "next_cycle_id": 2,
+ "status": "COMPLETED",
+ "result_id": "R-a5c78a35a47847f047e223c5",
+ "previous_mission_id": null,
+ "generated_utc": "2026-12-01T09:11:00Z",
+ "task_sha256": "2996b23f84edc25c1e4dc7a9d0f8282aedc464b7c83a11be3bc52ccb4464be18",
+ "objective": "Test technique de l'audit du 2026-12-01 : réception d'une MISSION archivée (hors boîte de réception), libellage POLYMARKET-N8N, vérification GitHub des documents.",
+ "dataset": {
+  "id": "none",
+  "description": "Aucun jeu de données scientifique (test technique)."
+ },
+ "method": "Exécution de deux opérations de contrôle sans effet sur les données.",
+ "parameters": {},
+ "success_criteria": [
+  "VALIDATION ACCEPTED",
+  "RESULTS COMPLETED"
+ ],
+ "summary": "2/2 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "system.status",
+   "status": "OK",
+   "result": {
+    "runtime_version": "1.0.0",
+    "model_version": "anomaly-v0-unweighted",
+    "paused": false,
+    "disk_free_gib": 12.3,
+    "missions": [
+     {
+      "status": "PARTIAL",
+      "n": 1
+     },
+     {
+      "status": "COMPLETED",
+      "n": 3
+     },
+     {
+      "status": "RUNNING",
+      "n": 1
+     }
+    ],
+    "outbox": [
+     {
+      "status": "SENT",
+      "n": 14
+     },
+     {
+      "status": "PENDING",
+      "n": 1
+     }
+    ],
+    "markets": 20962,
+    "watch": 40,
+    "trades": 3965,
+    "entries": 48,
+    "alerts": 1,
+    "publications": 671,
+    "last_errors": [],
+    "module_last_runs": [
+     {
+      "module": "MASTER_ORCHESTRATOR",
+      "last": "2026-12-01T09:09:57Z",
+      "status": "OK"
+     },
+     {
+      "module": "WALLET_FORENSICS",
+      "last": "2026-12-01T08:47:39Z",
+      "status": "OK"
+     },
+     {
+      "module": "GITHUB_SYNC",
+      "last": "2026-12-01T08:47:35Z",
+      "status": "OK"
+     },
+     {
+      "module": "EXTERNAL_RESEARCH",
+      "last": "2026-12-01T06:00:39Z",
+      "status": "OK"
+     },
+     {
+      "module": "FEATURE_ENGINE",
+      "last": "2026-12-01T09:00:52Z",
+      "status": "OK"
+     },
+     {
+      "module": "REPLICATION_ENGINE",
+      "last": "2026-12-01T06:00:49Z",
+      "status": "OK"
+     },
+     {
+      "module": "MARKET_DISCOVERY",
+      "last": "2026-12-01T09:02:37Z",
+      "status": "OK"
+     },
+     {
+      "module": "PROSPECTIVE_VALIDATION",
+      "last": "2026-12-01T09:00:46Z",
+      "status": "OK"
+     },
+     {
+      "module": "HEALTHCHECK",
+      "last": "2026-12-01T09:02:08Z",
+      "status": "OK"
+     },
+     {
+      "module": "LIVE_MONITOR",
+      "last": "2026-12-01T09:10:31Z",
+      "status": "OK"
+     },
+     {
+      "module": "STORAGE_CLEANUP",
+      "last": "2026-12-01T00:00:48Z",
+      "status": "OK"
+     },
+     {
+      "module": "BACKTEST_ENGINE",
+      "last": "2026-12-01T00:00:46Z",
+      "status": "OK"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.43,
+   "purpose": "État du runtime",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "protocol.docs_check",
+   "status": "OK",
+   "result": {
+    "utc": "2026-12-01T09:11:00Z",
+    "ok": true,
+    "branch_head": "0a1c9d93f1b4fb8bea9c2e7da7cf4adefe48eb94",
+    "files": {
+     "INSTRUCTIONS_CHATGPT.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_local": "dd8566409fa12c91388cfe894283f7038a851ddd84b7fd5cadab8ba6e393c6ee",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/0a1c9d93f1b4fb8bea9c2e7da7cf4adefe48eb94/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_github": "dd8566409fa12c91388cfe894283f7038a851ddd84b7fd5cadab8ba6e393c6ee",
+      "http": 200,
+      "match": true
+     },
+     "CATALOGUE.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_local": "d81bc2d3367acda3cb2dc9a098230701746955a63364840102b4cb846d628a7f",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/0a1c9d93f1b4fb8bea9c2e7da7cf4adefe48eb94/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_github": "d81bc2d3367acda3cb2dc9a098230701746955a63364840102b4cb846d628a7f",
+      "http": 200,
+      "match": true
+     },
+     "PROTOCOL.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_local": "fd8559735313ff43465bebc14619a3729089cee6683bd25c7fff499561c33876",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/0a1c9d93f1b4fb8bea9c2e7da7cf4adefe48eb94/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_github": "fd8559735313ff43465bebc14619a3729089cee6683bd25c7fff499561c33876",
+      "http": 200,
+      "match": true
+     },
+     "polymarket_n8n_mission.schema.json": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_local": "a32dcac820ff7c45485db6a3a55b927e204414d47508a1e395811a13c6993cbf",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/0a1c9d93f1b4fb8bea9c2e7da7cf4adefe48eb94/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_github": "a32dcac820ff7c45485db6a3a55b927e204414d47508a1e395811a13c6993cbf",
+      "http": 200,
+      "match": true
+     }
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 1.73,
+   "purpose": "Vérifier les SHA-256 des documents sur GitHub",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": null,
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 12.3,
+  "http": {
+   "calls": 12,
+   "errors": 0,
+   "retries": 0
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261201-AUDITTEST_c1_R-a5c78a35a47847f047e223c5.json",
+  "sha256": "777ad74be406b5b189aba1bc3b1ec3a18c46f48bbd0536013ae42fe5d63fdc2a",
+  "bytes": 5830
+ }
+}
