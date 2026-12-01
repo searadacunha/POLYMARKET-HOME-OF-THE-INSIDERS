@@ -113,6 +113,24 @@ class T(unittest.TestCase):
         self.assertTrue(any(a['mission_id'] == 'PM-20261201-TEST1' for a in st['awaiting_gpt_next_cycle']))
         db.set_cp('bridge.last_outbox_poll', '2020-01-01T00:00:00Z')
         self.assertIn('N8N_BRIDGE_NOT_POLLING_OUTBOX', chain.state()['faults'])
+    def test_20_github_down_fallback_after_two_failures(self):
+        from pmi import docs_pack, net
+        orig = net.get
+        def down(*a, **k): raise OSError('simulated GitHub outage')
+        net.get = down
+        try:
+            db.set_cp('docs.fail_count', 0)
+            n0 = db.q("SELECT count(*) FROM outbox WHERE subject LIKE '%GITHUB_DOCS_UNAVAILABLE%'")[0][0]
+            r1 = docs_pack.github_watch(); self.assertFalse(r1['ok'])
+            self.assertEqual(db.q("SELECT count(*) FROM outbox WHERE subject LIKE '%GITHUB_DOCS_UNAVAILABLE%'")[0][0], n0)   # 1st failure: no alarm
+            docs_pack.github_watch()
+            self.assertEqual(db.q("SELECT count(*) FROM outbox WHERE subject LIKE '%GITHUB_DOCS_UNAVAILABLE%'")[0][0], n0 + 1)
+            self.assertGreaterEqual(db.q("SELECT count(*) FROM outbox WHERE subject LIKE '%PROTOCOL_PACK%' AND body LIKE '%github_unavailable%'")[0][0], 2)
+            # a non-conforming mission is still rejected while GitHub is down (local schema)
+            bad = mission('PM-20261201-DOWN1', steps=[{'step_id': 'S1', 'operation': 'shell.exec', 'params': {}}])
+            self.assertFalse(runner.ingest(item(bad, 'dn1'))['accepted'])
+        finally:
+            net.get = orig
 @classmethod
 def _cleanup(cls): db.close(); shutil.rmtree(TMPSTATE, ignore_errors=True)
 T.tearDownClass = _cleanup

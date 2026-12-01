@@ -303,11 +303,19 @@ def storage_cleanup(dry_run=False):
         if chk == old:
             db.q("DELETE FROM trades WHERE event_ts<? AND trade_key NOT IN (SELECT trade_key FROM entries)", [ret])
             exported = {'file': fn.name, 'rows': chk, 'sha256': hashlib.sha256(fn.read_bytes()).hexdigest()}
-    if not dry_run:
-        db.q("DELETE FROM market_snapshots WHERE ts<? AND condition_id NOT IN (SELECT condition_id FROM entries)", [ret])
-        db.q('CHECKPOINT')
+    # market snapshots: keep raw_retention_days in DuckDB; older rows (not linked to an entry) go to a verified Parquet ZSTD file, then are deleted
+    sret = db.now_ts() - int(CFG['storage'].get('raw_retention_days', 3)) * 86400
+    n_snap = db.q("SELECT count(*) FROM market_snapshots WHERE ts<? AND condition_id NOT IN (SELECT condition_id FROM entries)", [sret])[0][0]
+    snap_exp = None
+    if n_snap and not dry_run:
+        fn = EXPORTS / f"market_snapshots_upto_{time.strftime('%Y%m%d%H%M', time.gmtime(sret))}.parquet"
+        db.q(f"COPY (SELECT * FROM market_snapshots WHERE ts<{sret} AND condition_id NOT IN (SELECT condition_id FROM entries)) TO '{fn}' (FORMAT PARQUET, COMPRESSION ZSTD)")
+        if db.q(f"SELECT count(*) FROM read_parquet('{fn}')")[0][0] == n_snap:
+            db.q("DELETE FROM market_snapshots WHERE ts<? AND condition_id NOT IN (SELECT condition_id FROM entries)", [sret])
+            snap_exp = {'file': fn.name, 'rows': n_snap, 'bytes': fn.stat().st_size, 'sha256': hashlib.sha256(fn.read_bytes()).hexdigest()}
+    if not dry_run: db.q('CHECKPOINT')
     return {'dry_run': dry_run, 'tmp_files_deleted': len(deleted), 'tmp_bytes_freed': freed, 'wallet_cache_rows_pruned': n_cache,
-            'old_trades_exported': exported, 'old_trade_rows': old, 'report': storage_report()}
+            'old_trades_exported': exported, 'old_trade_rows': old, 'old_snapshot_rows': n_snap, 'old_snapshots_exported': snap_exp, 'report': storage_report()}
 # ---------------- GitHub staging ----------------
 SAFE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_\-/]{0,120}\.(md|json|csv)$')
 def github_stage(name, content):

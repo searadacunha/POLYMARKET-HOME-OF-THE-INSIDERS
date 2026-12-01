@@ -17,17 +17,19 @@ def urls():
 def check():
     """Fetch each document from GitHub (raw) and compare with the local copy. Records the last verified state."""
     res, ok = {}, True
-    head = None
+    head, berr = None, None
     try: head = net.get(f"https://api.github.com/repos/{G['repo']}/branches/{G['branch']}")['commit']['sha']
-    except Exception as e: res['_branch_error'] = str(e)[:200]; ok = False
+    except Exception as e: berr = str(e)[:200]   # raw branch URLs are still tried below
     for name, rel in DOCS.items():
         _, lsha = _local(rel); r = {'raw_url': raw_url(rel), 'sha256_local': lsha}
+        # verify against the branch head commit (immutable URL, immune to the ~5 min raw CDN cache of branch URLs)
+        if head: r['verified_url'] = raw_url(rel, ref=head)
         try:
-            rb = net.get(raw_url(rel), accept='*/*', raw=True); r['sha256_github'] = hashlib.sha256(rb).hexdigest(); r['http'] = 200
+            rb = net.get(r.get('verified_url') or raw_url(rel), accept='*/*', raw=True); r['sha256_github'] = hashlib.sha256(rb).hexdigest(); r['http'] = 200
         except Exception as e:
             r['http'] = getattr(e, 'code', None); r['error'] = str(e)[:160]
         r['match'] = r.get('sha256_github') == lsha; ok = ok and r['match']; res[name] = r
-    state = {'utc': db.now_utc(), 'ok': ok, 'branch_head': head, 'files': res}
+    state = {'utc': db.now_utc(), 'ok': ok, 'branch_head': head, 'branch_api_error': berr, 'files': res}
     db.set_cp('docs.github_check', json.dumps(state))
     if ok:
         db.set_cp('docs.verified', json.dumps({'utc': state['utc'], 'commit': head, 'sha256': {n: res[n]['sha256_local'] for n in DOCS}}))
@@ -44,7 +46,7 @@ def send_pack(reason='on_demand', force=False):
     out = []
     for i, grp in enumerate(groups, 1):
         head = [f"Pack de secours du protocole POLYMARKET-N8N ({i}/{len(groups)}) — raison : {reason}.",
-                "Contenu intégral des documents ci-dessous ; vérifier l'empreinte SHA-256 de chaque bloc (texte entre les lignes BEGIN et END, sans ces lignes).",
+                "Contenu intégral des documents ci-dessous ; vérifier l'empreinte SHA-256 de chaque bloc (texte entre les lignes BEGIN et END, sans ces lignes, fins de ligne LF, encodage UTF-8 ; un client mail peut convertir en CRLF : normaliser avant de calculer).",
                 f"Dernière vérification GitHub réussie : {ver.get('utc') or 'aucune'} (commit {ver.get('commit') or '—'}).",
                 "Les missions restent validées localement par le runtime contre son schéma : aucune mission non conforme n'est exécutée, GitHub ou non.", '']
         for n in DOCS:
