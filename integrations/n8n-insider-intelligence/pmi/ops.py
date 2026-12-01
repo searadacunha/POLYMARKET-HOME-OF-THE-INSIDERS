@@ -59,6 +59,15 @@ OPS = {
      'fn': lambda p: analysis.github_stage(p['name'], p['markdown']), 'module': 'GITHUB_SYNC'},
  'github.status': {'params': P(), 'fn': lambda p: analysis.github_status(), 'module': 'GITHUB_SYNC'},
  'report.daily': {'params': P(), 'fn': lambda p: analysis.daily_report(), 'module': 'MASTER_ORCHESTRATOR'},
+ 'report.diagnostic': {'params': P(), 'fn': lambda p: _diag(), 'module': 'MASTER_ORCHESTRATOR'},
+ 'protocol.docs_check': {'params': P(), 'fn': lambda p: _docs().check(), 'module': 'GITHUB_SYNC'},
+ 'protocol.send_pack': {'params': P(), 'fn': lambda p: _docs().send_pack('mission_request'), 'module': 'GITHUB_SYNC'},
 }
+def _diag():
+    from . import chain
+    r = chain.diagnostic(queue=True); return {'verdict': r['chain']['verdict'], 'queued': r.get('queued')}
+def _docs():
+    from . import docs_pack
+    return docs_pack
 def catalogue():
     return {name: {'module': 'POLYMARKET_' + op['module'], 'params_schema': op['params']} for name, op in OPS.items()}

@@ -91,6 +91,28 @@ class T(unittest.TestCase):
     def test_16_secret_scrub(self):
         from pmi.secrets_guard import scrub
         self.assertNotIn('ghp_', scrub('token ghp_' + 'A' * 36)); self.assertIn('0x' + 'b' * 64, scrub('tx 0x' + 'b' * 64))
+    def test_17_label_flag_only_for_authentic(self):
+        r = runner.ingest(item(mission('PM-20261201-LBL1'), 'lb1')); self.assertTrue(r['label']); self.assertEqual(r['gmail_id'], 'lb1')
+        r = runner.ingest(item(mission('PM-20261201-LBL2'), 'lb2', sender='attacker@evil.com')); self.assertFalse(r['label'])
+        r = runner.ingest(item(mission('PM-20261201-LBL3'), 'lb3', labels=('INBOX',))); self.assertFalse(r['label'])   # no SENT label: not authentic
+    def test_18_protocol_pack_contents_and_sha(self):
+        import hashlib, re
+        from pmi import docs_pack
+        out = docs_pack.send_pack('test', force=True); self.assertEqual(len(out['queued']), 2)
+        bodies = [r[0] for r in db.q("SELECT body FROM outbox WHERE subject LIKE '%PROTOCOL_PACK%' ORDER BY subject")]
+        self.assertEqual(len(bodies), 2); allb = '\n'.join(bodies)
+        for name, rel in docs_pack.DOCS.items():
+            m = re.search(r'===== BEGIN ' + re.escape(name) + r' sha256=([0-9a-f]{64}) =====\n(.*?)===== END ' + re.escape(name) + ' =====', allb, re.S)
+            self.assertIsNotNone(m, name)
+            self.assertEqual(hashlib.sha256(m.group(2).encode()).hexdigest(), m.group(1)); self.assertEqual(m.group(1), out['files'][name])
+        for b in bodies: self.assertLess(len(b.encode()), 45000)
+    def test_19_chain_state_verdict(self):
+        from pmi import chain
+        db.set_cp('bridge.last_outbox_poll', db.now_utc())
+        st = chain.state(); self.assertIn(st['verdict'], ('WAITING_FOR_GPT_MISSION', 'MISSION_IN_PROGRESS', 'IDLE_NO_MISSION_YET', 'TECHNICAL_FAULT'))
+        self.assertTrue(any(a['mission_id'] == 'PM-20261201-TEST1' for a in st['awaiting_gpt_next_cycle']))
+        db.set_cp('bridge.last_outbox_poll', '2020-01-01T00:00:00Z')
+        self.assertIn('N8N_BRIDGE_NOT_POLLING_OUTBOX', chain.state()['faults'])
 @classmethod
 def _cleanup(cls): db.close(); shutil.rmtree(TMPSTATE, ignore_errors=True)
 T.tearDownClass = _cleanup

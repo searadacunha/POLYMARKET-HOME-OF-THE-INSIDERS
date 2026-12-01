@@ -1393,6 +1393,111 @@
         "pattern": "^H-[A-Z0-9-]{1,30}$"
        }
       }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "step_id",
+       "operation",
+       "params"
+      ],
+      "properties": {
+       "step_id": {
+        "type": "string",
+        "pattern": "^S[0-9]{1,3}$"
+       },
+       "operation": {
+        "const": "report.diagnostic"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       },
+       "purpose": {
+        "type": "string",
+        "maxLength": 500
+       },
+       "hypothesis_id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^H-[A-Z0-9-]{1,30}$"
+       }
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "step_id",
+       "operation",
+       "params"
+      ],
+      "properties": {
+       "step_id": {
+        "type": "string",
+        "pattern": "^S[0-9]{1,3}$"
+       },
+       "operation": {
+        "const": "protocol.docs_check"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       },
+       "purpose": {
+        "type": "string",
+        "maxLength": 500
+       },
+       "hypothesis_id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^H-[A-Z0-9-]{1,30}$"
+       }
+      }
+     },
+     {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "step_id",
+       "operation",
+       "params"
+      ],
+      "properties": {
+       "step_id": {
+        "type": "string",
+        "pattern": "^S[0-9]{1,3}$"
+       },
+       "operation": {
+        "const": "protocol.send_pack"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       },
+       "purpose": {
+        "type": "string",
+        "maxLength": 500
+       },
+       "hypothesis_id": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "pattern": "^H-[A-Z0-9-]{1,30}$"
+       }
+      }
      }
     ]
    }

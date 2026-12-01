@@ -279,6 +279,9 @@ def storage_report():
            'disk_free_gib': disk_free_gib(), 'limits': CFG['storage'],
            'over_permanent_limit': total - tmp > CFG['storage']['permanent_max_mb'] * 2 ** 20, 'over_tmp_limit': tmp > CFG['storage']['tmp_max_mb'] * 2 ** 20,
            'external_storage_used_mb': 0, 'external_note': 'Google Drive non utilisé (aucun credential Drive dans n8n).'}
+    try:
+        rep['table_rows'] = {t: db.q(f'SELECT count(*) FROM {t}')[0][0] for t in ('markets', 'market_snapshots', 'trades', 'entries', 'wallet_cache', 'outbox', 'errors', 'module_runs', 'missions')}
+    except Exception as e: rep['table_rows_error'] = str(e)[:120]
     return rep
 def storage_cleanup(dry_run=False):
     """Deletes only this project's regenerable files: tmp/*, wallet_cache older than 14 days, raw trades older than retention after Parquet export."""
@@ -300,8 +303,9 @@ def storage_cleanup(dry_run=False):
         if chk == old:
             db.q("DELETE FROM trades WHERE event_ts<? AND trade_key NOT IN (SELECT trade_key FROM entries)", [ret])
             exported = {'file': fn.name, 'rows': chk, 'sha256': hashlib.sha256(fn.read_bytes()).hexdigest()}
-    db.q("DELETE FROM market_snapshots WHERE ts<? AND condition_id NOT IN (SELECT condition_id FROM entries)", [ret])
-    if not dry_run: db.q('CHECKPOINT')
+    if not dry_run:
+        db.q("DELETE FROM market_snapshots WHERE ts<? AND condition_id NOT IN (SELECT condition_id FROM entries)", [ret])
+        db.q('CHECKPOINT')
     return {'dry_run': dry_run, 'tmp_files_deleted': len(deleted), 'tmp_bytes_freed': freed, 'wallet_cache_rows_pruned': n_cache,
             'old_trades_exported': exported, 'old_trade_rows': old, 'report': storage_report()}
 # ---------------- GitHub staging ----------------
@@ -332,6 +336,8 @@ def daily_report():
            'new_publications_24h': db.qd("SELECT title, url, source, lang FROM publications WHERE first_seen_utc>=? LIMIT 15", [time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(since))]),
            'errors_24h': db.qd("SELECT module, code, count(*) n FROM errors WHERE ts>=? GROUP BY 1,2", [time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(since))]),
            'paper_trading': paper_report(), 'storage': storage_report(), 'http': dict(net.STATS)}
+    from . import chain
+    rep['chain'] = chain.state()
     return rep
 def weekly_report():
     return {'protocol': protocol.PROTOCOL, 'type': 'WEEKLY_REPORT', 'generated_utc': db.now_utc(), 'resolution_update': resolve_markets(),

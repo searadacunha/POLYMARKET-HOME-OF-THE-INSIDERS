@@ -849,9 +849,10 @@
      "rule": {
       "interval": [
        {
-        "field": "hours",
-        "hoursInterval": 24,
-        "triggerAtHour": 3
+        "field": "days",
+        "daysInterval": 1,
+        "triggerAtHour": 3,
+        "triggerAtMinute": 0
        }
       ]
      }
@@ -863,7 +864,7 @@
      0,
      0
     ],
-    "id": "d66774f7-7987-429d-ba1d-113d701e6fc2"
+    "id": "9d3ad2b6-1103-4718-a9d8-5678115cd238"
    },
    {
     "parameters": {},
@@ -874,7 +875,7 @@
      0,
      200
     ],
-    "id": "4cc5c758-72df-4a29-9ada-ba084b67cdaf"
+    "id": "23252f60-e143-4eac-8e88-222c734da0fd"
    },
    {
     "parameters": {
@@ -902,7 +903,7 @@
       "name": "POLYMARKET runtime token (local)"
      }
     },
-    "id": "114b6bd5-3aec-46f1-8764-90829e1f7686",
+    "id": "69206dff-44b4-4349-b162-c74ad930c5d3",
     "retryOnFail": true,
     "maxTries": 3,
     "waitBetweenTries": 5000
@@ -920,7 +921,7 @@
      -40,
      -320
     ],
-    "id": "24523b2d-a87a-48c4-980a-7500acf39dbb"
+    "id": "bf6d5671-a8dd-47f4-ae28-ccc52052f8cc"
    }
   ],
   "settings": {
@@ -1090,9 +1091,7 @@
      "pollTimes": {
       "item": [
        {
-        "mode": "everyX",
-        "value": 5,
-        "unit": "minutes"
+        "mode": "everyMinute"
        }
       ]
      },
@@ -1116,7 +1115,7 @@
       "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
      }
     },
-    "id": "16115586-e8b6-446e-80fc-fa8a9ecfaaf5"
+    "id": "7f5eefe5-00b1-44fb-b77a-90d3f8f7394a"
    },
    {
     "parameters": {
@@ -1135,7 +1134,7 @@
     "type": "n8n-nodes-base.httpRequest",
     "typeVersion": 4.2,
     "position": [
-     280,
+     260,
      0
     ],
     "credentials": {
@@ -1144,10 +1143,93 @@
       "name": "POLYMARKET runtime token (local)"
      }
     },
-    "id": "eee6af4a-dc24-45f8-8af4-9d7198826775",
+    "id": "0b522ebb-e262-4e67-8d56-e5c64bb0d6c1",
     "retryOnFail": true,
     "maxTries": 3,
     "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "loose"
+      },
+      "conditions": [
+       {
+        "id": "e5d6f948-8af4-42e9-9c15-9b60dd398b09",
+        "leftValue": "={{ $json.label }}",
+        "rightValue": true,
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ],
+      "combinator": "and"
+     },
+     "options": {}
+    },
+    "name": "Authentique ? (provenance OK)",
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2,
+    "position": [
+     500,
+     0
+    ],
+    "id": "f815a278-b3f6-4e40-8a9b-70bbacf066dd"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "addLabels",
+     "messageId": "={{ $json.gmail_id }}",
+     "labelIds": [
+      "Label_2"
+     ]
+    },
+    "name": "Gmail: libeller MISSION POLYMARKET-N8N",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     740,
+     -40
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "c5668ca8-1ce9-4831-9b78-0ca301552b8b",
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "removeLabels",
+     "messageId": "={{ $('Authentique ? (provenance OK)').item.json.gmail_id }}",
+     "labelIds": [
+      "INBOX"
+     ]
+    },
+    "name": "Gmail: archiver MISSION (retirer INBOX)",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     980,
+     -40
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "7e64a1ef-813c-47d0-b604-38272fe853ea",
+    "onError": "continueRegularOutput"
    },
    {
     "parameters": {
@@ -1155,19 +1237,19 @@
       "interval": [
        {
         "field": "minutes",
-        "minutesInterval": 5
+        "minutesInterval": 1
        }
       ]
      }
     },
-    "name": "Toutes les 5 min (outbox)",
+    "name": "Toutes les minutes (outbox)",
     "type": "n8n-nodes-base.scheduleTrigger",
     "typeVersion": 1.2,
     "position": [
      0,
      260
     ],
-    "id": "f02766e3-1022-4260-a91e-fadfcd904fd2"
+    "id": "8e456eab-ba06-4b6a-8d4c-de3679776ecc"
    },
    {
     "parameters": {},
@@ -1178,7 +1260,7 @@
      0,
      460
     ],
-    "id": "4a604e58-caa3-4852-9e85-ac8811987546"
+    "id": "37da8c37-b45e-422d-bf14-e2971fed798e"
    },
    {
     "parameters": {
@@ -1194,7 +1276,7 @@
     "type": "n8n-nodes-base.httpRequest",
     "typeVersion": 4.2,
     "position": [
-     280,
+     260,
      300
     ],
     "credentials": {
@@ -1203,7 +1285,7 @@
       "name": "POLYMARKET runtime token (local)"
      }
     },
-    "id": "e12e3ff8-3b35-424c-9274-2c4a5c1e7103",
+    "id": "0039d685-5040-4346-a6ca-0165ad7f8fe0",
     "retryOnFail": true,
     "maxTries": 3,
     "waitBetweenTries": 5000
@@ -1217,10 +1299,10 @@
     "type": "n8n-nodes-base.splitOut",
     "typeVersion": 1,
     "position": [
-     520,
+     500,
      300
     ],
-    "id": "2c6fa67f-3920-4603-b22c-2dd638fb72da"
+    "id": "771c7acf-92c8-4bea-905e-96c07615e0f9"
    },
    {
     "parameters": {
@@ -1238,7 +1320,7 @@
     "type": "n8n-nodes-base.gmail",
     "typeVersion": 2.1,
     "position": [
-     760,
+     740,
      300
     ],
     "credentials": {
@@ -1247,8 +1329,58 @@
       "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
      }
     },
-    "id": "a610324e-95c5-4d8b-bfae-ae36b756b2e3",
+    "id": "ec900240-480d-4492-a50b-76472b0f1d1d",
     "onError": "continueErrorOutput"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "addLabels",
+     "messageId": "={{ $('Gmail: envoyer').item.json.id }}",
+     "labelIds": [
+      "Label_2"
+     ]
+    },
+    "name": "Gmail: libeller envoi POLYMARKET-N8N",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     980,
+     220
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "4a7d1e48-1c41-4753-83cf-74531ff25e39",
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "removeLabels",
+     "messageId": "={{ $('Gmail: envoyer').item.json.id }}",
+     "labelIds": [
+      "INBOX"
+     ]
+    },
+    "name": "Gmail: archiver envoi (retirer INBOX)",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     1200,
+     220
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "a10efd4e-3984-4d3e-be3d-19c357fcdf3f",
+    "onError": "continueRegularOutput"
    },
    {
     "parameters": {
@@ -1261,13 +1393,13 @@
      },
      "sendBody": true,
      "specifyBody": "json",
-     "jsonBody": "={{ JSON.stringify({ msg_id: $('Un item par message').item.json.msg_id, gmail_id: $json.id || null }) }}"
+     "jsonBody": "={{ JSON.stringify({ msg_id: $('Un item par message').item.json.msg_id, gmail_id: $('Gmail: envoyer').item.json.id || null }) }}"
     },
     "name": "Runtime: ack envoyé",
     "type": "n8n-nodes-base.httpRequest",
     "typeVersion": 4.2,
     "position": [
-     1000,
+     1420,
      220
     ],
     "credentials": {
@@ -1276,7 +1408,7 @@
       "name": "POLYMARKET runtime token (local)"
      }
     },
-    "id": "a1a9344f-8ff5-4167-97d8-dea6b32aee4a",
+    "id": "4cf8221f-aaa1-4eb0-a412-b77b1a8c0d6a",
     "retryOnFail": true,
     "maxTries": 3,
     "waitBetweenTries": 5000
@@ -1298,8 +1430,8 @@
     "type": "n8n-nodes-base.httpRequest",
     "typeVersion": 4.2,
     "position": [
-     1000,
-     400
+     980,
+     420
     ],
     "credentials": {
      "httpHeaderAuth": {
@@ -1307,14 +1439,14 @@
       "name": "POLYMARKET runtime token (local)"
      }
     },
-    "id": "1fc73583-0cfd-4861-860d-42b299c69258",
+    "id": "d7686a59-86f7-4045-81bd-fda8e54d5d4e",
     "retryOnFail": true,
     "maxTries": 3,
     "waitBetweenTries": 5000
    },
    {
     "parameters": {
-     "content": "## POLYMARKET_GMAIL_BRIDGE\nRéception : Gmail Trigger (5 min) sur `[POLYMARKET-N8N] MISSION` envoyés par searadacunha@gmail.com (libellé SENT exigé par le runtime).\nEnvoi : outbox du runtime toutes les 5 min (RESULTS, VALIDATION, ALERT, ERROR, rapports).\nRequête Gmail distincte de Solana (SOLANA_AUDIT_TASK) : aucun recouvrement.",
+     "content": "## POLYMARKET_GMAIL_BRIDGE\nRéception : Gmail Trigger (chaque minute) sur `[POLYMARKET-N8N] MISSION` envoyés par searadacunha@gmail.com. Requête `in:sent` (jamais `in:inbox`) : les missions archivées ou libellées POLYMARKET-N8N sont lues.\nMissions authentiques (provenance OK) : libellé POLYMARKET-N8N + archivage (jamais spam, jamais suppression).\nEnvoi : outbox du runtime chaque minute ; chaque mail envoyé est libellé POLYMARKET-N8N et archivé.\nRequête Gmail distincte de Solana (SOLANA_AUDIT_TASK) : aucun recouvrement.",
      "height": 260,
      "width": 520
     },
@@ -1323,9 +1455,9 @@
     "typeVersion": 1,
     "position": [
      -40,
-     -320
+     -340
     ],
-    "id": "02bd811e-76bf-4092-b5fd-090eb6ceb357"
+    "id": "a42c3145-37cf-4b83-8f89-fadbd2dc0089"
    }
   ],
   "connections": {
@@ -1340,7 +1472,41 @@
      ]
     ]
    },
-   "Toutes les 5 min (outbox)": {
+   "Runtime: ingest MISSION (provenance + schéma + chaîne)": {
+    "main": [
+     [
+      {
+       "node": "Authentique ? (provenance OK)",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Authentique ? (provenance OK)": {
+    "main": [
+     [
+      {
+       "node": "Gmail: libeller MISSION POLYMARKET-N8N",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Gmail: libeller MISSION POLYMARKET-N8N": {
+    "main": [
+     [
+      {
+       "node": "Gmail: archiver MISSION (retirer INBOX)",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Toutes les minutes (outbox)": {
     "main": [
      [
       {
@@ -1388,7 +1554,7 @@
     "main": [
      [
       {
-       "node": "Runtime: ack envoyé",
+       "node": "Gmail: libeller envoi POLYMARKET-N8N",
        "type": "main",
        "index": 0
       }
@@ -1396,6 +1562,28 @@
      [
       {
        "node": "Runtime: ack erreur",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Gmail: libeller envoi POLYMARKET-N8N": {
+    "main": [
+     [
+      {
+       "node": "Gmail: archiver envoi (retirer INBOX)",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Gmail: archiver envoi (retirer INBOX)": {
+    "main": [
+     [
+      {
+       "node": "Runtime: ack envoyé",
        "type": "main",
        "index": 0
       }
@@ -1546,9 +1734,10 @@
      "rule": {
       "interval": [
        {
-        "field": "hours",
-        "hoursInterval": 24,
-        "triggerAtHour": 4
+        "field": "days",
+        "daysInterval": 1,
+        "triggerAtHour": 4,
+        "triggerAtMinute": 0
        }
       ]
      }
@@ -1560,7 +1749,7 @@
      0,
      0
     ],
-    "id": "691f2eff-310a-407b-a55f-0a86e6c8e086"
+    "id": "39ca6623-9fbb-4760-825f-532f8b71aff5"
    },
    {
     "parameters": {},
@@ -1571,7 +1760,7 @@
      0,
      200
     ],
-    "id": "ed5aab0c-7393-4c40-b0f6-b491d5fd8a59"
+    "id": "2f5e458c-b024-4989-a308-6419f2df286b"
    },
    {
     "parameters": {
@@ -1599,7 +1788,7 @@
       "name": "POLYMARKET runtime token (local)"
      }
     },
-    "id": "a906d746-970f-4e6e-bc51-538d4b594f05",
+    "id": "9d42eb5d-1397-4400-beae-3f5121379595",
     "retryOnFail": true,
     "maxTries": 3,
     "waitBetweenTries": 5000
@@ -1617,7 +1806,7 @@
      -40,
      -320
     ],
-    "id": "c8ea5711-00ac-4c83-b95f-8fe0377c0b8e"
+    "id": "50dcfc82-7f1e-4993-be7d-50f86b86afca"
    }
   ],
   "settings": {

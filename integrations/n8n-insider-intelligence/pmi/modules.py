@@ -72,7 +72,11 @@ def feature_job():
     return {'leak_audit': features.leak_audit()}
 def github_job():
     flag = GH_OUTBOX / '.sync_request'; flag.write_text(db.now_utc())
-    return analysis.github_status()
+    from . import docs_pack
+    out = analysis.github_status()
+    try: out['docs'] = docs_pack.github_watch()
+    except Exception as e: out['docs_error'] = str(e)[:200]
+    return out
 MODULES = {
     'MASTER_ORCHESTRATOR': orchestrate,
     'MARKET_DISCOVERY': lambda: collect.discover(),

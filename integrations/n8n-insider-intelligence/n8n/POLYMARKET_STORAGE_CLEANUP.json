@@ -8,9 +8,10 @@
     "rule": {
      "interval": [
       {
-       "field": "hours",
-       "hoursInterval": 24,
-       "triggerAtHour": 4
+       "field": "days",
+       "daysInterval": 1,
+       "triggerAtHour": 4,
+       "triggerAtMinute": 0
       }
      ]
     }
@@ -22,7 +23,7 @@
     0,
     0
    ],
-   "id": "691f2eff-310a-407b-a55f-0a86e6c8e086"
+   "id": "39ca6623-9fbb-4760-825f-532f8b71aff5"
   },
   {
    "parameters": {},
@@ -33,7 +34,7 @@
     0,
     200
    ],
-   "id": "ed5aab0c-7393-4c40-b0f6-b491d5fd8a59"
+   "id": "2f5e458c-b024-4989-a308-6419f2df286b"
   },
   {
    "parameters": {
@@ -61,7 +62,7 @@
      "name": "POLYMARKET runtime token (local)"
     }
    },
-   "id": "a906d746-970f-4e6e-bc51-538d4b594f05",
+   "id": "9d42eb5d-1397-4400-beae-3f5121379595",
    "retryOnFail": true,
    "maxTries": 3,
    "waitBetweenTries": 5000
@@ -79,7 +80,7 @@
     -40,
     -320
    ],
-   "id": "c8ea5711-00ac-4c83-b95f-8fe0377c0b8e"
+   "id": "50dcfc82-7f1e-4993-be7d-50f86b86afca"
   }
  ],
  "settings": {

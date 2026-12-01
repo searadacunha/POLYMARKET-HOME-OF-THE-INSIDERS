@@ -20,6 +20,12 @@ def _reject(mkey, code, msg, mission=None, notify=True, details=None):
                             dedupe_key=f'val:{mkey}')
     return {'accepted': False, 'code': code, 'message': msg}
 def ingest(item):
+    r = _ingest(item)
+    # label/archive only authentic owner messages (provenance passed); never spam, never delete
+    r['label'] = r.get('code') not in ('ALREADY_SEEN', 'IGNORED_NOT_MISSION', 'SENDER_NOT_ALLOWED', 'REPLY_TO_MISMATCH', 'AUTH_RESULTS_FAIL', 'PROVENANCE_INSUFFICIENT')
+    r['gmail_id'] = item.get('id')
+    return r
+def _ingest(item):
     """item = n8n Gmail Trigger JSON (simple=false). Order: type → provenance → block → forbidden → schema → hmac → dedupe → chain → refs."""
     mkey = str(item.get('id') or item.get('messageId') or hashlib.sha256(json.dumps(item, sort_keys=True, default=str).encode()).hexdigest())
     if db.q("SELECT 1 FROM seen_messages WHERE message_key=?", [mkey]): return {'accepted': False, 'code': 'ALREADY_SEEN'}

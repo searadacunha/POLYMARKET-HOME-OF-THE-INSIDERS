@@ -24,6 +24,7 @@ class H(BaseHTTPRequestHandler):
         try:
             if u.path == '/status': return self._send(200, runner.status())
             if u.path == '/outbox':
+                db.set_cp('bridge.last_outbox_poll', db.now_utc())
                 lim = min(int(qs.get('limit', 10)), 20)
                 with db.LOCK:
                     db.q("UPDATE outbox SET status='PENDING' WHERE status='LEASED' AND sent_utc < ?", [db.ts_utc(db.now_ts() - 900)])
@@ -42,9 +43,12 @@ class H(BaseHTTPRequestHandler):
             body = self._body()
             if u.path == '/ingest':
                 items = body if isinstance(body, list) else [body]
+                db.set_cp('bridge.last_ingest', db.now_utc())
                 res = [runner.ingest(it) for it in items]
                 if any(r.get('accepted') for r in res): threading.Thread(target=lambda: modules.run('MASTER_ORCHESTRATOR'), daemon=True).start()
-                return self._send(200, {'results': res})
+                out = {'results': res}
+                if len(res) == 1: out.update(label=bool(res[0].get('label')), gmail_id=res[0].get('gmail_id'), code=res[0].get('code'), accepted=res[0].get('accepted'))
+                return self._send(200, out)
             if u.path == '/outbox/ack':
                 mid = body.get('msg_id')
                 if body.get('error'):
@@ -52,6 +56,13 @@ class H(BaseHTTPRequestHandler):
                 else:
                     db.q("UPDATE outbox SET status='SENT', sent_utc=?, gmail_id=? WHERE msg_id=?", [db.now_utc(), body.get('gmail_id'), mid])
                 return self._send(200, {'ok': True, 'msg_id': mid})
+            if u.path.startswith('/action/'):
+                from . import chain, docs_pack
+                act = u.path.split('/')[2]
+                if act == 'diagnostic': r = chain.diagnostic(queue=qs.get('send') == '1'); return self._send(200, r)
+                if act == 'docs_check': return self._send(200, docs_pack.check())
+                if act == 'protocol_pack': return self._send(200, docs_pack.send_pack(qs.get('reason', 'on_demand')))
+                return self._send(404, {'error': 'unknown action'})
             if u.path.startswith('/module/'):
                 name = u.path.split('/')[2].upper().replace('POLYMARKET_', '')
                 code, obj = modules.run(name, wait=qs.get('wait') == '1')

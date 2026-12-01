@@ -531,5 +531,32 @@
    "required": [],
    "properties": {}
   }
+ },
+ "report.diagnostic": {
+  "module": "POLYMARKET_MASTER_ORCHESTRATOR",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "protocol.docs_check": {
+  "module": "POLYMARKET_GITHUB_SYNC",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
+ },
+ "protocol.send_pack": {
+  "module": "POLYMARKET_GITHUB_SYNC",
+  "params_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {}
+  }
  }
 }

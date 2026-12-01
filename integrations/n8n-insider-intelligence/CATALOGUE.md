@@ -31,3 +31,6 @@ Une MISSION ne peut demander QUE ces opérations, avec EXACTEMENT ces paramètre
 | `github.stage_note` | POLYMARKET_GITHUB_SYNC | **name**:string, **markdown**:string |
 | `github.status` | POLYMARKET_GITHUB_SYNC | — |
 | `report.daily` | POLYMARKET_MASTER_ORCHESTRATOR | — |
+| `report.diagnostic` | POLYMARKET_MASTER_ORCHESTRATOR | — |
+| `protocol.docs_check` | POLYMARKET_GITHUB_SYNC | — |
+| `protocol.send_pack` | POLYMARKET_GITHUB_SYNC | — |
