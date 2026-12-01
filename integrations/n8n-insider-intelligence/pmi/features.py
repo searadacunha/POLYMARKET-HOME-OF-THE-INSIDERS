@@ -88,7 +88,9 @@ def leak_audit(inject_positive_control=True):
         if r['resolution_ts'] and r['resolution_ts'] <= r['prediction_ts']: v.append('resolved_before_prediction')
         return v
     viol = {}
-    for r in rows:
+    from . import batch
+    for i, r in enumerate(rows):
+        if i % 256 == 0: batch.check()
         for x in check(r): viol[x] = viol.get(x, 0) + 1
     pc = None
     if inject_positive_control:

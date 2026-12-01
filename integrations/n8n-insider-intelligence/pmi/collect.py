@@ -87,7 +87,9 @@ def trade_key(t):
     return hashlib.sha1(s.encode()).hexdigest()
 def store_trades(rows):
     now = db.now_ts(); n = 0
-    for t in rows:
+    from . import batch
+    for i, t in enumerate(rows):
+        if i % 64 == 0: batch.check()
         k = trade_key(t)
         usd = float(t.get('size') or 0) * float(t.get('price') or 0)
         r = db.q("INSERT INTO trades VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING trade_key",
@@ -95,27 +97,67 @@ def store_trades(rows):
                   t.get('outcome'), t.get('outcome_index'), float(t.get('size') or 0), float(t.get('price') or 0), usd, int(t.get('timestamp') or 0), now])
         n += len(r)
     return n
-def fetch_trades(conditions, max_pages=5, checkpoint=True):
-    """Newest-first cursor pages for up to 20 condition ids; stops at the stored high-water mark (incremental)."""
-    conditions = [c for c in conditions][:20]
-    if not conditions: return {'pages': 0, 'new': 0}
-    cpname = 'trades.hwm.' + hashlib.sha1(','.join(sorted(conditions)).encode()).hexdigest()[:12]
-    hwm = int(db.get_cp(cpname, 0) or 0)
-    if not hwm: hwm = db.now_ts() - CFG['monitor']['first_run_lookback_s']
-    cursor, pages, new, newest = None, 0, 0, hwm
-    while pages < int(max_pages):
-        r = net.get(D + '/v2/trades', {'condition': ','.join(conditions), 'limit': 500, 'cursor': cursor})
-        rows = r.get('data') or []; pages += 1
-        if not rows: break
+def _trade_scope(conditions):
+    conditions = list(dict.fromkeys(c.lower() for c in conditions))[:20]
+    name = 'trades.hwm.' + hashlib.sha1(','.join(sorted(conditions)).encode()).hexdigest()[:12]
+    return conditions, name
+
+
+def _trade_pages(conditions, max_pages, hwm):
+    cursor = None
+    for _ in range(max_pages):
+        response = net.get(D + '/v2/trades', {'condition': ','.join(conditions), 'limit': 500, 'cursor': cursor})
+        rows = response.get('data') or []
         ts = [int(x.get('timestamp') or 0) for x in rows]
-        if ts != sorted(ts, reverse=True): raise RuntimeError('trades tape not newest-first; refusing to checkpoint')
-        newest = max(newest, ts[0])
-        new += store_trades([x for x in rows if int(x.get('timestamp') or 0) >= hwm - 5])
-        if ts[-1] < hwm: break
-        cursor = (r.get('pagination') or {}).get('next_cursor')
-        if not cursor: break
-    if checkpoint: db.set_cp(cpname, newest)
-    return {'pages': pages, 'new': new, 'hwm_before': hwm, 'hwm_after': newest, 'gap_possible': pages >= int(max_pages)}
+        if ts != sorted(ts, reverse=True):
+            raise RuntimeError('trades tape not newest-first; refusing to checkpoint')
+        cursor = (response.get('pagination') or {}).get('next_cursor')
+        more = bool(ts and ts[-1] >= hwm and cursor)
+        yield [x for x in rows if int(x.get('timestamp') or 0) >= hwm - 5], (ts[0] if ts else hwm), more
+        if not more:
+            break
+
+
+def _advance_hwm(name, newest):
+    with db.LOCK:
+        db.set_cp(name, max(newest, int(db.get_cp(name, 0) or 0)))
+
+
+def fetch_trades(conditions, max_pages=5, checkpoint=True):
+    """Incremental cursor pages. A capped scan retains its watermark to preserve the gap for a later scan."""
+    conditions, name = _trade_scope(conditions)
+    if not conditions:
+        return {'pages': 0, 'new': 0}
+    hwm = int(db.get_cp(name, 0) or 0) or db.now_ts() - CFG['monitor']['first_run_lookback_s']
+    pages, new, newest, more = 0, 0, hwm, False
+    for rows, largest, more in _trade_pages(conditions, int(max_pages), hwm):
+        pages += 1
+        new += store_trades(rows)
+        newest = max(newest, largest)
+    if checkpoint and not more:
+        _advance_hwm(name, newest)
+    return {'pages': pages, 'new': new, 'hwm_before': hwm, 'hwm_after': hwm if more else newest, 'gap_possible': more}
+
+
+def prepare_trades(conditions, max_pages):
+    """Fetch bounded pages without writes. Check the original watermark before committing."""
+    conditions, name = _trade_scope(conditions)
+    previous = db.get_cp(name)
+    hwm = int(previous or 0) or db.now_ts() - CFG['monitor']['first_run_lookback_s']
+    pages = list(_trade_pages(conditions, max_pages, hwm))
+
+    def commit():
+        if db.get_cp(name) != previous:
+            raise RuntimeError('trade watermark changed during collection')
+        newest = max(hwm, *(row[1] for row in pages))
+        more = pages[-1][2]
+        new = sum(store_trades(rows) for rows, _, _ in pages)
+        if not more:
+            _advance_hwm(name, newest)
+        return {'pages': len(pages), 'new': new, 'hwm_before': hwm, 'hwm_after': hwm if more else newest, 'gap_possible': more}
+
+    return commit
+
 def activity(wallet, end_ts=None, condition=None, limit=500, max_pages=1, type_=None):
     rows, cursor = [], None
     for _ in range(int(max_pages)):
@@ -179,3 +221,14 @@ def funding(wallet, before_ts, window_hours=72, max_calls=40):
     return {'wallet': w, 'before_ts': int(before_ts), 'window_hours': window_hours, 'blocks': [b_start, b_end], 'rpc_calls': calls,
             'complete_window': complete, 'counterparties': dict(sorted(cp.items(), key=lambda x: -x[1])[:15]),
             'note': 'Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.', 'transfers_in': out[-50:]}
+
+
+def prepare_market(condition_id):
+    market = market_by_condition(condition_id) or market_by_condition(condition_id, closed='true')
+    fields = ('question', 'slug', 'endDate', 'closed', 'outcomes', 'outcomePrices', 'liquidityNum', 'volumeNum')
+
+    def commit():
+        return {'stored': bool(market and upsert_market(market)),
+                'market': {field: (market or {}).get(field) for field in fields}}
+
+    return commit

@@ -46,3 +46,22 @@ POLYMARKET_GITHUB_SYNC (30 min) compare le SHA-256 de chaque fichier GitHub avec
 → ERROR `GITHUB_DOCS_UNAVAILABLE` + BOOTSTRAP `kind=PROTOCOL_PACK` (2 parties, contenu intégral entre `===== BEGIN <fichier> sha256=… =====` et `===== END <fichier> =====`), une fois par jour.
 Opérations : `protocol.docs_check`, `protocol.send_pack`, `report.diagnostic`. Les missions sont toujours validées contre le schéma local : GitHub indisponible ne permet jamais d'exécuter une mission non conforme.
 Gmail : la requête de réception est `in:sent` (jamais `in:inbox`) ; les MISSION authentiques et tous les mails envoyés par n8n sont libellés `POLYMARKET-N8N` et archivés (jamais spam, jamais supprimés).
+
+## Lots avec dépendances dans le runtime 1.1.0
+
+Envoie les lots après confirmation de `batch_supported: true` dans le statut du service local. Les missions existantes utilisent toujours le format `polymarket-n8n/1` et leurs étapes s'exécutent dans l'ordre de la liste. Une mission contenant `batch` peut comporter jusqu'à 60 étapes. Chaque `step_id` est unique. Une étape peut déclarer `depends_on` avec des identifiants de la mission. Les étapes prêtes sont candidates à une exécution simultanée. Une dépendance doit être enregistrée avec le statut `OK` pour débloquer ses descendantes. Les paramètres sont explicites et restent fixes pendant le lot.
+
+| Champ de `batch` | Limite |
+|---|---|
+| `max_concurrency` | 1 à 8 demandés. Le plafond local par défaut est 4 et baisse selon la capacité CPU et la marge mémoire. |
+| `max_requests` | 0 à 2 048. La somme des quotas `max_requests` des étapes réseau doit tenir dans ce total. Chaque étape réseau exige un quota de 1 à 512. Les tentatives échouées, les retries et les tentatives avant redémarrage comptent. |
+| `max_wall_s` | 1 à 3 300 secondes à partir du démarrage du lot, temps d'interruption inclus. Les travaux déjà lancés disposent d'un délai réseau réduit et s'arrêtent aux points de vérification. |
+| `max_step_cpu_s` | 1 à 120 secondes de CPU Python par tentative d'étape, vérifiées aux points de contrôle. Les requêtes DuckDB ont leurs propres limites de threads et de mémoire. |
+
+Les étapes d'une même vague lisent l'état disponible au moment de leur requête. Pour exploiter une écriture du lot, déclare une dépendance. Pour répliquer une comparaison scientifique, conserve les mêmes données d'entrée, paramètres et dates. Les appels live et les résolutions périodiques peuvent faire varier ces données entre deux exécutions. `depends_on` ordonne les étapes. Il ne substitue aucune donnée à leurs paramètres.
+
+Un lot accepté produit un seul message `RESULTS`, après consolidation. Pour les gros résultats, le message liste les étapes avec leurs statuts, durées, erreurs, quantités de données manquantes et empreintes SHA-256. Le fichier référencé sous `full_result_file` contient les résultats complets. Sa taille et son SHA-256 sont fournis, ainsi qu'une référence de publication si le fichier tient dans la limite de staging GitHub. Les exports sont conservés dans le runtime local. `PARTIAL_DATA` signale une couverture incomplète. Les absences structurelles des sources documentaires apparaissent dans `data_missing` sans empêcher une étape réussie de satisfaire ses dépendances.
+
+Les étapes terminées sont reprises depuis DuckDB. Les écritures préparées dans un worker sont validées avec leur checkpoint dans la même transaction, dans l'ordre de la liste au sein d'une vague. Le quota Gmail s'applique à toutes les tentatives de remise au bridge, avec un maximum de 40 par jour civil à Lisbonne. Ce qui dépasse attend le prochain jour. Les missions anciennes gardent leur accusé d'acceptation. Les rejets restent explicites.
+
+Un exemple intégral est fourni dans [mission_parallel.json](protocol/examples/mission_parallel.json).

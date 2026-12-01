@@ -1,5 +1,5 @@
 """Gmail protocol polymarket-n8n/1: subject/body parsing, provenance, strict schema, chain, de-duplication, outbox."""
-import json, re, hashlib, hmac, secrets, email.utils
+import json, re, hashlib, math, secrets, email.utils
 import jsonschema
 from .config import CFG, ROOT
 from . import db
@@ -16,17 +16,26 @@ FORBIDDEN_PATTERNS = [r'\bimport\s', r'eval\s*\(', r'exec\s*\(', r'subprocess', 
     r'\bbash\b', r'\bsh -c', r'powershell', r'<script', r'sendTransaction', r'eth_sendRawTransaction', r'\bpython3?\s+-c']
 def mission_schema():
     from .ops import OPS
-    step_variants = []
-    for name, op in OPS.items():
-        step_variants.append({'type': 'object', 'additionalProperties': False, 'required': ['step_id', 'operation', 'params'],
-            'properties': {'step_id': {'type': 'string', 'pattern': '^S[0-9]{1,3}$'}, 'operation': {'const': name},
-                           'params': op['params'], 'purpose': {'type': 'string', 'maxLength': 500},
-                           'hypothesis_id': {'type': ['string', 'null'], 'pattern': '^H-[A-Z0-9-]{1,30}$'}}})
+    step_id = {'type': 'string', 'pattern': '^S[0-9]{1,3}$'}
+    step = {'type': 'object', 'additionalProperties': False, 'required': ['step_id', 'operation', 'params'],
+            'properties': {'step_id': step_id, 'operation': {'type': 'string'}, 'params': {'type': 'object'},
+                           'purpose': {'type': 'string', 'maxLength': 500},
+                           'hypothesis_id': {'type': ['string', 'null'], 'pattern': '^H-[A-Z0-9-]{1,30}$'},
+                           'depends_on': {'type': 'array', 'maxItems': 32, 'uniqueItems': True, 'items': step_id},
+                           'max_requests': {'type': 'integer', 'minimum': 1, 'maximum': 512}},
+            'oneOf': [{'properties': {'operation': {'const': name}, 'params': op['params']}} for name, op in OPS.items()]}
+    budget_maxima = {'max_concurrency': (1, 8), 'max_requests': (0, 2048), 'max_wall_s': (1, 3300), 'max_step_cpu_s': (1, 120)}
+    batch = {'type': 'object', 'additionalProperties': False, 'required': list(budget_maxima),
+             'properties': {key: {'type': 'integer', 'minimum': lower, 'maximum': upper}
+                            for key, (lower, upper) in budget_maxima.items()}}
     scalar = {'type': ['string', 'number', 'integer', 'boolean', 'null']}
     return {'$schema': 'https://json-schema.org/draft/2020-12/schema', '$id': 'polymarket-n8n/1/mission', 'title': 'POLYMARKET-N8N MISSION',
         'type': 'object', 'additionalProperties': False,
         'required': ['protocol', 'type', 'mission_id', 'cycle_id', 'status', 'created_utc', 'objective', 'dataset', 'method',
                      'parameters', 'success_criteria', 'steps', 'github_ref', 'results', 'previous_mission_id'],
+        'if': {'required': ['batch']},
+        'else': {'properties': {'steps': {'maxItems': 20, 'items': {'not': {'anyOf': [
+            {'required': ['depends_on']}, {'required': ['max_requests']}]}}}}},
         'properties': {
             'protocol': {'const': PROTOCOL}, 'type': {'const': 'MISSION'}, 'mission_id': MISSION_ID,
             'cycle_id': {'type': 'integer', 'minimum': 1, 'maximum': 10000}, 'status': {'enum': ['NEW', 'CANCEL']},
@@ -41,7 +50,8 @@ def mission_schema():
             'method': {'type': 'string', 'maxLength': 2000},
             'parameters': {'type': 'object', 'maxProperties': 30, 'additionalProperties': {'anyOf': [scalar, {'type': 'array', 'maxItems': 50, 'items': scalar}]}},
             'success_criteria': {'type': 'array', 'minItems': 1, 'maxItems': 10, 'items': {'type': 'string', 'maxLength': 500}},
-            'steps': {'type': 'array', 'maxItems': 20, 'items': {'oneOf': step_variants}},
+            'steps': {'type': 'array', 'maxItems': 60, 'items': step},
+            'batch': batch,
             'hypotheses': {'type': 'array', 'maxItems': 20, 'items': {'type': 'object', 'additionalProperties': False,
                 'required': ['id', 'action', 'statement'], 'properties': {'id': {'type': 'string', 'pattern': '^H-[A-Z0-9-]{1,30}$'},
                 'action': {'enum': ['OPEN', 'UPDATE', 'CLOSE']}, 'statement': {'type': 'string', 'maxLength': 1500},
@@ -73,7 +83,21 @@ def extract_block(text):
     if text.count(BEGIN) != 1: return None, 'MULTIPLE_JSON_BLOCKS'
     raw = text[i + len(BEGIN):j].strip()
     if len(raw.encode()) > 64000: return None, 'BLOCK_TOO_LARGE'
-    try: return json.loads(raw), None
+    def unique_pairs(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError(f'duplicate JSON key: {key}')
+            obj[key] = value
+        return obj
+
+    def finite(token):
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError('non-finite JSON number')
+        return value
+
+    try: return json.loads(raw, object_pairs_hook=unique_pairs, parse_float=finite, parse_constant=finite), None
     except Exception as e: return None, f'JSON_INVALID: {e}'
 def forbidden(raw):
     for p in FORBIDDEN_PATTERNS:
@@ -113,16 +137,42 @@ def text_of(item):
     return t
 def new_result_id(): return 'R-' + secrets.token_hex(12)
 def outbox_put(type_, subj, obj=None, preface='', dedupe_key=None, to=None, text=None):
-    if dedupe_key and db.q("SELECT 1 FROM outbox WHERE dedupe_key=?", [dedupe_key]): return None
-    sent_today = db.q("SELECT count(*) FROM outbox WHERE substr(created_utc,1,10)=substr(?,1,10)", [db.now_utc()])[0][0]
-    cap = CFG['gmail']['max_outbox_per_day']
-    status = 'PENDING' if sent_today < cap or type_ in ('ERROR',) else 'HOLD_DAILY_CAP'
     body = text if text is not None else body_block(obj, preface)
     if len(body.encode()) > CFG['gmail']['body_max_bytes']:
-        body = body.encode()[:CFG['gmail']['body_max_bytes'] - 200].decode('utf-8', 'ignore') + '\n[TRONQUÉ — résultat complet dans state/exports et GitHub]\n'
+        if type_ == 'RESULTS':
+            raise ValueError('RESULTS email must contain a complete JSON block')
+        body = body.encode()[:CFG['gmail']['body_max_bytes'] - 200].decode('utf-8', 'ignore') + '\n[TRONQUÉ]\n'
     from .secrets_guard import scrub
     body = scrub(body); subj = scrub(subj)
-    mid = 'O-' + secrets.token_hex(8)
-    db.q("INSERT INTO outbox VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", [mid, type_, subj, body, to or CFG['result_recipient'], status,
-         db.now_utc(), None, None, 0, None, dedupe_key])
+    with db.LOCK:
+        if dedupe_key and db.q("SELECT 1 FROM outbox WHERE dedupe_key=?", [dedupe_key]):
+            return None
+        mid = 'O-' + secrets.token_hex(8)
+        db.q("INSERT INTO outbox VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", [mid, type_, subj, body, to or CFG['result_recipient'],
+             'PENDING', db.now_utc(), None, None, 0, None, dedupe_key])
     return mid
+
+
+def lease_outbox(limit, now=None):
+    """Count every lease attempt in the Lisbon calendar day before handing it to n8n."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    now = db.now_ts() if now is None else now
+    local = datetime.fromtimestamp(now, ZoneInfo('Europe/Lisbon'))
+    start_utc = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
+    key = 'gmail.leases.' + local.date().isoformat()
+    with db.transaction():
+        used = db.get_cp(key)
+        if used is None:
+            # Account for messages sent/leased today before an upgrade.
+            used = db.q("SELECT count(*) FROM outbox WHERE sent_utc>=?", [db.ts_utc(start_utc.timestamp())])[0][0]
+        used = int(used)
+        cap = min(40, CFG['gmail']['max_outbox_per_day'])
+        limit = min(max(0, cap - used), max(0, limit))
+        db.q("UPDATE outbox SET status='PENDING' WHERE status='LEASED' AND sent_utc<?", [db.ts_utc(now - 900)])
+        msgs = db.qd("""SELECT msg_id, type, subject, body, to_addr AS "to" FROM outbox
+                        WHERE status IN ('PENDING','HOLD_DAILY_CAP') ORDER BY created_utc, msg_id LIMIT ?""", [limit])
+        for message in msgs:
+            db.q("UPDATE outbox SET status='LEASED', sent_utc=? WHERE msg_id=?", [db.ts_utc(now), message['msg_id']])
+        db.set_cp(key, used + len(msgs))
+        return msgs

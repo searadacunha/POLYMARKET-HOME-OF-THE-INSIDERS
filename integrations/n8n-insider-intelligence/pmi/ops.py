@@ -1,5 +1,4 @@
 """Allowlisted operations GPT may request in a MISSION. Typed params only; no code, no paths, no shell."""
-import json
 from . import analysis, collect, features, db, protocol
 from .config import ROOT
 ADDR = {'type': 'string', 'pattern': '^0x[a-fA-F0-9]{40}$'}
@@ -21,13 +20,15 @@ OPS = {
  'inventory.get': {'params': P(), 'fn': lambda p: _inv(), 'module': 'REPLICATION_ENGINE'},
  'market.discover': {'params': P({'max_events': {'type': 'integer', 'minimum': 10, 'maximum': 1000}}), 'fn': lambda p: collect.discover(p.get('max_events')), 'module': 'MARKET_DISCOVERY'},
  'market.list': {'params': P({'asym_class': {'enum': ['HIGH', 'MEDIUM', 'LOW', 'AMBIGUOUS', 'EXCLUDED']}, 'watch_only': {'type': 'boolean'}, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 200}}),
-     'fn': lambda p: db.qd("SELECT condition_id, question, asym_class, asym_reason, liquidity, volume24h, end_date, watch FROM markets WHERE (? IS NULL OR asym_class=?) AND (NOT ? OR watch) ORDER BY volume24h DESC LIMIT ?",
+     'fn': lambda p: db.qd("SELECT condition_id, question, asym_class, asym_reason, liquidity, volume24h, end_date, watch FROM markets WHERE (? IS NULL OR asym_class=?) AND (NOT ? OR watch) ORDER BY volume24h DESC, condition_id LIMIT ?",
                            [p.get('asym_class'), p.get('asym_class'), bool(p.get('watch_only', False)), p.get('limit', 50)]), 'module': 'MARKET_DISCOVERY'},
  'market.set_watch': {'params': P({'condition_id': CID, 'watch': {'type': 'boolean'}}, ['condition_id', 'watch']),
      'fn': lambda p: (db.q("UPDATE markets SET watch=? WHERE condition_id=?", [p['watch'], p['condition_id']]), {'condition_id': p['condition_id'], 'watch': p['watch']})[1], 'module': 'MARKET_DISCOVERY'},
- 'market.fetch': {'params': P({'condition_id': CID}, ['condition_id']), 'fn': lambda p: (lambda m: {'stored': bool(m and collect.upsert_market(m)), 'market': {k: (m or {}).get(k) for k in ('question', 'slug', 'endDate', 'closed', 'outcomes', 'outcomePrices', 'liquidityNum', 'volumeNum')}})(collect.market_by_condition(p['condition_id']) or collect.market_by_condition(p['condition_id'], closed='true')), 'module': 'MARKET_DISCOVERY'},
+ 'market.fetch': {'params': P({'condition_id': CID}, ['condition_id']),
+     'fn': lambda p: collect.prepare_market(p['condition_id'])(), 'prepare': lambda p: collect.prepare_market(p['condition_id']), 'module': 'MARKET_DISCOVERY'},
  'trades.fetch': {'params': P({'condition_ids': {'type': 'array', 'minItems': 1, 'maxItems': 20, 'items': CID}, 'max_pages': {'type': 'integer', 'minimum': 1, 'maximum': 40}}, ['condition_ids']),
-     'fn': lambda p: collect.fetch_trades(p['condition_ids'], p.get('max_pages', 5)), 'module': 'LIVE_MONITOR'},
+     'fn': lambda p: collect.fetch_trades(p['condition_ids'], p.get('max_pages', 5)),
+     'prepare': lambda p: collect.prepare_trades(p['condition_ids'], p.get('max_pages', 5)), 'module': 'LIVE_MONITOR'},
  'monitor.run': {'params': P({'max_pages': {'type': 'integer', 'minimum': 1, 'maximum': 20}}), 'fn': lambda p: analysis.monitor_run(p.get('max_pages')), 'module': 'LIVE_MONITOR'},
  'position.reconstruct': {'params': P({'wallet': ADDR, 'condition_id': CID}, ['wallet', 'condition_id']), 'fn': lambda p: analysis.reconstruct_position(p['wallet'], p['condition_id']), 'module': 'REPLICATION_ENGINE'},
  'replication.case': {'params': P({'condition_id': CID, 'wallets': {'type': 'array', 'minItems': 1, 'maxItems': 20, 'items': ADDR}, 'public_event_ts': TS}, ['condition_id', 'wallets']),
@@ -40,15 +41,22 @@ OPS = {
      'fn': _score_wallet_entry, 'module': 'FEATURE_ENGINE'},
  'features.leak_audit': {'params': P(), 'fn': lambda p: features.leak_audit(), 'module': 'FEATURE_ENGINE'},
  'entries.list': {'params': P({'min_level': {'type': 'number', 'minimum': 0, 'maximum': 100}, 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 200}}),
-     'fn': lambda p: db.qd("SELECT entry_id, condition_id, wallet, outcome, usd, price, event_ts, anomaly_level, components, alert_id FROM entries WHERE anomaly_level>=? ORDER BY event_ts DESC LIMIT ?", [p.get('min_level', 0), p.get('limit', 50)]), 'module': 'FEATURE_ENGINE'},
- 'backtest.run': {'params': P({'min_level': {'type': 'number', 'minimum': 0, 'maximum': 100}, 'split_ts': TS, 'fee_per_usd': {'type': 'number', 'minimum': 0, 'maximum': 0.2}}),
-     'fn': lambda p: analysis.backtest(p.get('min_level'), p.get('split_ts'), p.get('fee_per_usd', 0.02)), 'module': 'BACKTEST_ENGINE'},
+     'fn': lambda p: db.qd("SELECT entry_id, condition_id, wallet, outcome, usd, price, event_ts, anomaly_level, components, alert_id FROM entries WHERE anomaly_level>=? ORDER BY event_ts DESC, entry_id LIMIT ?", [p.get('min_level', 0), p.get('limit', 50)]), 'module': 'FEATURE_ENGINE'},
+ 'backtest.run': {'params': P({'min_level': {'type': 'number', 'minimum': 0, 'maximum': 100}, 'split_ts': TS, 'condition_id': CID, 'fee_per_usd': {'type': 'number', 'minimum': 0, 'maximum': 0.2}}),
+     'fn': lambda p: analysis.backtest(p.get('min_level'), p.get('split_ts'), p.get('fee_per_usd', 0.02), p.get('condition_id')), 'module': 'BACKTEST_ENGINE'},
+ 'controls.cohort': {'params': P({'from_ts': TS, 'before_ts': TS, 'seed': {'type': 'integer', 'minimum': 0, 'maximum': 2147483647},
+                                 'condition_id': CID, 'asym_class': {'enum': ['HIGH', 'MEDIUM', 'LOW', 'AMBIGUOUS']},
+                                 'limit': {'type': 'integer', 'minimum': 1, 'maximum': 500}}, ['from_ts', 'before_ts', 'seed', 'limit']),
+     'fn': lambda p: analysis.control_cohort(p), 'module': 'BACKTEST_ENGINE'},
  'stats.binomial': {'params': P({'wins': {'type': 'integer', 'minimum': 0}, 'n': {'type': 'integer', 'minimum': 1, 'maximum': 10000000}, 'p0': {'type': 'number', 'minimum': 0, 'maximum': 1}}, ['wins', 'n', 'p0']),
      'fn': lambda p: {'p_value_one_sided': analysis.binom_sf(p['wins'], p['n'], p['p0'])}, 'module': 'BACKTEST_ENGINE'},
  'validation.resolve': {'params': P({'max_markets': {'type': 'integer', 'minimum': 1, 'maximum': 300}}), 'fn': lambda p: analysis.resolve_markets(p.get('max_markets', 60)), 'module': 'PROSPECTIVE_VALIDATION'},
  'validation.paper_report': {'params': P(), 'fn': lambda p: analysis.paper_report(), 'module': 'PROSPECTIVE_VALIDATION'},
- 'research.collect': {'params': P({'queries': {'type': 'array', 'maxItems': 10, 'items': {'type': 'string', 'maxLength': 120, 'pattern': '^[^`$<>{};|&]*$'}}, 'langs': {'type': 'array', 'maxItems': 4, 'items': {'enum': ['en', 'fr', 'pt', 'es']}}}),
-     'fn': lambda p: analysis.research_collect(p.get('queries'), p.get('langs')), 'module': 'EXTERNAL_RESEARCH'},
+ 'research.collect': {'params': P({'queries': {'type': 'array', 'maxItems': 10, 'items': {'type': 'string', 'maxLength': 120, 'pattern': '^[^`$<>{};|&]*$'}}, 'langs': {'type': 'array', 'maxItems': 4, 'items': {'enum': ['en', 'fr', 'pt', 'es']}},
+                                 'sources': {'type': 'array', 'minItems': 1, 'maxItems': 4, 'uniqueItems': True,
+                                             'items': {'enum': ['news', 'arxiv', 'github', 'hackernews']}}}),
+     'fn': lambda p: analysis.research_collect(p.get('queries'), p.get('langs'), p.get('sources')),
+     'prepare': lambda p: analysis.prepare_research(p.get('queries'), p.get('langs'), p.get('sources')), 'module': 'EXTERNAL_RESEARCH'},
  'research.list': {'params': P({'limit': {'type': 'integer', 'minimum': 1, 'maximum': 200}, 'only_with_wallets': {'type': 'boolean'}}),
      'fn': lambda p: analysis.research_list(p.get('limit', 30), p.get('only_with_wallets', False)), 'module': 'EXTERNAL_RESEARCH'},
  'research.set_status': {'params': P({'url': {'type': 'string', 'maxLength': 600, 'pattern': '^https?://'}, 'status': {'enum': ['UNVERIFIED'] + protocol.CASE_VERDICTS}}, ['url', 'status']),
@@ -69,5 +77,12 @@ def _diag():
 def _docs():
     from . import docs_pack
     return docs_pack
+# These operations either read state or return an ordered commit for their writes.
+NETWORK_BATCH = {'market.fetch', 'trades.fetch', 'position.reconstruct', 'replication.case', 'wallet.funding', 'research.collect'}
+BATCH = NETWORK_BATCH | {'market.list', 'features.leak_audit', 'entries.list', 'backtest.run', 'stats.binomial',
+                         'controls.cohort', 'research.list'}
+for name in BATCH:
+    OPS[name].update(batch=True, network=name in NETWORK_BATCH)
+
 def catalogue():
-    return {name: {'module': 'POLYMARKET_' + op['module'], 'params_schema': op['params']} for name, op in OPS.items()}
+    return {name: {'module': 'POLYMARKET_' + op['module'], 'params_schema': op['params'], 'batch': op.get('batch', False), 'batch_network': op.get('network', False)} for name, op in OPS.items()}

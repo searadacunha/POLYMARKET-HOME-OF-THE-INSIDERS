@@ -1,3 +1,3 @@
 """Polymarket Insider Intelligence runtime — deterministic executor (no AI)."""
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MODEL_VERSION = "anomaly-v0-unweighted"

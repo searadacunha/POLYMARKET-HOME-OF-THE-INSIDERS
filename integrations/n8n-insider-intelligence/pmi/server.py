@@ -26,10 +26,7 @@ class H(BaseHTTPRequestHandler):
             if u.path == '/outbox':
                 db.set_cp('bridge.last_outbox_poll', db.now_utc())
                 lim = min(int(qs.get('limit', 10)), 20)
-                with db.LOCK:
-                    db.q("UPDATE outbox SET status='PENDING' WHERE status='LEASED' AND sent_utc < ?", [db.ts_utc(db.now_ts() - 900)])
-                    msgs = db.qd("SELECT msg_id, type, subject, body, to_addr AS \"to\" FROM outbox WHERE status='PENDING' ORDER BY created_utc LIMIT ?", [lim])
-                    for m in msgs: db.q("UPDATE outbox SET status='LEASED', sent_utc=? WHERE msg_id=?", [db.now_utc(), m['msg_id']])
+                msgs = protocol.lease_outbox(lim)
                 return self._send(200, {'messages': msgs})
             if u.path.startswith('/module/') and u.path.endswith('/last'):
                 name = u.path.split('/')[2]

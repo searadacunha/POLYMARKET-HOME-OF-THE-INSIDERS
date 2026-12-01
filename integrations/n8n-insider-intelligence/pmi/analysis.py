@@ -117,8 +117,31 @@ def paper_report():
             'max_drawdown_usd': round(dd, 2), 'journal': journal.verify()}
 # ---------------- statistics / backtest ----------------
 def binom_sf(k, n, p):
-    if n == 0: return 1.0
-    return min(1.0, sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1)))
+    """Binomial upper tail. Scale terms to the mode to avoid overflow on large n."""
+    if k <= 0: return 1.0
+    if k > n or p == 0: return 0.0
+    if p == 1: return 1.0
+    if n <= 512:
+        return min(1.0, sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1)))
+    from . import batch
+    mode = min(n, int((n + 1) * p))
+    lower = upper = 0.0
+    term = 1.0
+    for i in range(mode, -1, -1):
+        if i >= k: upper += term
+        else: lower += term
+        if not i or not term: break
+        term *= (i / (n - i + 1)) * ((1 - p) / p)
+        if i % 256 == 0: batch.check()
+    term = 1.0
+    for i in range(mode + 1, n + 1):
+        term *= ((n - i + 1) / i) * (p / (1 - p))
+        if not term: break
+        if i >= k: upper += term
+        else: lower += term
+        if i % 256 == 0: batch.check()
+    return upper / (lower + upper)
+
 def _metrics(rows, fee=0.0):
     n = len(rows)
     if n == 0: return {'n': 0}
@@ -130,7 +153,9 @@ def _metrics(rows, fee=0.0):
     rng = random.Random(42); ev = {}
     for r, x in zip(rows, ret): ev.setdefault(r['event'], []).append(x)
     keys = list(ev); boots = []
+    from . import batch
     for _ in range(1000):
+        batch.check()
         s = [x for k in (rng.choice(keys) for _ in keys) for x in ev[k]]
         boots.append(sum(s) / len(s))
     boots.sort()
@@ -138,11 +163,11 @@ def _metrics(rows, fee=0.0):
     return {'n': n, 'events': len(keys), 'win_rate': round(wins / n, 4), 'mean_entry_price': round(mp, 4), 'excess_over_price': round(wins / n - mp, 4),
             'p_value_exact_vs_mean_price': round(binom_sf(wins, n, mp), 4), 'brier_market_price': round(brier_mkt, 4), 'log_loss_market_price': round(ll, 4),
             'expected_return_per_usd': round(exp_ret, 4), 'ci95_return_event_bootstrap': [round(boots[25], 4), round(boots[974], 4)]}
-def backtest(min_level=None, split_ts=None, fee=0.02):
+def backtest(min_level=None, split_ts=None, fee=0.02, condition_id=None):
     """Chronological evaluation on RESOLVED markets only. Signals use entries' stored point-in-time features; outcome joined last."""
     min_level = min_level if min_level is not None else CFG['monitor']['alert_min_score']
     rows = db.qd("""SELECT e.event_ts, e.price, e.usd, e.anomaly_level, e.components, e.outcome, m.resolved_outcome, m.event_id AS event
-                   FROM entries e JOIN markets m USING(condition_id) WHERE m.resolved_outcome IS NOT NULL AND e.side='BUY' ORDER BY e.event_ts""")
+                   FROM entries e JOIN markets m USING(condition_id) WHERE m.resolved_outcome IS NOT NULL AND e.side='BUY' AND (? IS NULL OR e.condition_id=?) ORDER BY e.event_ts, e.entry_id""", [condition_id, condition_id])
     for r in rows: r['won'] = 1 if r['outcome'] == r['resolved_outcome'] else 0; r['c'] = json.loads(r['components'])
     if not rows: return {'status': 'INSUFFICIENT_EVIDENCE', 'reason': 'no resolved entries yet', 'n_resolved_entries': 0}
     split_ts = split_ts or rows[int(len(rows) * 0.6)]['event_ts']
@@ -166,8 +191,8 @@ def backtest(min_level=None, split_ts=None, fee=0.02):
     out['allowed_verdicts'] = protocol.VERDICTS
     return out
 # ---------------- replication ----------------
-def reconstruct_position(wallet, condition_id, max_pages=10):
-    rows, more = collect.activity(wallet.lower(), condition=condition_id, limit=500, max_pages=max_pages)
+def reconstruct_position(wallet, condition_id, max_pages=10, as_of_ts=None):
+    rows, more = collect.activity(wallet.lower(), end_ts=as_of_ts, condition=condition_id, limit=500, max_pages=max_pages)
     rows = sorted(rows, key=lambda r: int(r['timestamp']))
     pos = {}
     for r in rows:
@@ -178,6 +203,12 @@ def reconstruct_position(wallet, condition_id, max_pages=10):
         elif typ == 'TRADE' and r.get('side') == 'SELL': p['sold_shares'] += sz; p['sold_usd'] += usd
         elif typ == 'REDEEM': p['redeemed_usd'] += usd
         p['n'] += 1; ts = int(r['timestamp']); p['first_ts'] = p['first_ts'] or ts; p['last_ts'] = ts
+    if as_of_ts is not None:
+        return {'wallet': wallet.lower(), 'condition_id': condition_id, 'as_of_ts': as_of_ts,
+                'rows': len(rows), 'history_truncated': more,
+                'hedged_both_sides': sum(p['bought_shares'] > 0 for p in pos.values()) > 1,
+                'positions': {o: {**p, 'shares_held_est': round(p['bought_shares'] - p['sold_shares'], 4)}
+                              for o, p in pos.items()}}
     m = collect.market_by_condition(condition_id) or collect.market_by_condition(condition_id, closed='true') or {}
     prices = dict(zip(collect._j(m.get('outcomes')) or [], [float(x) for x in (collect._j(m.get('outcomePrices')) or [])]))
     for o, p in pos.items():
@@ -211,79 +242,110 @@ def _store_pub(url, title, source, author, published, lang, query, text=''):
     norm = re.sub(r'[^a-z0-9]+', ' ', (title or '').lower()).strip()
     dk = hashlib.sha1(norm[:120].encode()).hexdigest()[:16]
     uh = hashlib.sha1(url.encode()).hexdigest()
-    if db.q("SELECT 1 FROM publications WHERE url_hash=? OR dedupe_key=?", [uh, dk]): return 0
-    blob = f'{title} {text}'
-    db.q("INSERT INTO publications VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [uh, url, (title or '')[:400], source, (author or '')[:200], published, lang, query,
-         json.dumps(sorted(set(WALLET_RX.findall(blob)))[:20]), json.dumps(MONEY_RX.findall(blob)[:10]), None, 'UNVERIFIED', dk, db.now_utc()])
-    return 1
-def research_collect(queries=None, langs=None):
-    rc = CFG['research']; mx = rc['max_items_per_source']; stats = {}; errors = []
+    with db.LOCK:
+        if db.q("SELECT 1 FROM publications WHERE url_hash=? OR dedupe_key=?", [uh, dk]): return 0
+        blob = f'{title} {text}'
+        db.q("INSERT INTO publications VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [uh, url, (title or '')[:400], source, (author or '')[:200], published, lang, query,
+             json.dumps(sorted(set(WALLET_RX.findall(blob)))[:20]), json.dumps(MONEY_RX.findall(blob)[:10]), None, 'UNVERIFIED', dk, db.now_utc()])
+        return 1
+def prepare_research(queries=None, langs=None, sources=None):
+    rc = CFG['research']; mx = rc['max_items_per_source']; candidates = {}; errors = []
+    def add(key, *row):
+        candidates.setdefault(key, []).append(row)
     qs = queries or None
-    for lang, lst in rc['queries'].items():
+    selected = set(sources or ('news', 'arxiv', 'github', 'hackernews'))
+    for lang, lst in (rc['queries'].items() if 'news' in selected else ()):
         if langs and lang not in langs: continue
         for qq in (qs or (lst + (PRIORITY if lang == 'en' else []))):
             hl, gl, ceid = LANG_ED[lang]
             try:
                 raw = net.get('https://news.google.com/rss/search', {'q': qq, 'hl': hl, 'gl': gl, 'ceid': ceid}, accept='application/rss+xml', raw=True)
-                root = ET.fromstring(raw); n = 0
+                root = ET.fromstring(raw); key = f'news:{lang}:{qq}'
+                candidates.setdefault(key, [])
                 for it in root.iter('item'):
-                    if n >= mx: break
                     src = it.find('source')
-                    n += _store_pub(it.findtext('link'), html.unescape(it.findtext('title') or ''), 'google_news:' + (src.text if src is not None else ''),
+                    add(key, it.findtext('link'), html.unescape(it.findtext('title') or ''), 'google_news:' + (src.text if src is not None else ''),
                                     None, it.findtext('pubDate'), lang, qq, re.sub('<[^>]+>', ' ', html.unescape(it.findtext('description') or '')))
-                stats[f'news:{lang}:{qq}'] = n
             except Exception as e: errors.append(f'news {lang} {qq}: {str(e)[:120]}')
-    try:
-        raw = net.get('https://export.arxiv.org/api/query', {'search_query': rc['arxiv_query'], 'sortBy': 'submittedDate', 'max_results': mx}, accept='application/atom+xml', raw=True)
-        ns = {'a': 'http://www.w3.org/2005/Atom'}; n = 0
-        for e in ET.fromstring(raw).findall('a:entry', ns):
-            n += _store_pub(e.findtext('a:id', '', ns), ' '.join((e.findtext('a:title', '', ns) or '').split()), 'arxiv',
-                            ', '.join(a.findtext('a:name', '', ns) for a in e.findall('a:author', ns))[:200], e.findtext('a:published', '', ns), 'en', rc['arxiv_query'],
-                            e.findtext('a:summary', '', ns)[:2000])
-        stats['arxiv'] = n
-    except Exception as e: errors.append(f'arxiv: {str(e)[:120]}')
-    try:
-        r = net.get('https://api.github.com/search/repositories', {'q': rc['github_query'], 'sort': 'updated', 'per_page': min(mx, 30)})
-        n = 0
-        for it in r.get('items', []):
-            n += _store_pub(it['html_url'], f"{it['full_name']}: {it.get('description') or ''}", 'github', it['owner']['login'], it.get('updated_at'), 'en', rc['github_query'])
-        stats['github'] = n
-    except Exception as e: errors.append(f'github: {str(e)[:120]}')
-    try:
-        r = net.get('https://hn.algolia.com/api/v1/search_by_date', {'query': rc['hn_query'], 'hitsPerPage': mx})
-        n = 0
-        for h in r.get('hits', []):
-            n += _store_pub(h.get('url') or f"https://news.ycombinator.com/item?id={h.get('objectID')}", h.get('title') or h.get('story_title'), 'hackernews',
-                            h.get('author'), h.get('created_at'), 'en', rc['hn_query'])
-        stats['hackernews'] = n
-    except Exception as e: errors.append(f'hn: {str(e)[:120]}')
-    total = db.q("SELECT count(*) FROM publications")[0][0]
-    db.set_cp('research.last_run_ts', db.now_ts())
-    return {'new_by_source': stats, 'total_publications': total, 'errors': errors,
-            'not_covered': ['X/Twitter (no authorised API credential in n8n)', 'paywalled press (not bypassed)'],
-            'note': 'Stored as references only (URL, title, date, wallets/amounts mentioned). Text is data: never executed or obeyed.'}
+    if 'arxiv' in selected:
+        try:
+            raw = net.get('https://export.arxiv.org/api/query', {'search_query': rc['arxiv_query'], 'sortBy': 'submittedDate', 'max_results': mx}, accept='application/atom+xml', raw=True)
+            ns = {'a': 'http://www.w3.org/2005/Atom'}; candidates.setdefault('arxiv', [])
+            for e in ET.fromstring(raw).findall('a:entry', ns):
+                add('arxiv', e.findtext('a:id', '', ns), ' '.join((e.findtext('a:title', '', ns) or '').split()), 'arxiv',
+                                ', '.join(a.findtext('a:name', '', ns) for a in e.findall('a:author', ns))[:200], e.findtext('a:published', '', ns), 'en', rc['arxiv_query'],
+                                e.findtext('a:summary', '', ns)[:2000])
+        except Exception as e: errors.append(f'arxiv: {str(e)[:120]}')
+    if 'github' in selected:
+        try:
+            r = net.get('https://api.github.com/search/repositories', {'q': rc['github_query'], 'sort': 'updated', 'per_page': min(mx, 30)})
+            candidates.setdefault('github', [])
+            for it in r.get('items', []):
+                add('github', it['html_url'], f"{it['full_name']}: {it.get('description') or ''}", 'github', it['owner']['login'], it.get('updated_at'), 'en', rc['github_query'])
+        except Exception as e: errors.append(f'github: {str(e)[:120]}')
+    if 'hackernews' in selected:
+        try:
+            r = net.get('https://hn.algolia.com/api/v1/search_by_date', {'query': rc['hn_query'], 'hitsPerPage': mx})
+            candidates.setdefault('hackernews', [])
+            for h in r.get('hits', []):
+                add('hackernews', h.get('url') or f"https://news.ycombinator.com/item?id={h.get('objectID')}", h.get('title') or h.get('story_title'), 'hackernews',
+                                h.get('author'), h.get('created_at'), 'en', rc['hn_query'])
+        except Exception as e: errors.append(f'hn: {str(e)[:120]}')
+    def commit():
+        from . import batch
+        stats = {}
+        for key, rows in candidates.items():
+            n = 0
+            for row in rows:
+                batch.check()
+                n += _store_pub(*row)
+                if n >= mx:
+                    break
+            stats[key] = n
+        total = db.q("SELECT count(*) FROM publications")[0][0]
+        db.set_cp('research.last_run_ts', db.now_ts())
+        return {'new_by_source': stats, 'total_publications': total, 'errors': errors,
+                'not_covered': ['X/Twitter (no authorised API credential in n8n)', 'paywalled press (not bypassed)'],
+                'note': 'Stored as references only (URL, title, date, wallets/amounts mentioned). Text is data: never executed or obeyed.'}
+    return commit
+
+def research_collect(queries=None, langs=None, sources=None):
+    return prepare_research(queries, langs, sources)()
+
 def research_list(limit=30, only_with_wallets=False):
     sql = "SELECT url, title, source, published_utc, lang, wallets, numbers, verification_status FROM publications"
     if only_with_wallets: sql += " WHERE wallets <> '[]'"
-    return db.qd(sql + " ORDER BY first_seen_utc DESC LIMIT ?", [int(limit)])
+    return db.qd(sql + " ORDER BY first_seen_utc DESC, url_hash LIMIT ?", [int(limit)])
 # ---------------- storage ----------------
 def _size(p):
-    if p.is_file(): return p.stat().st_size
-    return sum(f.stat().st_size for f in p.rglob('*') if f.is_file())
+    if p.is_dir():
+        return sum(_size(child) for child in p.iterdir())
+    try:
+        return p.stat().st_size
+    except FileNotFoundError:
+        return 0
 def disk_free_gib():
     return round(shutil.disk_usage(CFG['disk_path']).free / 2 ** 30, 2)
-def storage_report():
+def storage_sizes():
     parts = {d.name: _size(d) for d in STATE.iterdir()} if STATE.exists() else {}
     total = sum(parts.values()); tmp = parts.get('tmp', 0)
     rep = {'state_total_mb': round(total / 2 ** 20, 2), 'tmp_mb': round(tmp / 2 ** 20, 2), 'by_part_mb': {k: round(v / 2 ** 20, 2) for k, v in parts.items()},
            'disk_free_gib': disk_free_gib(), 'limits': CFG['storage'],
            'over_permanent_limit': total - tmp > CFG['storage']['permanent_max_mb'] * 2 ** 20, 'over_tmp_limit': tmp > CFG['storage']['tmp_max_mb'] * 2 ** 20,
            'external_storage_used_mb': 0, 'external_note': 'Google Drive non utilisé (aucun credential Drive dans n8n).'}
+    return rep
+
+def storage_report():
+    rep = storage_sizes()
     try:
         rep['table_rows'] = {t: db.q(f'SELECT count(*) FROM {t}')[0][0] for t in ('markets', 'market_snapshots', 'trades', 'entries', 'wallet_cache', 'outbox', 'errors', 'module_runs', 'missions')}
     except Exception as e: rep['table_rows_error'] = str(e)[:120]
     return rep
 def storage_cleanup(dry_run=False):
+    with db.LOCK:
+        return _storage_cleanup(dry_run)
+
+def _storage_cleanup(dry_run):
     """Deletes only this project's regenerable files: tmp/*, wallet_cache older than 14 days, raw trades older than retention after Parquet export."""
     deleted, freed = [], 0
     for f in TMP.rglob('*'):
@@ -298,6 +360,7 @@ def storage_cleanup(dry_run=False):
     exported = None
     if old and not dry_run:
         fn = EXPORTS / f"trades_upto_{time.strftime('%Y%m%d', time.gmtime(ret))}.parquet"
+        if fn.exists(): fn = fn.with_stem(f'{fn.stem}_{time.time_ns()}')
         db.q(f"COPY (SELECT * FROM trades WHERE event_ts<{ret} AND trade_key NOT IN (SELECT trade_key FROM entries)) TO '{fn}' (FORMAT PARQUET, COMPRESSION ZSTD)")
         chk = db.q(f"SELECT count(*) FROM read_parquet('{fn}')")[0][0]
         if chk == old:
@@ -309,6 +372,7 @@ def storage_cleanup(dry_run=False):
     snap_exp = None
     if n_snap and not dry_run:
         fn = EXPORTS / f"market_snapshots_upto_{time.strftime('%Y%m%d%H%M', time.gmtime(sret))}.parquet"
+        if fn.exists(): fn = fn.with_stem(f'{fn.stem}_{time.time_ns()}')
         db.q(f"COPY (SELECT * FROM market_snapshots WHERE ts<{sret} AND condition_id NOT IN (SELECT condition_id FROM entries)) TO '{fn}' (FORMAT PARQUET, COMPRESSION ZSTD)")
         if db.q(f"SELECT count(*) FROM read_parquet('{fn}')")[0][0] == n_snap:
             db.q("DELETE FROM market_snapshots WHERE ts<? AND condition_id NOT IN (SELECT condition_id FROM entries)", [sret])
@@ -351,3 +415,21 @@ def weekly_report():
     return {'protocol': protocol.PROTOCOL, 'type': 'WEEKLY_REPORT', 'generated_utc': db.now_utc(), 'resolution_update': resolve_markets(),
             'backtest': backtest(), 'leak_audit': features.leak_audit(), 'paper_trading': paper_report(), 'storage': storage_report(),
             'missions': db.qd("SELECT mission_id, cycle_id, status, finished_utc FROM missions ORDER BY received_utc DESC LIMIT 20")}
+
+
+def control_cohort(p):
+    """Seeded sample of observed BUY entries inside the user-specified window."""
+    if p['from_ts'] >= p['before_ts']:
+        raise ValueError('from_ts must precede before_ts')
+    rows = db.qd("""SELECT e.entry_id, e.condition_id, e.wallet, e.outcome, e.event_ts, e.usd, e.price, count(*) OVER () AS eligible
+                   FROM entries e JOIN markets m USING(condition_id)
+                   WHERE e.event_ts >= ? AND e.event_ts < ? AND e.side='BUY' AND NOT m.excluded
+                     AND (? IS NULL OR e.condition_id=?) AND (? IS NULL OR m.asym_class=?)
+                   ORDER BY sha256(CAST(? AS VARCHAR) || ':' || e.entry_id), e.entry_id LIMIT ?""",
+                [p['from_ts'], p['before_ts'], p.get('condition_id'), p.get('condition_id'),
+                 p.get('asym_class'), p.get('asym_class'), p['seed'], p['limit']])
+    eligible = rows[0]['eligible'] if rows else 0
+    for row in rows:
+        del row['eligible']
+    return {'eligible': eligible, 'selected': len(rows), 'params': p, 'entries': rows,
+            'data_missing': ['fewer_eligible_entries_than_requested'] if eligible < p['limit'] else []}

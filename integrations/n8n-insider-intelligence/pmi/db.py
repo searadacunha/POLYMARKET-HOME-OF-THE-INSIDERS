@@ -1,8 +1,10 @@
 """DuckDB state. One connection, guarded by a lock (DuckDB is single-writer)."""
 import duckdb, threading, json, time, datetime
-from .config import DB_PATH
+from contextlib import contextmanager
+from .config import CFG, DB_PATH
 LOCK = threading.RLock()
 _CON = None
+_READERS = threading.local()
 SCHEMA = [
 """CREATE TABLE IF NOT EXISTS checkpoints(name VARCHAR PRIMARY KEY, value VARCHAR, updated_utc VARCHAR)""",
 """CREATE TABLE IF NOT EXISTS markets(condition_id VARCHAR PRIMARY KEY, event_id VARCHAR, event_slug VARCHAR, slug VARCHAR,
@@ -45,7 +47,10 @@ def con():
     global _CON
     with LOCK:
         if _CON is None:
-            _CON = duckdb.connect(str(DB_PATH))
+            _CON = duckdb.connect(str(DB_PATH), config={
+                "threads": str(CFG.get("batch", {}).get("duckdb_threads", 2)),
+                "memory_limit": f'{CFG.get("batch", {}).get("duckdb_memory_mb", 256)}MiB',
+            })
             for s in SCHEMA: _CON.execute(s)
         return _CON
 def q(sql, params=None):
@@ -54,11 +59,46 @@ def q(sql, params=None):
         r = c.execute(sql, params or [])
         try: return r.fetchall()
         except Exception: return []
+def _rows(c, sql, params):
+    r = c.execute(sql, params or [])
+    cols = [d[0] for d in r.description] if r.description else []
+    return [dict(zip(cols, row)) for row in r.fetchall()]
+
+
 def qd(sql, params=None):
+    reader = getattr(_READERS, 'cursor', None)
+    if reader is not None:
+        return _rows(reader, sql, params)
     with LOCK:
-        c = con(); r = c.execute(sql, params or [])
-        cols = [d[0] for d in r.description] if r.description else []
-        return [dict(zip(cols, row)) for row in r.fetchall()]
+        return _rows(con(), sql, params)
+
+
+@contextmanager
+def reader():
+    """Thread-local cursor for trusted, read-only catalogue operations."""
+    with LOCK:
+        cursor = con().cursor()
+    _READERS.cursor = cursor
+    try:
+        yield
+    finally:
+        del _READERS.cursor
+        cursor.close()
+
+
+@contextmanager
+def transaction():
+    """Serialize a logical write and its checkpoint on the one DuckDB connection."""
+    with LOCK:
+        c = con()
+        c.execute('BEGIN')
+        try:
+            yield
+            c.execute('COMMIT')
+        except BaseException:
+            c.execute('ROLLBACK')
+            raise
+
 def now_utc(): return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 def now_ts(): return int(time.time())
 def ts_utc(ts): return datetime.datetime.fromtimestamp(int(ts), datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')

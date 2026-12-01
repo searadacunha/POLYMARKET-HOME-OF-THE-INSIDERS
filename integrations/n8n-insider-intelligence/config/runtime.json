@@ -93,6 +93,14 @@
   "max_file_bytes": 400000
  },
  "worker_threads": 2,
+ "batch": {
+  "max_workers": 4,
+  "process_peak_mb": 768,
+  "worker_reserve_mb": 96,
+  "max_db_mb": 450,
+  "duckdb_threads": 2,
+  "duckdb_memory_mb": 256
+ },
  "forbidden_path_prefixes": [
   "/Volumes",
   "~/.config/phi-backup",

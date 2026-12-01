@@ -6,7 +6,8 @@ from .config import CFG, ROOT
 G = CFG['github']
 ROOT_PREFIX = 'integrations/n8n-insider-intelligence/'
 DOCS = {'INSTRUCTIONS_CHATGPT.md': 'chatgpt/INSTRUCTIONS_CHATGPT.md', 'CATALOGUE.md': 'CATALOGUE.md', 'PROTOCOL.md': 'PROTOCOL.md',
-        'polymarket_n8n_mission.schema.json': 'protocol/polymarket_n8n_mission.schema.json'}
+        'polymarket_n8n_mission.schema.json': 'protocol/polymarket_n8n_mission.schema.json',
+        'mission_parallel.json': 'protocol/examples/mission_parallel.json'}
 def raw_url(rel, ref=None):
     return f"https://raw.githubusercontent.com/{G['repo']}/{ref or 'refs/heads/' + G['branch']}/{ROOT_PREFIX}{rel}"
 def blob_url(rel): return f"https://github.com/{G['repo']}/blob/{G['branch']}/{ROOT_PREFIX}{rel}"
@@ -42,7 +43,7 @@ def send_pack(reason='on_demand', force=False):
     files = {n: _local(r) for n, r in DOCS.items()}
     combo = hashlib.sha256(''.join(files[n][1] for n in DOCS).encode()).hexdigest()[:12]
     day = time.strftime('%Y-%m-%d', time.gmtime())
-    groups = [['INSTRUCTIONS_CHATGPT.md', 'CATALOGUE.md', 'PROTOCOL.md'], ['polymarket_n8n_mission.schema.json']]
+    groups = [['INSTRUCTIONS_CHATGPT.md', 'CATALOGUE.md', 'PROTOCOL.md', 'mission_parallel.json'], ['polymarket_n8n_mission.schema.json']]
     out = []
     for i, grp in enumerate(groups, 1):
         head = [f"Pack de secours du protocole POLYMARKET-N8N ({i}/{len(groups)}) — raison : {reason}.",
