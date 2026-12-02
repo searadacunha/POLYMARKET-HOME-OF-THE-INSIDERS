@@ -1,0 +1,405 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-AUDIT001",
+ "cycle_id": 7,
+ "next_cycle_id": 8,
+ "status": "COMPLETED",
+ "result_id": "R-d58fa0a0555deb8429154422",
+ "previous_mission_id": null,
+ "generated_utc": "2026-12-02T16:51:51Z",
+ "task_sha256": "fe4d6c87a86e7d4e1707fa1407b2525f8604e587da65072f4e51cba31c3bff82",
+ "objective": "Audit historical accounting limitations and upstream transfer overlap in the resolved Nobel 2025 case, and reproduce a published aggregate statistical check.",
+ "dataset": {
+  "id": "nobel2025-accounting-audit",
+  "description": "Historical public transfer logs from cycle 6 and published rounded aggregate of 45 validation alerts."
+ },
+ "method": "Compare upstream historical inflows in nested windows without attributing ownership. Distinguish distinct logs from independent capital. Check simplified binomial sensitivity, not a matched control or independent validation. Publish accounting caveats and report data limitations.",
+ "parameters": {
+  "historical_only": true,
+  "known_source_case": true,
+  "exclude_mechanical_crypto": true
+ },
+ "success_criteria": [
+  "Report upstream coverage and possible conversion overlap without asserting ownership",
+  "Document accounting discrepancy and incomplete historical coverage",
+  "Reproduce simplified aggregate statistical checks with explicit limitations",
+  "Report runtime and storage status"
+ ],
+ "summary": "12/12 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "system.status",
+   "status": "OK",
+   "result": {
+    "runtime_version": "1.0.0",
+    "model_version": "anomaly-v0-unweighted",
+    "paused": false,
+    "disk_free_gib": 12.66,
+    "missions": [
+     {
+      "status": "PARTIAL",
+      "n": 1
+     },
+     {
+      "status": "COMPLETED",
+      "n": 9
+     },
+     {
+      "status": "RUNNING",
+      "n": 1
+     }
+    ],
+    "outbox": [
+     {
+      "status": "SENT",
+      "n": 39
+     },
+     {
+      "status": "PENDING",
+      "n": 1
+     }
+    ],
+    "markets": 39659,
+    "watch": 40,
+    "trades": 16918,
+    "entries": 166,
+    "alerts": 3,
+    "publications": 879,
+    "last_errors": [],
+    "module_last_runs": [
+     {
+      "module": "MASTER_ORCHESTRATOR",
+      "last": "2026-12-02T16:41:59Z",
+      "status": "OK"
+     },
+     {
+      "module": "WALLET_FORENSICS",
+      "last": "2026-12-02T16:18:12Z",
+      "status": "OK"
+     },
+     {
+      "module": "GITHUB_SYNC",
+      "last": "2026-12-02T16:17:35Z",
+      "status": "OK"
+     },
+     {
+      "module": "EXTERNAL_RESEARCH",
+      "last": "2026-12-02T12:00:41Z",
+      "status": "OK"
+     },
+     {
+      "module": "FEATURE_ENGINE",
+      "last": "2026-12-02T16:00:52Z",
+      "status": "OK"
+     },
+     {
+      "module": "REPLICATION_ENGINE",
+      "last": "2026-12-02T12:00:54Z",
+      "status": "OK"
+     },
+     {
+      "module": "MARKET_DISCOVERY",
+      "last": "2026-12-02T16:32:32Z",
+      "status": "OK"
+     },
+     {
+      "module": "PROSPECTIVE_VALIDATION",
+      "last": "2026-12-02T16:00:52Z",
+      "status": "OK"
+     },
+     {
+      "module": "HEALTHCHECK",
+      "last": "2026-12-02T16:32:08Z",
+      "status": "OK"
+     },
+     {
+      "module": "LIVE_MONITOR",
+      "last": "2026-12-02T16:41:18Z",
+      "status": "OK"
+     },
+     {
+      "module": "STORAGE_CLEANUP",
+      "last": "2026-12-02T04:00:52Z",
+      "status": "OK"
+     },
+     {
+      "module": "BACKTEST_ENGINE",
+      "last": "2026-12-02T03:00:59Z",
+      "status": "OK"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.52,
+   "purpose": "Check runtime and errors",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": "{\"wallet\": \"0xd36ec33c8bed5a9f7b6630855f1533455b98a418\", \"before_ts\": 1760049697, \"window_hours\": 1, \"blocks\": [77470766, 77472566], \"rpc_calls\": 1, \"complete_window\": true, \"counterparties\": {\"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\": 24, \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\": 9, \"0x3b0aa7d38bf3c103bf02d1de2e37568cbed3d6e8\": 7, \"0xe592427a0aece92de3edee1f18e0157c05861564\": 4, \"0x76630c5b3bfdd754ed90d913284c6addb662718a\": 1, \"0xa24886c48ac59ae001faaedb2d75da7e2d6c19d9\": 1, \"0x24189b6c233a6b9a5365fe99b380673e900766c8\": 1, \"0x59a513a782dd4c1a98ef22932c52191129f5afc8\": 1, \"0x043d2c48cc472b924cebf40fc2afc8dba4c3ade0\": 1, \"0x83ccaa033e8f2b1ac29e9c603794d22a4798c9b0\": 1, \"0x4b5e1f8f7d941451bff9f9ce2100284d1c323805\": 1, \"0xcedfb4855bcb4df300884d5ff01b41cb0ca076ce\": 1, \"0x0e5891850bb3f03090f03010000806f080040100\": 1, \"0x49ce1c29ed090bbf9ba37a94eef5a296a0499294\": 1, \"0xd57e8e9996b81f689bb26e680c2b8a1f8de7003d\": 1}, \"note\": \"Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.\", \"transfers_in\": [{\"block\": 77471325, \"tx\": \"0xbb66e906f9c7d8a967614c9915e50834940dca2efbf002c2a4a18a2575068d43\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 5048.360179, \"log_index\": 249, \"ts\": 1760047215, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471366, \"tx\": \"0xd1d114a671bfa8f722cac12e25455b541f5d99468d5e7a61c523e0082a82ad59\", \"token\": \"USDC\", \"from\": \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\", \"amount\": 5.98794, \"log_index\": 264, \"ts\": 1760047297, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471368, \"tx\": \"0xe8b1f50b695ca83613cdd62cb472169a40c0438f6020c1d95cf637db57021c4c\", \"token\": \"USDC\", \"from\": \"0x4b5e1f8f7d941451bff9f9ce2100284d1c323805\", \"amount\": 11.0, \"log_index\": 137, \"ts\": 1760047301, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471381, \"tx\": \"0xf5a91c5fd6fc4946e791aa8bcdf2833e14d3409b76605bfca609c385542a2a3a\", \"token\": \"USDC.e\", \"from\": \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\", \"amount\": 3.1, \"log_index\": 351, \"ts\": 1760047327, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471400, \"tx\": \"0x79e41e388b25e1700c6b9ebe77f979226aff6362dfca13d8e21900e8ae5c1875\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 924.936403, \"log_index\": 536, \"ts\": 1760047365, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471403, \"tx\": \"0x8ca17f87f3cce90346602ae94d6b7705bd9f894892552adc03a52441d8c97de6\", \"token\": \"USDC.e\", \"from\": \"0xcedfb4855bcb4df300884d5ff01b41cb0ca076ce\", \"amount\": 0.026541, \"log_index\": 791, \"ts\": 1760047371, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471465, \"tx\": \"0x65296bacb8803fdd33adb5e767c2ec06ad42b18f035fa821f07f3cad253c7abc\", \"token\": \"USDC\", \"from\": \"0x0e5891850bb3f03090f03010000806f080040100\", \"amount\": 878.98093, \"log_index\": 518, \"ts\": 1760047495, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471535, \"tx\": \"0x14233e69dddfdf3f9f11951e1bda4467aa40869073398e4d377750e47c07c993\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 54.23197, \"log_index\": 415, \"ts\": 1760047635, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471550, \"tx\": \"0xfe2937807d9c24152f085fa8b5a77712aa6849694e768358906268a0a6f4892c\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 27.751708, \"log_index\": 347, \"ts\": 1760047665, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471594, \"tx\": \"0x39123e2b10b8988c07c5e8f1dbcf3fba71889faaf6c0142c53f6947ed1c8f181\", \"token\": \"USDC\", \"from\": \"0x49ce1c29ed090bbf9ba37a94eef5a296a0499294\", \"amount\": 113.2, \"log_index\": 72, \"ts\": 1760047753, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471606, \"tx\": \"0xca057daa6f125b9310617fdbbc7948025798de9a1dfceafb1613e6fa3433ba41\", \"token\": \"USDC\", \"from\": \"0xd57e8e9996b81f689bb26e680c2b8a1f8de7003d\", \"amount\": 1.534029, \"log_index\": 176, \"ts\": 1760047777, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471624, \"tx\": \"0x8d8506912e243e2d9a3eb48d71a48d3d6d26bc76ab48bca8e6c33c09a6b47a30\", \"token\": \"USDC\", \"from\": \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\", \"amount\": 4.9985, \"log_index\": 180, \"ts\": 1760047813, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471685, \"tx\": \"0x739b2806b3cfe13528081e6baf495554e73690f68a9e1b3caa4c7be3bf94f79f\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 8.131796, \"log_index\": 190, \"ts\": 1760047935, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471760, \"tx\": \"0x08c1e07465396ee5f68cb2057b258bbfc20239df8b5a7f35f247d8187e2617c3\", \"token\": \"USDC\", \"from\": \"0x73d215b33111b1482918f1ab58282da74ff91b55\", \"amount\": 69.543611, \"log_index\": 136, \"ts\": 1760048085, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471771, \"tx\": \"0xad91e720c2134d83595a27ac006df1d0c1086762f550d87396789771d6d9fbd6\", \"token\": \"USDC.e\", \"from\": \"0xe592427a0aece92de3edee1f18e0157c05861564\", \"amount\": 1617.623987, \"log_index\": 623, \"ts\": 1760048107, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471831, \"tx\": \"0xb7f7fe978f3bdb32766f94094a9e45005e79015db21490fb1ae3aff8238f4d2a\", \"token\": \"USDC\", \"from\": \"0xba49cb58ab5f63ca45bd5805c592daccf6efa4a1\", \"amount\": 37.9, \"log_index\": 138, \"ts\": 1760048227, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471940, \"tx\": \"0xcdb6b7fb30d97377054cc8acda628d70be4186b344268d918769d6d5ebd5486b\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 27.115979, \"log_index\": 246, \"ts\": 1760048445, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471948, \"tx\": \"0xbe7d01794158c38ed7bed71d21d7f1b51c8ddce681d17fcdc9d63cf6d2469685\", \"token\": \"USDC\", \"from\": \"0xf380e4a292feafcf438fcb0618dff2ef3702060b\", \"amount\": 72.065516, \"log_index\": 183, \"ts\": 1760048461, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471949, \"tx\": \"0x6d149e9ec545f5267c38d369cb2186",
+   "result_truncated": true,
+   "elapsed_s": 97.02,
+   "purpose": "Check historical upstream inflows for possible conversion overlap",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S3",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": {
+    "wallet": "0xe206961002feebd9edb152eed9b630a351874043",
+    "before_ts": 1760049619,
+    "window_hours": 1,
+    "blocks": [
+     77470727,
+     77472527
+    ],
+    "rpc_calls": 1,
+    "complete_window": true,
+    "counterparties": {
+     "0x07ae8551be970cb1cca11dd7a11f47ae82e70e67": 1
+    },
+    "note": "Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.",
+    "transfers_in": [
+     {
+      "block": 77472492,
+      "tx": "0x609bb6181c0f916bd27e934b24c72bedddbc3e1c5f7c3013028b827a4b139ba7",
+      "token": "USDC",
+      "from": "0x07ae8551be970cb1cca11dd7a11f47ae82e70e67",
+      "amount": 249652.409342,
+      "log_index": 41,
+      "ts": 1760049549,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 42.12,
+   "purpose": "Check historical upstream inflows for alternative explanations",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S4",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": "{\"wallet\": \"0xd36ec33c8bed5a9f7b6630855f1533455b98a418\", \"before_ts\": 1760049697, \"window_hours\": 24, \"blocks\": [77429366, 77472566], \"rpc_calls\": 9, \"complete_window\": true, \"counterparties\": {\"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\": 656, \"0xd57e8e9996b81f689bb26e680c2b8a1f8de7003d\": 512, \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\": 410, \"0x3b0aa7d38bf3c103bf02d1de2e37568cbed3d6e8\": 106, \"0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5\": 77, \"0x6e4141d33021b52c91c28608403db4a0ffb50ec6\": 69, \"0x1540e28e2f1a094f61ea2bde6424a1e020f5a2a3\": 53, \"0xe592427a0aece92de3edee1f18e0157c05861564\": 48, \"0xad6cea45f98444a922a2b4fe96b8c90f0862d2f4\": 46, \"0x1095692a6237d83c6a72f3f5efedb9a670c49223\": 43, \"0x07964f135f276412b3182a3b2407b8dd45000000\": 40, \"0xde125f169caad0bce3aad68703e53b3fdac8a6e6\": 32, \"0x15f00c0a3fa0b3d54a3c075f5c572637a7ff8347\": 21, \"0x314172defad848564285a0f4143b2ad72bc22434\": 19, \"0xbe185433e53a605b36eae8925d34abdc6c4f8b75\": 16}, \"note\": \"Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.\", \"transfers_in\": [{\"block\": 77471325, \"tx\": \"0xbb66e906f9c7d8a967614c9915e50834940dca2efbf002c2a4a18a2575068d43\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 5048.360179, \"log_index\": 249, \"ts\": 1760047211, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471366, \"tx\": \"0xd1d114a671bfa8f722cac12e25455b541f5d99468d5e7a61c523e0082a82ad59\", \"token\": \"USDC\", \"from\": \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\", \"amount\": 5.98794, \"log_index\": 264, \"ts\": 1760047293, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471368, \"tx\": \"0xe8b1f50b695ca83613cdd62cb472169a40c0438f6020c1d95cf637db57021c4c\", \"token\": \"USDC\", \"from\": \"0x4b5e1f8f7d941451bff9f9ce2100284d1c323805\", \"amount\": 11.0, \"log_index\": 137, \"ts\": 1760047297, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471381, \"tx\": \"0xf5a91c5fd6fc4946e791aa8bcdf2833e14d3409b76605bfca609c385542a2a3a\", \"token\": \"USDC.e\", \"from\": \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\", \"amount\": 3.1, \"log_index\": 351, \"ts\": 1760047323, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471400, \"tx\": \"0x79e41e388b25e1700c6b9ebe77f979226aff6362dfca13d8e21900e8ae5c1875\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 924.936403, \"log_index\": 536, \"ts\": 1760047361, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471403, \"tx\": \"0x8ca17f87f3cce90346602ae94d6b7705bd9f894892552adc03a52441d8c97de6\", \"token\": \"USDC.e\", \"from\": \"0xcedfb4855bcb4df300884d5ff01b41cb0ca076ce\", \"amount\": 0.026541, \"log_index\": 791, \"ts\": 1760047367, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471465, \"tx\": \"0x65296bacb8803fdd33adb5e767c2ec06ad42b18f035fa821f07f3cad253c7abc\", \"token\": \"USDC\", \"from\": \"0x0e5891850bb3f03090f03010000806f080040100\", \"amount\": 878.98093, \"log_index\": 518, \"ts\": 1760047491, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471535, \"tx\": \"0x14233e69dddfdf3f9f11951e1bda4467aa40869073398e4d377750e47c07c993\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 54.23197, \"log_index\": 415, \"ts\": 1760047631, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471550, \"tx\": \"0xfe2937807d9c24152f085fa8b5a77712aa6849694e768358906268a0a6f4892c\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 27.751708, \"log_index\": 347, \"ts\": 1760047661, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471594, \"tx\": \"0x39123e2b10b8988c07c5e8f1dbcf3fba71889faaf6c0142c53f6947ed1c8f181\", \"token\": \"USDC\", \"from\": \"0x49ce1c29ed090bbf9ba37a94eef5a296a0499294\", \"amount\": 113.2, \"log_index\": 72, \"ts\": 1760047749, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471606, \"tx\": \"0xca057daa6f125b9310617fdbbc7948025798de9a1dfceafb1613e6fa3433ba41\", \"token\": \"USDC\", \"from\": \"0xd57e8e9996b81f689bb26e680c2b8a1f8de7003d\", \"amount\": 1.534029, \"log_index\": 176, \"ts\": 1760047773, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471624, \"tx\": \"0x8d8506912e243e2d9a3eb48d71a48d3d6d26bc76ab48bca8e6c33c09a6b47a30\", \"token\": \"USDC\", \"from\": \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\", \"amount\": 4.9985, \"log_index\": 180, \"ts\": 1760047809, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471685, \"tx\": \"0x739b2806b3cfe13528081e6baf495554e73690f68a9e1b3caa4c7be3bf94f79f\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 8.131796, \"log_index\": 190, \"ts\": 1760047932, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471760, \"tx\": \"0x08c1e07465396ee5f68cb2057b258bbfc20239df8b5a7f35f247d8187e2617c3\", \"token\": \"USDC\", \"from\": \"0x73d215b33111b1482918f1ab58282da74ff91b55\", \"amount\": 69.543611, \"log_index\": 136, \"ts\": 1760048082, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471771, \"tx\": \"0xad91e720c2134d83595a27ac006df1d0c1086762f550d87396789771d6d9fbd6\", \"token\": \"USDC.e\", \"from\": \"0xe592427a0aece92de3edee1f18e0157c05861564\", \"amount\": 1617.623987, \"log_index\": 623, \"ts\": 1760048104, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471831, \"tx\": \"0xb7f7fe978f3bdb32766f94094a9e45005e79015db21490fb1ae3aff8238f4d2a\", \"token\": \"USDC\", \"from\": \"0xba49cb58ab5f63ca45bd5805c592daccf6efa4a1\", \"amount\": 37.9, \"log_index\": 138, \"ts\": 1760048224, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471940, \"tx\": \"0xcdb6b7fb30d97377054cc8acda628d70be4186b344268d918769d6d5ebd5486b\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 27.115979, \"log_index\": 246, \"ts\": 1760048443, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471948, \"tx\": \"0xbe7d01794158c38ed7bed71d21d7f1b51c8ddce681d17fcdc9d63cf6d2469685\", \"token\": \"USDC\", \"from\": \"0xf380e4a292feafcf438fcb0618dff2ef3702060b\", \"amount\": 72.065516, \"log_index\": 183, \"ts\": 1760048459, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77471949, \"tx\": \"0x6d149e9ec54",
+   "result_truncated": true,
+   "elapsed_s": 304.62,
+   "purpose": "Check completeness of upstream history",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S5",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": {
+    "wallet": "0xe206961002feebd9edb152eed9b630a351874043",
+    "before_ts": 1760049619,
+    "window_hours": 24,
+    "blocks": [
+     77429327,
+     77472527
+    ],
+    "rpc_calls": 9,
+    "complete_window": true,
+    "counterparties": {
+     "0x07ae8551be970cb1cca11dd7a11f47ae82e70e67": 1
+    },
+    "note": "Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.",
+    "transfers_in": [
+     {
+      "block": 77472492,
+      "tx": "0x609bb6181c0f916bd27e934b24c72bedddbc3e1c5f7c3013028b827a4b139ba7",
+      "token": "USDC",
+      "from": "0x07ae8551be970cb1cca11dd7a11f47ae82e70e67",
+      "amount": 249652.409342,
+      "log_index": 41,
+      "ts": 1760049549,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 146.92,
+   "purpose": "Check completeness of second upstream history",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S6",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.34815841911112183
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Reproduce published rounded aggregate under simplified constant probability null",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S7",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.9987705498389516
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Sensitivity check under alternative null, not a market matched control",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S8",
+   "operation": "features.leak_audit",
+   "status": "OK",
+   "result": {
+    "entries_checked": 167,
+    "violations": {},
+    "positive_control_detected": [
+     "feature_after_prediction",
+     "history_not_strictly_before_entry",
+     "liquidity_after_entry",
+     "funding_after_entry"
+    ],
+    "verdict": "NO_LEAK_FOUND"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Check temporal invariants",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S9",
+   "operation": "storage.report",
+   "status": "OK",
+   "result": {
+    "state_total_mb": 84.44,
+    "tmp_mb": 0.0,
+    "by_part_mb": {
+     "journal": 0.0,
+     "pmi.duckdb": 47.26,
+     "pmi.duckdb.wal": 12.73,
+     "exports": 0.1,
+     "logs": 0.02,
+     "n8n_backup": 24.32,
+     "github_outbox": 0.0,
+     "tmp": 0.0
+    },
+    "disk_free_gib": 12.62,
+    "limits": {
+     "permanent_max_mb": 500,
+     "tmp_max_mb": 2048,
+     "raw_retention_days": 3
+    },
+    "over_permanent_limit": false,
+    "over_tmp_limit": false,
+    "external_storage_used_mb": 0,
+    "external_note": "Google Drive non utilisé (aucun credential Drive dans n8n).",
+    "table_rows": {
+     "markets": 39678,
+     "market_snapshots": 600536,
+     "trades": 17046,
+     "entries": 167,
+     "wallet_cache": 164,
+     "outbox": 40,
+     "errors": 0,
+     "module_runs": 4458,
+     "missions": 11
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.01,
+   "purpose": "Check storage limits",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S10",
+   "operation": "github.stage_note",
+   "status": "OK",
+   "result": {
+    "staged": "audit_cycle6_nobel_accounting.md",
+    "bytes": 782,
+    "sha256": "09740a9cd229abbce16301ac69878b8e161de020e2a0c708d49d1bf9dcb5e910",
+    "target": "searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS@research/n8n-insider-intelligence-20261130:integrations/n8n-insider-intelligence/research/audit_cycle6_nobel_accounting.md"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Stage documented limitations only",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S11",
+   "operation": "github.status",
+   "status": "OK",
+   "result": {
+    "pending_files": [
+     "audit_cycle6_nobel_accounting.md"
+    ],
+    "last_sync": {
+     "utc": "2026-12-02T16:49:26Z",
+     "branch": "research/n8n-insider-intelligence-20261130",
+     "results": []
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.1,
+   "purpose": "Check staged note status",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S12",
+   "operation": "report.diagnostic",
+   "status": "OK",
+   "result": {
+    "verdict": "MISSION_IN_PROGRESS",
+    "queued": "O-541fd6990be06de6"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.53,
+   "purpose": "Check chain and operational limits",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": "https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/pull/131",
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 12.62,
+  "http": {
+   "calls": 11417,
+   "errors": 59,
+   "retries": 13
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-AUDIT001_c7_R-d58fa0a0555deb8429154422.json",
+  "sha256": "dc00bab6d9ab136c76bd4cb19a143964153a09944b2d84acd9d00692737f8406",
+  "bytes": 21796
+ }
+}
