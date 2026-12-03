@@ -33,7 +33,7 @@ def state():
     elif last_results and (not last_rx or last_rx < last_results): verdict = 'WAITING_FOR_GPT_MISSION'
     else: verdict = 'IDLE_NO_MISSION_YET'
     return {'verdict': verdict, 'faults': faults,
-            'explanation': {'WAITING_FOR_GPT_MISSION': "Pas de panne : les derniers RESULTS sont partis et aucune nouvelle MISSION n'a été reçue depuis. La suite dépend de GPT (envoi d'un mail MISSION).",
+            'explanation': {'WAITING_FOR_GPT_MISSION': "Les derniers RESULTS sont partis. La chaîne attend une décision de GPT. Les expériences locales suivent leur propre file.",
                             'MISSION_IN_PROGRESS': 'Une mission est en cours d\'exécution.', 'IDLE_NO_MISSION_YET': 'Aucune mission reçue.',
                             'TECHNICAL_FAULT': 'Panne technique : voir faults.'}[verdict],
             'missions_completed': [m for m in ms if m['status'] in ('COMPLETED', 'PARTIAL', 'FAILED', 'CANCELLED')],
@@ -44,11 +44,11 @@ def state():
             'outbox_stuck': stuck, 'errors_24h': errs, 'rejections_7d': rejected}
 def diagnostic(queue=True):
     from .ops import OPS
-    from . import docs_pack
+    from . import docs_pack, experiments
     st = state()
     chk = db.get_cp('docs.github_check')
     rep = {'protocol': protocol.PROTOCOL, 'type': 'DAILY_REPORT', 'kind': 'DIAGNOSTIC', 'generated_utc': db.now_utc(), 'runtime_version': VERSION, 'model_version': MODEL_VERSION,
-           'chain': st,
+           'chain': st, 'local_science': experiments.report(),
            'results_available': [{'mission_id': m['mission_id'], 'cycle_id': m['cycle_id'], 'status': m['status'], 'result_id': m['result_id'],
                                   'github': f"https://github.com/{CFG['github']['repo']}/blob/{CFG['github']['branch']}/{CFG['github']['path_prefix']}missions/{m['mission_id']}_cycle{m['cycle_id']}.json"}
                                  for m in st['missions_completed'] if m['result_id']],

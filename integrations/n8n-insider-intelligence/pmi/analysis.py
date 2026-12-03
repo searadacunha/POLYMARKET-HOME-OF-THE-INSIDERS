@@ -408,8 +408,9 @@ def daily_report():
            'new_publications_24h': db.qd("SELECT title, url, source, lang FROM publications WHERE first_seen_utc>=? LIMIT 15", [time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(since))]),
            'errors_24h': db.qd("SELECT module, code, count(*) n FROM errors WHERE ts>=? GROUP BY 1,2", [time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(since))]),
            'paper_trading': paper_report(), 'storage': storage_report(), 'http': dict(net.STATS)}
-    from . import chain
+    from . import chain, experiments
     rep['chain'] = chain.state()
+    rep['local_science'] = experiments.report()
     return rep
 def weekly_report():
     return {'protocol': protocol.PROTOCOL, 'type': 'WEEKLY_REPORT', 'generated_utc': db.now_utc(), 'resolution_update': resolve_markets(),

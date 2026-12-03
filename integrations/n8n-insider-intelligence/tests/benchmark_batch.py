@@ -14,7 +14,8 @@ from urllib.parse import parse_qs, urlsplit
 from unittest.mock import patch
 
 CURRENT = Path(__file__).resolve().parents[1]
-SIZES = (5, 10, 20)
+SIZES = (5, 10, 20, 40, 60)
+WORKERS = (1, 2, 4, 8)
 
 
 class Response(io.BytesIO):
@@ -27,6 +28,7 @@ def run(runtime, count, mode):
     os.environ['PMI_DISK_PATH'] = str(CURRENT)
     from test_pmi import mission, item
     from pmi import db, net, runner
+    from pmi.config import CFG
 
     def fake_open(request, timeout):
         url = urlsplit(request.full_url)
@@ -56,22 +58,26 @@ def run(runtime, count, mode):
     budget = {'batch': {'max_concurrency': mode, 'max_requests': 100, 'max_wall_s': 90, 'max_step_cpu_s': 10}} if mode else {}
     if mode:
         from pmi import batch
+        CFG.setdefault('batch', {})['max_workers'] = max(WORKERS)
         capacity = batch.workers(mode)
     else:
         capacity = 1
     with patch('urllib.request.urlopen', side_effect=fake_open):
         started = time.monotonic()
+        cpu_started = time.process_time()
         accepted = runner.ingest(item(mission(steps=steps, **budget)))
         assert accepted['accepted'], accepted
         executed = runner.process_next()
         elapsed = time.monotonic() - started
+        cpu_elapsed = time.process_time() - cpu_started
 
     result = json.loads(db.q('SELECT result FROM missions')[0][0])
     science = [(row['step_id'], row['operation'], row['status'], row['result']) for row in result['steps']]
     serialized = json.dumps(science, sort_keys=True, separators=(',', ':')).encode()
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    output = {'seconds': elapsed, 'peak_mib': rss / (2 ** (20 if sys.platform == 'darwin' else 10)),
+    output = {'seconds': elapsed, 'cpu_seconds': cpu_elapsed, 'peak_mib': rss / (2 ** (20 if sys.platform == 'darwin' else 10)),
               'status': executed['status'], 'errors': sum(row[2] != 'OK' for row in science),
+              'steps': len(science),
               'api_errors': net.STATS['errors'], 'http_attempts': net.STATS['calls'], 'workers': capacity,
               'science_sha256': hashlib.sha256(serialized).hexdigest()}
     print(json.dumps(output))
@@ -81,21 +87,37 @@ def compare(baseline, repeats):
     summary = {}
     for count in SIZES:
         rows = {}
-        for label, root, mode in [('before', baseline, 0), ('batch_1', CURRENT, 1), ('batch_4', CURRENT, 4)]:
+        modes = [(f'batch_{n}', CURRENT, n) for n in WORKERS]
+        if count <= 20:
+            modes.insert(0, ('before', baseline, 0))
+        for label, root, mode in modes:
             runs = [json.loads(subprocess.check_output([sys.executable, __file__, '--run', str(root), str(count), str(mode)],
                                                       text=True)) for _ in range(repeats)]
             assert len({r['science_sha256'] for r in runs}) == 1, runs
+            assert all(r['steps'] == count and r['status'] == 'COMPLETED' for r in runs), runs
+            assert len({r['http_attempts'] for r in runs}) == 1, runs
             rows[label] = {'seconds': round(statistics.median(r['seconds'] for r in runs), 3),
+                           'cpu_seconds': round(statistics.median(r['cpu_seconds'] for r in runs), 3),
                            'peak_mib': round(max(r['peak_mib'] for r in runs), 2),
                            'errors': sum(r['errors'] for r in runs), 'api_errors': sum(r['api_errors'] for r in runs),
-                           'http_attempts': runs[0]['http_attempts'], 'workers': min(r['workers'] for r in runs),
+                           'http_attempts': runs[0]['http_attempts'], 'workers_observed': [r['workers'] for r in runs],
                            'science_sha256': runs[0]['science_sha256'], 'runs_s': [round(r['seconds'], 3) for r in runs]}
         assert len({v['science_sha256'] for v in rows.values()}) == 1, rows
         assert all(r['errors'] == r['api_errors'] == 0 for r in rows.values()), rows
-        rows['speedup_vs_before'] = round(rows['before']['seconds'] / rows['batch_4']['seconds'], 3)
-        rows['speedup_vs_batch_1'] = round(rows['batch_1']['seconds'] / rows['batch_4']['seconds'], 3)
         summary[count] = rows
         print(json.dumps({count: rows}), flush=True)
+
+    scores = {}
+    for n in WORKERS:
+        selected = [rows[f'batch_{n}'] for rows in summary.values()]
+        if any(min(row['workers_observed']) < n for row in selected):
+            continue
+        scores[n] = statistics.geometric_mean(rows[f'batch_{n}']['seconds'] / rows['batch_1']['seconds']
+                                                for rows in summary.values())
+    # Choose the lowest concurrency within 5% of the fastest stable candidate.
+    winner = min(n for n, score in scores.items() if score <= min(scores.values()) * 1.05)
+    print(json.dumps({'recommended_workers': winner, 'relative_runtime': scores,
+                      'platform': sys.platform, 'repeats': repeats, 'live_network_requests': 0}), flush=True)
     return summary
 
 

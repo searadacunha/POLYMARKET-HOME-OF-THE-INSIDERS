@@ -1,6 +1,6 @@
 """The 13 modules as scheduled jobs. n8n calls POST /module/<NAME>; each module runs at most once at a time (anti-overlap)."""
 import json, time, threading, secrets, traceback, datetime
-from . import db, analysis, collect, features, runner, protocol, net
+from . import db, analysis, collect, features, runner, protocol, net, experiments
 from .config import CFG, PAUSE_FLAG, GH_OUTBOX
 _LOCKS = {}; _SEM = threading.BoundedSemaphore(int(CFG['worker_threads']))
 HEAVY = {'MARKET_DISCOVERY', 'LIVE_MONITOR', 'EXTERNAL_RESEARCH', 'WALLET_FORENSICS', 'BACKTEST_ENGINE', 'REPLICATION_ENGINE'}
@@ -15,6 +15,7 @@ def orchestrate():
         if r.get('idle'): break
         out['missions'].append(r)
     if out['missions']: out['cleanup_after_mission'] = analysis.storage_cleanup(dry_run=False)['tmp_files_deleted']
+    out['local_experiments'] = experiments.tick()
     now = _lisbon_now(); day = now.strftime('%Y-%m-%d'); week = now.strftime('%G-W%V')
     if now.hour >= 7 and db.get_cp('report.daily') != day:
         rep = analysis.daily_report()
