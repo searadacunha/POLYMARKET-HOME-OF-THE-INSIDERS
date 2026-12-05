@@ -1,0 +1,352 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-AUDIT001",
+ "cycle_id": 8,
+ "next_cycle_id": 9,
+ "status": "COMPLETED",
+ "result_id": "R-e84b37c6630075722b566ab7",
+ "previous_mission_id": null,
+ "generated_utc": "2026-12-03T09:12:07Z",
+ "task_sha256": "a22880f38b0270c7c8fb1b9890ba8f9aad97aadbe0de68716efc2c2ef7903bca",
+ "objective": "Establish the pre-upgrade runtime baseline and test deterministic controls for the historical laboratory.",
+ "dataset": {
+  "id": "historical-lab-preflight-20261203",
+  "description": "Local runtime telemetry, historical award metadata, synthetic binomial controls, and aggregate temporal integrity checks."
+ },
+ "method": "Run read-only checks apart from the standard metadata refresh for a resolved 2025 award market. Compare exact synthetic tails and distinguish checks on recorded timestamps from provenance of historical availability. Do not infer predictive value or data completeness.",
+ "parameters": {
+  "historical_only": true,
+  "synthetic_controls": true,
+  "exclude_mechanical_crypto": true
+ },
+ "success_criteria": [
+  "Record actual runtime and document fingerprints",
+  "Verify the two exact statistical fixtures",
+  "Report temporal violations and detection of the injected fixture",
+  "Record whether the historical market has usable resolution metadata"
+ ],
+ "summary": "8/8 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "system.status",
+   "status": "OK",
+   "result": {
+    "runtime_version": "1.0.0",
+    "model_version": "anomaly-v0-unweighted",
+    "paused": false,
+    "disk_free_gib": 10.67,
+    "missions": [
+     {
+      "status": "COMPLETED",
+      "n": 10
+     },
+     {
+      "status": "PARTIAL",
+      "n": 1
+     },
+     {
+      "status": "RUNNING",
+      "n": 1
+     }
+    ],
+    "outbox": [
+     {
+      "status": "SENT",
+      "n": 46
+     },
+     {
+      "status": "PENDING",
+      "n": 1
+     }
+    ],
+    "markets": 49984,
+    "watch": 40,
+    "trades": 27259,
+    "entries": 270,
+    "alerts": 3,
+    "publications": 947,
+    "last_errors": [],
+    "module_last_runs": [
+     {
+      "module": "GITHUB_SYNC",
+      "last": "2026-12-03T08:47:44Z",
+      "status": "OK"
+     },
+     {
+      "module": "EXTERNAL_RESEARCH",
+      "last": "2026-12-03T06:00:45Z",
+      "status": "OK"
+     },
+     {
+      "module": "MASTER_ORCHESTRATOR",
+      "last": "2026-12-03T09:12:00Z",
+      "status": "OK"
+     },
+     {
+      "module": "WALLET_FORENSICS",
+      "last": "2026-12-03T08:48:21Z",
+      "status": "OK"
+     },
+     {
+      "module": "REPLICATION_ENGINE",
+      "last": "2026-12-03T06:00:54Z",
+      "status": "OK"
+     },
+     {
+      "module": "MARKET_DISCOVERY",
+      "last": "2026-12-03T09:02:35Z",
+      "status": "OK"
+     },
+     {
+      "module": "PROSPECTIVE_VALIDATION",
+      "last": "2026-12-03T09:00:57Z",
+      "status": "OK"
+     },
+     {
+      "module": "HEALTHCHECK",
+      "last": "2026-12-03T09:02:08Z",
+      "status": "OK"
+     },
+     {
+      "module": "LIVE_MONITOR",
+      "last": "2026-12-03T09:11:54Z",
+      "status": "OK"
+     },
+     {
+      "module": "STORAGE_CLEANUP",
+      "last": "2026-12-03T04:00:53Z",
+      "status": "OK"
+     },
+     {
+      "module": "BACKTEST_ENGINE",
+      "last": "2026-12-03T03:00:56Z",
+      "status": "OK"
+     },
+     {
+      "module": "FEATURE_ENGINE",
+      "last": "2026-12-03T09:00:52Z",
+      "status": "OK"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.69,
+   "purpose": "Measure the actual runtime version and batch support before any upgrade",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "storage.report",
+   "status": "OK",
+   "result": {
+    "state_total_mb": 85.49,
+    "tmp_mb": 0.0,
+    "by_part_mb": {
+     "journal": 0.0,
+     "pmi.duckdb": 59.76,
+     "pmi.duckdb.wal": 1.26,
+     "exports": 0.13,
+     "logs": 0.03,
+     "n8n_backup": 24.32,
+     "github_outbox": 0.0,
+     "tmp": 0.0
+    },
+    "disk_free_gib": 10.67,
+    "limits": {
+     "permanent_max_mb": 500,
+     "tmp_max_mb": 2048,
+     "raw_retention_days": 3
+    },
+    "over_permanent_limit": false,
+    "over_tmp_limit": false,
+    "external_storage_used_mb": 0,
+    "external_note": "Google Drive non utilisé (aucun credential Drive dans n8n).",
+    "table_rows": {
+     "markets": 49984,
+     "market_snapshots": 813620,
+     "trades": 27259,
+     "entries": 270,
+     "wallet_cache": 267,
+     "outbox": 47,
+     "errors": 0,
+     "module_runs": 6096,
+     "missions": 12
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.11,
+   "purpose": "Record local source size and disk headroom before the upgrade",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S3",
+   "operation": "protocol.docs_check",
+   "status": "OK",
+   "result": {
+    "utc": "2026-12-03T09:12:03Z",
+    "ok": false,
+    "branch_head": "4c382b4c29dbe158a82d7a4bcf314caae9f2ceaf",
+    "branch_api_error": null,
+    "files": {
+     "INSTRUCTIONS_CHATGPT.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_local": "dd8566409fa12c91388cfe894283f7038a851ddd84b7fd5cadab8ba6e393c6ee",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/4c382b4c29dbe158a82d7a4bcf314caae9f2ceaf/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_github": "87fe98e974ad834aa26743f9b30f2b3d54a34b87f2937e5ce147a373a5e8f3ff",
+      "http": 200,
+      "match": false
+     },
+     "CATALOGUE.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_local": "d81bc2d3367acda3cb2dc9a098230701746955a63364840102b4cb846d628a7f",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/4c382b4c29dbe158a82d7a4bcf314caae9f2ceaf/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_github": "17c72fd9f9bbf26afdc2ca78e0d4b88206dac37567de644b4df2b2db54362dc7",
+      "http": 200,
+      "match": false
+     },
+     "PROTOCOL.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_local": "fd8559735313ff43465bebc14619a3729089cee6683bd25c7fff499561c33876",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/4c382b4c29dbe158a82d7a4bcf314caae9f2ceaf/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_github": "2fdda9014de88e82e1b6f9a3bd54c87e28414e8d3310f864fe78c1daf2037074",
+      "http": 200,
+      "match": false
+     },
+     "polymarket_n8n_mission.schema.json": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_local": "a32dcac820ff7c45485db6a3a55b927e204414d47508a1e395811a13c6993cbf",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/4c382b4c29dbe158a82d7a4bcf314caae9f2ceaf/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_github": "f44157795824b4e4a79190ec5f1f062b745096b575e27b59bd140eb0eb4f5e32",
+      "http": 200,
+      "match": false
+     }
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 1.89,
+   "purpose": "Record byte-level protocol drift and the exact GitHub ref",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S4",
+   "operation": "features.leak_audit",
+   "status": "OK",
+   "result": {
+    "entries_checked": 270,
+    "violations": {},
+    "positive_control_detected": [
+     "feature_after_prediction",
+     "history_not_strictly_before_entry",
+     "liquidity_after_entry",
+     "funding_after_entry"
+    ],
+    "verdict": "NO_LEAK_FOUND"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Run aggregate timestamp invariants and test the injected positive control",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S5",
+   "operation": "market.fetch",
+   "status": "OK",
+   "result": {
+    "stored": true,
+    "market": {
+     "question": "Will María Corina Machado win the Nobel Peace Prize in 2025?",
+     "slug": "will-mara-corina-machado-win-the-nobel-peace-prize-in-2025",
+     "endDate": "2025-10-10T00:00:00Z",
+     "closed": true,
+     "outcomes": "[\"Yes\", \"No\"]",
+     "outcomePrices": "[\"1\", \"0\"]",
+     "liquidityNum": null,
+     "volumeNum": 2243005.858143
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 4.3,
+   "purpose": "Refresh public metadata for the resolved 2025 award case only",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S6",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.623046875
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Negative statistical fixture with exact upper tail 0.623046875",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S7",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.0009765625
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Positive statistical fixture with exact upper tail 0.0009765625",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S8",
+   "operation": "github.status",
+   "status": "OK",
+   "result": {
+    "pending_files": [],
+    "last_sync": {
+     "utc": "2026-12-03T08:48:58Z",
+     "branch": "research/n8n-insider-intelligence-20261130",
+     "results": []
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.08,
+   "purpose": "Check the status of the previously staged negative scientific findings",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": "https://github.com/[object Object]/pull/131",
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 10.67,
+  "http": {
+   "calls": 17844,
+   "errors": 59,
+   "retries": 13
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-AUDIT001_c8_R-e84b37c6630075722b566ab7.json",
+  "sha256": "f07e94c55f72c8891614da1afd2a21942a9c75a993b38c1514973102a615bd8c",
+  "bytes": 9268
+ }
+}

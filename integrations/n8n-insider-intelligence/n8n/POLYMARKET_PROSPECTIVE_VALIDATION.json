@@ -1,0 +1,120 @@
+{
+ "id": "PMIProspValid001",
+ "name": "POLYMARKET_PROSPECTIVE_VALIDATION",
+ "active": false,
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "hours",
+       "hoursInterval": 1
+      }
+     ]
+    }
+   },
+   "name": "Planification",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "id": "f17aeb84-05bc-48a7-8b40-f76640380cf6"
+  },
+  {
+   "parameters": {},
+   "name": "Test manuel",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "id": "406c0025-7205-4b47-8b5b-15a72791175e"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/module/PROSPECTIVE_VALIDATION",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 30000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={}"
+   },
+   "name": "Runtime: PROSPECTIVE_VALIDATION",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    260,
+    100
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "b32611a0-2664-4ec0-a1ca-4c145b27ac72",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "content": "## POLYMARKET_PROSPECTIVE_VALIDATION\nToutes les heures : résolutions, paper trading (journal append-only chaîné).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+    "height": 260,
+    "width": 520
+   },
+   "name": "Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -320
+   ],
+   "id": "91715c9d-fbb5-4d68-898a-161ecb70bc2f"
+  }
+ ],
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "timezone": "Europe/Lisbon",
+  "executionTimeout": 300,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {},
+ "tags": [],
+ "connections": {
+  "Planification": {
+   "main": [
+    [
+     {
+      "node": "Runtime: PROSPECTIVE_VALIDATION",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test manuel": {
+   "main": [
+    [
+     {
+      "node": "Runtime: PROSPECTIVE_VALIDATION",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

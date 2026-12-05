@@ -1,0 +1,272 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-AUDIT001",
+ "cycle_id": 3,
+ "next_cycle_id": 4,
+ "status": "COMPLETED",
+ "result_id": "R-4c6943103f2460a089d2249b",
+ "previous_mission_id": null,
+ "generated_utc": "2026-12-01T09:40:58Z",
+ "task_sha256": "df8809f12447549ba0748233ce5add5ea73de1e062ca7ab73726bb64d5a7d724",
+ "objective": "Document retrospective audit limitations and inventory reproducible historical evidence.",
+ "dataset": {
+  "id": "audit-quality-20261201",
+  "description": "Public historical repository inventory and documentary references, excluding mechanical crypto and conflict targeting."
+ },
+ "method": "Record verified negative results, inspect inventory for coverage and provenance, and check storage. No operational signals.",
+ "parameters": {
+  "exclude_mechanical_crypto": true
+ },
+ "success_criteria": [
+  "Document negative and inconclusive results without causal claims",
+  "Identify available historical datasets and missing provenance",
+  "Check synchronization and storage"
+ ],
+ "summary": "5/5 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "github.stage_note",
+   "status": "OK",
+   "result": {
+    "staged": "audit_20261201_cycle2.md",
+    "bytes": 1026,
+    "sha256": "bd0a6057868056f5f11ec5b8658b555ead8702d96ac8ffbb21db570649495133",
+    "target": "searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS@research/n8n-insider-intelligence-20261130:integrations/n8n-insider-intelligence/research/audit_20261201_cycle2.md"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": null,
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "inventory.get",
+   "status": "OK",
+   "result": "{\"file\": \"docs/MISSION_001_INVENTORY.md\", \"bytes\": 7473, \"excerpt\": \"# MISSION 001 — First inventory of POLYMARKET-HOME-OF-THE-INSIDERS (documentary audit, pass 1)\\n\\nStatus: **PASS 1 — documentary only.** Read on 2026-11-30 from `main` at `a3f7cbcfba82` (127 remote branches, 8 open PRs: #114, #115, #116, #120, #125, #128, #129, #130; 81 of the last 100 closed PRs merged). Nothing below has been recomputed yet unless stated. Every figure is the repository's own claim and is treated as a hypothesis to verify (spec §2, §6). Verdict vocabulary: spec §6/§21.\\n\\n## 1. What the repository already establishes (claims, with its own evidence level)\\n\\n| Area | Repository claim | Where | Evidence level claimed | Status for this system |\\n|---|---|---|---|---|\\n| Overall edge | `NO_EDGE_VALIDATED`: no tested pattern has positive out-of-sample net expectancy after costs | EDGE_VERDICT.md (16 Nov 2026) | frozen plan + lock hash | to re-verify (M004) |\\n| LONELY_THIN alert | 45 validation alerts, 28.9 % win vs 25.4 % mean price, +3.5 pts, p = 0.33 → NOT_SUPPORTED | PATTERN_RESEARCH.md, frozen 14 Nov 2026 01:03:19 UTC | frozen protocol, blind audit by 4 auditors | to re-verify; power limited (≈25 pts detectable) |\\n| Lonely (any history) | 362 alerts, +2.0 pts, p = 0.19 | PATTERN_RESEARCH.md | same | idem |\\n| Execution toll | buying ask / selling bid costs 0.1–1.9 c/share; top-of-book rarely proves 10 shares in 2 s | EDGE_VERDICT.md, LIVE_DETECTION.md | live quotes 2.5 days | baseline for all paper trading |\\n| Microstructure (D1–D3), copy-large (B1), baskets (E1) | negative or empty | edge_research/HYPOTHESES.md | measured 2.5 days | do not repeat without new data |\\n| Alert-following of previous local study | −2.65 pts (n = 2,885) | edge_research | recount | do not repeat |\\n| Iran Feb 2026 | 38 proxies, 36 created 22–25 Feb, NO→YES 20:49–23:35 UTC 27 Feb; 32 direct senders to one recipient; 3 Relay routes | README §1, VERIFIED_FINANCIAL_FINDINGS §1 | on-chain | \\\"not measured against an unbiased control population\\\" (repo's own caveat) → M005/M007 |\\n| Maduro/Iran 8-account cross-chain network | funding network | VERIFIED_FINANCIAL_FINDINGS §2, CASEBOOK 02 | on-chain | replicate (M003/M004) |\\n| Nobel Peace Prize 2025 | account 0xa430…91ca funded < 3 min before first buy, 97 % of 14,705 USD in 15 min; alert 10 h before announcement | BACKTEST_RESULTS.md, NEW_LEADS NB-1 | reconstruction of the rule's own source case | not an out-of-sample result (repo says so) |\\n| Maduro \\\"out by Feb 28\\\" | 0x6baf…94c5 LONELY_THIN 2 h 12 before repricing | BACKTEST_RESULTS.md | rule fixed before reading | single case |\\n| Ballon d'Or 2026, KPMG, Biden pardons, Railgun Venezuela tree, XFM paired wallets, Pulser/cashy/Car | financial links; several are negative controls | VERIFIED_FINANCIAL_FINDINGS §4–12 | mixed | M003/M004 |\\n| ChangeNOW → Polymarket | losing retail; no shared owner demonstrated | changenow-* investigations | repo evidence | do not reopen without a new discriminant |\\n\\n## 2. Rejected or non-discriminant hypotheses (do not repeat as-is)\\n- Funding within the hour before a first buy is distinctive → no excess vs matched controls.\\n- Fresh wallet = new operator → wrong by construction (NB-2: existing trader behind fresh accounts).\\n- Shared service (ChangeNOW, CEX deposit) = shared owner → not demonstrated.\\n- Simple price moves / volume / synchronized new wallets / concentration → no advantage (PR 70 + frozen study).\\n- Taker directional trading on fast crypto binaries → every family lost (external, 478,155 entries).\\n- Selecting wallets on realized winners → circular (explicitly forbidden by the repo and by spec §21).\\n\\n## 3. Methodological errors already identified by the repository itself\\n- Comparators with truncated histories (48 of 78 unusable) — ballon-dor-wallets counter-verification.\\n- Selection on press-named / winning accounts cannot show a trait is rare.\\n- A false total stayed in notes for a month (changenow-polymarket history_of_figures).\\n- External X posts repeated by others are not independent corroboration; 60 Minutes' 9-account result is attributed to Bubblemaps.\\n- Price at alert = last buy whatever its size (<10 USD for 22/45 alerts) → up to ±6 pts error.\\n- Last-14-days price window selects partly on the future (market closes early when the event happens).\\n- docs/corrections.md register exists (corrections C-xxx; e.g. C-022 restored in README) — to be cross-checked in M004.\\n\\n## 4. Contradictions / tensions to resolve\\n1. README headline material (Iran 38 proxies, Maduro network) vs EDGE_VERDICT `NO_EDGE_VALIDATED`: not contradictory per se (forensic links ≠ predictive edge) but the README does not quantify base rates for the patterns it describes.\\n2. External Iran cohort (9 accounts, Bitquery $2,476,951; 86/101 wins) has **0/9 direct overlap** with the repo's 38 proxies — two different \\\"Iran insider\\\" populations.\\n3. Biden pardons: Bitquery $316,343 vs Bubblemaps/NPR $316,346; staking base ~$64k (NPR) vs ~$50k (Bitquery).\\n4. Nobel case is both the rule's source and its headline success → cannot count as validation.\\n5. Many PRs unmerged (#114–#130): `main` is not the full state of knowledge; drafts contain unverified material.\\n\\n## 5. Gaps (what is missing for the spec's objective)\\n- No **prospective** (forward-in-time) journal of predictions made before resolution — this system starts one (append-only, hash-chained).\\n- No control population sampled on *having traded* (not on having won) at scale for funding features → M005.\\n- Funding features at entry time for the general population (base rates of ChangeNOW/Relay/CEX/Tornado/fresh funding) → M008.\\n- No calibrated model; no ground truth of confirmed insiders (only press/DOJ/CFTC allegations) → any score = anomaly level only.\\n- Deep-market accumulation (Maduro largest position) is invisible to ignition-based rules → needs position-building features.\\n- X/Twitter collection lacks an authorised API in n8n (spec §5).",
+   "result_truncated": true,
+   "elapsed_s": 0.1,
+   "purpose": null,
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S3",
+   "operation": "research.list",
+   "status": "OK",
+   "result": [
+    {
+     "url": "https://news.ycombinator.com/item?id=50711382",
+     "title": "Initial Assessment of Anthropic's Findings on Lattice Cryptography",
+     "source": "hackernews",
+     "published_utc": "2026-12-01T06:19:43Z",
+     "lang": "en",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "http://arxiv.org/abs/2611.41626v1",
+     "title": "A Portfolio Underwriting AMM for Tail Liquidity in Rare-Event Prediction Markets",
+     "source": "arxiv",
+     "published_utc": "2026-11-30T16:57:59Z",
+     "lang": "en",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPZklleDM0MGFfTnlnSzBBcE9SVHpLNXBhR1pQSUNDalFJeC0tdkpPaWhlSk8wX3g1LTlIZ25PZ1U1NHEtc2U4MDhfWkduZDd4N0w1cEh6U3VNTTdueWxSUXhQbGQzQnkwSUl5TFBsM201dDZEbEFXSWgtY1lJdkVySWozS2w0M203SGpaMHFmaGJNcm5Nb0h1bUNDY0tLRVhlVkHSAacBQVVfeXFMUFh1andmSHc3bTEwZlBjRmZ5UHV6ZVVBVGVwbHNZOXRGRGdUWFFoaVdyUzRTN0NtQl9sY1MyTTdZaHZkUjJQZlg1eVZGcEVxWWNQRTkzc2RwM3NUMTlpVEhlMEF1VHRFOU1EZ01GcHBWZmhFZm5yZDI0eU1CQk1RMjhXRWNMMmFCZklabkxlUFEyYS15Y0FlWUhJZjBOUFN4NDhQeTQ4S0E?oc=5",
+     "title": "FBI raids Polymarket founder’s home in criminal probe of election betting platform - ABC News - Breaking News, Latest News and Videos",
+     "source": "google_news:ABC News - Breaking News, Latest News and Videos",
+     "published_utc": "Thu, 12 Feb 2026 02:05:39 GMT",
+     "lang": "es",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNWGw3Wk1wcWhKSVJHdmhuamJySzlCSzVPdFRSaUh2NF8xdFZJaXh2TFVpaERTZFgyQUVnMXN3N1hzTW5GOUdxWmtVb2ozR2lYQWJIUTltYUloNkVkTGUtSlhMMG5XUjc4djhqZW1oeXhCSE82LWNwVUdkaWpISGp6dTVaMWNLSGZHRW9JVXUyR1RnYnpmQ0pwM2pHcGlWTGpPY05CNlY2aHY?oc=5",
+     "title": "Tickmill Is Launching Prediction Markets - TradingView",
+     "source": "google_news:TradingView",
+     "published_utc": "Thu, 26 Nov 2026 08:22:38 GMT",
+     "lang": "es",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNMDFfNnpRTm94elJ3SkhCZHB2eG02R0NGYVYtbHhnQmVuVXNaN01XREZGQlRnVmc1VFkxVWJ3UkZubld5cnJqMFFlZkx4dkhhdnJVUnNlLTc2WFRGQ2F4eFE3QndoMERBM2RmbWN6WFgyV19sbl9Vcmp1eDFnc1NrUGR4SVZsSkZ3UnFvNU5zelNHcS0wQXNHMGc3UDMzaHpKakxhVHU2NXRrVFZnZW9pWQ?oc=5",
+     "title": "How Will U.S. Midterm Election Results Impact Bitcoin - TradingView",
+     "source": "google_news:TradingView",
+     "published_utc": "Sun, 01 Nov 2026 07:00:00 GMT",
+     "lang": "es",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNclBWNmg1YXhIU1VFOUhKVkp3MmtTelE4SDBDbFEzUG9JX1Uxci1faTRXSk5PYUlxd3RxOXZ0RG4zY01ja3VDcHJCeWtKZF9TajV0ZFd6N1ZJSjVHX0x3SU1zUlNIeTNHX0UxNXBQNFB3TmQ4TlZjdW1EeXo0eFN1RFJld1BSLUxqMTBVcHQ3aVpnZVRNVEV5YktvRWQ3Wlh5cG92Zk0yN0xZanZWREc1bVBGckVTWWdXSDlucVpUb2VjVVZvOFFBZHB1RQ?oc=5",
+     "title": "CLARITY Act Update: Senate Eyes September 15 Vote as House Deadline Looms - TradingView",
+     "source": "google_news:TradingView",
+     "published_utc": "Fri, 04 Sep 2026 07:00:00 GMT",
+     "lang": "es",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNTVZTSFpkRlUxUFdoUWpXSlFTVzA5RkRvVDFuSEo4aXR1cHpIaUZRa0dJYVNYVHRCOWkycU9hTlFYdFNzbVl3eFNhYi02emc0YVVSei1CNnN1NE4wNExwbWVSWWVQUnJ2emw0Znp0XzhFLUNwcTQzMlR1ZnRHaUNHZU9NZTE4LVA3WlFWOVZuQ1hzRFUyZHhvVWMtQ2NDTkxRcmtIX3Z3?oc=5",
+     "title": "French regulator probes Peter Thiel-backed betting platform - POLITICO.eu",
+     "source": "google_news:POLITICO.eu",
+     "published_utc": "Thu, 07 Nov 2024 08:00:00 GMT",
+     "lang": "es",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxONnQ4T2cwLWdRclpFSGJTZlZ3Z2YzelBpYzNYZjBKX0pzNkFmTUMyTjJ0YTFWeVIwbFRpWDhXQTN0R2VDZ0hTdk51eF9idTdsbi1ERWhXZzctcDV2S1ctVGV4RzZONE40bTZjbmFCUmxzUEkyaFFJMzdDdWFLUi1GN0xwaDZPQkxUWWRaTUZ4ekw5TEJiS044TUVaSGhaUTZ3SndKM2tkaHNhQUZPYk5uS1hZQjBaTDlCSkZVM2xKS1FRMTV6WHc?oc=5",
+     "title": "Banned in Brazil, Polymarket has become a 'polling firm' for right-wing YouTube channels - Núcleo Jornalismo",
+     "source": "google_news:Núcleo Jornalismo",
+     "published_utc": "Mon, 01 Jun 2026 07:00:00 GMT",
+     "lang": "pt",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQNzBEdzN3V3lfVE9aRnhPNnRCb214eFl4UUJjR2RrWnJGV3hFeGpPZk5YUm5UcGM3ZjB5OXpZQURYMEhHZ0o5WWFKVW44WkdPcktVNlQwcFdYNW81ZXhpdm1SeGxwend5Tld2NldHelZyYlFoNjJKZW1NMG9UeDY0cklRdFZUVEs0azItWjNxWFBjV09MeldEU3dzZEI5Z1dKVXZlYURMUXdkUm9EQk0tWldnNU96Rk0?oc=5",
+     "title": "French ‘Student’ Riots Send Marine Le Pen Surging on Polymarket - Hungarian Conservative",
+     "source": "google_news:Hungarian Conservative",
+     "published_utc": "Sat, 03 Oct 2026 07:00:00 GMT",
+     "lang": "fr",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    },
+    {
+     "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPTzhuTTdlQS03RTdvRDhDT3cyYm1sV1VvNjBwc2lEMzVBTHN2S1dwYUdPdno2cGZyRl9NcU1rX3lYRGJ4YWN2V1QwVHJxVzNkNmtyNHJiWlZfcmNjaUQ5QU1oX2dOaTF4bFdrLWxESEx2bEdqVnhYeUdQd3lCdkU0dDQ5S0hmSVRraEE?oc=5",
+     "title": "The Polymarket Bubble: Everyone Is Betting on the US Election - WIRED",
+     "source": "google_news:WIRED",
+     "published_utc": "Thu, 10 Oct 2024 07:00:00 GMT",
+     "lang": "fr",
+     "wallets": "[]",
+     "numbers": "[]",
+     "verification_status": "UNVERIFIED"
+    }
+   ],
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": null,
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S4",
+   "operation": "storage.report",
+   "status": "OK",
+   "result": {
+    "state_total_mb": 56.48,
+    "tmp_mb": 0.0,
+    "by_part_mb": {
+     "journal": 0.0,
+     "pmi.duckdb": 29.51,
+     "pmi.duckdb.wal": 2.58,
+     "exports": 0.05,
+     "logs": 0.01,
+     "n8n_backup": 24.32,
+     "github_outbox": 0.01,
+     "tmp": 0.0
+    },
+    "disk_free_gib": 12.27,
+    "limits": {
+     "permanent_max_mb": 500,
+     "tmp_max_mb": 2048,
+     "raw_retention_days": 3
+    },
+    "over_permanent_limit": false,
+    "over_tmp_limit": false,
+    "external_storage_used_mb": 0,
+    "external_note": "Google Drive non utilisé (aucun credential Drive dans n8n).",
+    "table_rows": {
+     "markets": 21324,
+     "market_snapshots": 169487,
+     "trades": 4325,
+     "entries": 52,
+     "wallet_cache": 52,
+     "outbox": 22,
+     "errors": 0,
+     "module_runs": 1204,
+     "missions": 7
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.01,
+   "purpose": null,
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S5",
+   "operation": "github.status",
+   "status": "OK",
+   "result": {
+    "pending_files": [
+     "audit_20261201_cycle2.md",
+     "missions/PM-20261130-AUDIT001_cycle2.json"
+    ],
+    "last_sync": {
+     "utc": "2026-12-01T09:17:38Z",
+     "branch": "research/n8n-insider-intelligence-20261130",
+     "results": [
+      {
+       "path": "integrations/n8n-insider-intelligence/research/missions/PM-20261201-AUDITTEST_cycle1.json",
+       "status": "PUSHED_VERIFIED",
+       "commit": "4f3debbebf3c065ae8312226b3c2bac7e825e6bc",
+       "sha256": "969c7f051ab113d5f57251b087caf3e3e95e527c660392f3d0374402494db61b"
+      }
+     ]
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.1,
+   "purpose": null,
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": null,
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 12.27,
+  "http": {
+   "calls": 129,
+   "errors": 0,
+   "retries": 1
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-AUDIT001_c3_R-4c6943103f2460a089d2249b.json",
+  "sha256": "18f7d8d7d68bf144353fc7e0cfe13ffe720b0859234d190cc2abda0f57eeb257",
+  "bytes": 15383
+ }
+}

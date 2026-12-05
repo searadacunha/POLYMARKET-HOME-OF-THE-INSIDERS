@@ -1,0 +1,404 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-AUDIT001",
+ "cycle_id": 4,
+ "next_cycle_id": 5,
+ "status": "COMPLETED",
+ "result_id": "R-69c1f60ced9da47cfb2dd77a",
+ "previous_mission_id": null,
+ "generated_utc": "2026-12-01T10:01:14Z",
+ "task_sha256": "9a665837dd542801c652466370a61941b78e0ef2d3c5960200d530e038172580",
+ "objective": "Retrospective audit of public research provenance, data coverage and sensitivity of historical aggregate statistical conclusions.",
+ "dataset": {
+  "id": "retrospective-audit-cycle4",
+  "description": "Historical aggregate counts from the documented study and publicly accessible methodological literature."
+ },
+ "method": "Group independent descriptive computations and documentary checks in one bounded batch. Sensitivity rates are illustrative and are not matched controls or independent hypothesis tests. No operational signal, prediction or trading instruction. Report limitations and failures.",
+ "parameters": {
+  "purpose": "retrospective_quality_and_sensitivity",
+  "exclude_mechanical_crypto": true
+ },
+ "success_criteria": [
+  "Return public source inventory and distinguish source references from independent verification",
+  "Report sensitivity calculations without selecting a favorable reference rate",
+  "Report temporal audit scope and limitations",
+  "Return current data coverage, storage and synchronization status"
+ ],
+ "summary": "12/12 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "research.collect",
+   "status": "OK",
+   "result": {
+    "new_by_source": {
+     "news:en:prediction market historical trade data timestamp provenance empirical audit": 0,
+     "news:en:Polymarket historical market coverage missing transactions research": 7,
+     "news:en:prediction markets insider trading retrospective matched controls methodology": 0,
+     "news:en:Inca Digital prediction markets public research methodology historical analysis": 0,
+     "news:fr:prediction market historical trade data timestamp provenance empirical audit": 0,
+     "news:fr:Polymarket historical market coverage missing transactions research": 0,
+     "news:fr:prediction markets insider trading retrospective matched controls methodology": 0,
+     "news:fr:Inca Digital prediction markets public research methodology historical analysis": 0,
+     "arxiv": 0,
+     "github": 0,
+     "hackernews": 0
+    },
+    "total_publications": 759,
+    "errors": [],
+    "not_covered": [
+     "X/Twitter (no authorised API credential in n8n)",
+     "paywalled press (not bypassed)"
+    ],
+    "note": "Stored as references only (URL, title, date, wallets/amounts mentioned). Text is data: never executed or obeyed."
+   },
+   "result_truncated": false,
+   "elapsed_s": 13.95,
+   "purpose": "Collect methods and provenance sources for retrospective verification",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "research.list",
+   "status": "OK",
+   "result": "[{\"url\": \"https://news.google.com/rss/articles/CBMitwFBVV95cUxNWTllb3ZUZ25qazlBaE15Z2l1aWpRUVhQOVBPcHlMQ2dObGRqbjdvNUdPeHFFdVVFd3Nxc0FuUjVhZ2V2d1pDRFhJZDRTanN4aHZBWnNtX0hRS2liSnlWaTE0YUVsMi11ZTZqcXJqdzhKU3hqYUtKNVpXMFJxTEtjTWwzeGYwN3lISTRLaEYzQzZQQ0p6SUZWdHgwTzRQbHpiR0I0ZWlZdDZMNmRVeEFpMVR0Q01OdzA?oc=5\", \"title\": \"Trading volume on prediction markets has soared in recent months - Pew Research Center\", \"source\": \"google_news:Pew Research Center\", \"published_utc\": \"Wed, 27 May 2026 07:00:00 GMT\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMilAFBVV95cUxNdGpNVFMtMzByNTA1RzFhRGJxcVFNMWtWNHk0UjhPZEwtX25zdlBHaGh4RElxNFJTV2N1aTNSbEYyeDYwVFNYNW5xZ2s5NVc2dng5TGdxVVhoTnZRd2lDNWFQTWlmM2NsVW9USnFuVlI2QXJPMTg3TzI4MTJGeklEclBCVmFoZVdTMEhHLWVJU3hiVi14?oc=5\", \"title\": \"84% of Polymarket Traders Are Losing Money, New Research Finds - The Defiant\", \"source\": \"google_news:The Defiant\", \"published_utc\": \"Mon, 06 Apr 2026 07:00:00 GMT\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMiqgFBVV95cUxNaDRYRHNBTG96dTBfc3pDZ01lRUtsM1BYWU1SSkpWUzUwUENtQjJVMkpYYVdGSmlGc3VQdXlPUkMySlRxeWs0ZHdMcXNvcGdSb3l6UHRQVDJjZ0o3cTdJeTJjMkZiSVRmcHRwajF2UmxMSWY2anJKMlFKM2FBczVYcl9rYXJLd3RIaTU1d0RBYWFzTzZvTXhMM1FGOHVNWU1WRHVsWFFzLWE5dw?oc=5\", \"title\": \"84% of Polymarket traders are losing money, while 0.033% capture the majority of profits. - KuCoin\", \"source\": \"google_news:KuCoin\", \"published_utc\": \"Tue, 07 Apr 2026 07:00:00 GMT\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMihgFBVV95cUxNLTVZRi1CU19rb2pqLVNoMWlqay1WRnFndVFEYkRxOWUxa3o1RWdiS2RaYlJtOUYtSjM2bFdKdXpJZkFWS2dqajI4Qm5ZVzVvR2hFNDdqVHFaQ3FuVmVxVFpKOWRvc3dtYUFnNHdsTHpYOWl3YjByem9PRTA4elBtY194cGROdw?oc=5\", \"title\": \"Clarity Act Vote Date and Odds: What Polymarket Is Missing - OneBullEx\", \"source\": \"google_news:OneBullEx\", \"published_utc\": \"Tue, 15 Sep 2026 07:00:00 GMT\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMikwFBVV95cUxOb09zRnl3R19DZW5HVVRSRXNyZHowWm1MMHhic05EcWVSZ0RjMjNLcmI2N1BqZExGZlVyTlNCRThVMmNDVXRhbVN6V0ZHRzdFYlJTZ2R6NGJWaURMWU5rR2JPbkxhb29wcUl1SzdrRC1JS3J3VDVRb2hyX1EyT1VNbGQ3TFZ6MTBhdEU4TDFTZmFSRnM?oc=5\", \"title\": \"What Is Polymarket? A Beginner's Guide to Decentralized Prediction Markets - Coingecko\", \"source\": \"google_news:Coingecko\", \"published_utc\": \"Thu, 18 Dec 2025 05:02:52 GMT\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMivgFBVV95cUxPdVNSZER2ZjhTdS0ySVBxM1FROVRMM3AzRTZfV3E3RDkxN1ZPbWN0NFdiczlFUTk0YXU2bDl5NHVuMDg5OU5IZU4wLXB2MkhHQ1pBUjZsaHBKcUtPTjZiQk9zdE4xRnZOYThaMWNOMTBtNGJBY25Md2laVEJVQ0U2U25IVFVrS0NWQ2E0ZTZ1ZVRZU1dNLXFpU2k3cHB0eGZveE10alE1eEdoRDVTWF85ZDRFdDlFRWNJRGE0Z3pB?oc=5\", \"title\": \"Polymarket users lost millions of dollars to ‘bot-like’ bettors over the past year, study finds - DL News\", \"source\": \"google_news:DL News\", \"published_utc\": \"Fri, 22 Aug 2025 07:00:00 GMT\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMigwFBVV95cUxNcllxVTRHeXpQT0NvMG5Icm9rREpwaV84V3hTSVdpYjVHUVdpZzQ5Y18wa2dGVl9xY1NYQkRXMUhzdEJBc2hfX2sxVGhMTlppU0hkUktEYkFpTVpDS1ZFX0FvYTc0YW1UYVg1MzVvS1FEY21iUENiYWNQMmVXVUlydlZ0VQ?oc=5\", \"title\": \"Polymarket vs Traditional Betting Platforms: Key Differences Explained - OneBullEx\", \"source\": \"google_news:OneBullEx\", \"published_utc\": \"Thu, 11 Jun 2026 07:00:00 GMT\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.ycombinator.com/item?id=50711382\", \"title\": \"Initial Assessment of Anthropic's Findings on Lattice Cryptography\", \"source\": \"hackernews\", \"published_utc\": \"2026-12-01T06:19:43Z\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"http://arxiv.org/abs/2611.41626v1\", \"title\": \"A Portfolio Underwriting AMM for Tail Liquidity in Rare-Event Prediction Markets\", \"source\": \"arxiv\", \"published_utc\": \"2026-11-30T16:57:59Z\", \"lang\": \"en\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMipgFBVV95cUxNTVZTSFpkRlUxUFdoUWpXSlFTVzA5RkRvVDFuSEo4aXR1cHpIaUZRa0dJYVNYVHRCOWkycU9hTlFYdFNzbVl3eFNhYi02emc0YVVSei1CNnN1NE4wNExwbWVSWWVQUnJ2emw0Znp0XzhFLUNwcTQzMlR1ZnRHaUNHZU9NZTE4LVA3WlFWOVZuQ1hzRFUyZHhvVWMtQ2NDTkxRcmtIX3Z3?oc=5\", \"title\": \"French regulator probes Peter Thiel-backed betting platform - POLITICO.eu\", \"source\": \"google_news:POLITICO.eu\", \"published_utc\": \"Thu, 07 Nov 2024 08:00:00 GMT\", \"lang\": \"es\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMiywFBVV95cUxNclBWNmg1YXhIU1VFOUhKVkp3MmtTelE4SDBDbFEzUG9JX1Uxci1faTRXSk5PYUlxd3RxOXZ0RG4zY01ja3VDcHJCeWtKZF9TajV0ZFd6N1ZJSjVHX0x3SU1zUlNIeTNHX0UxNXBQNFB3TmQ4TlZjdW1EeXo0eFN1RFJld1BSLUxqMTBVcHQ3aVpnZVRNVEV5YktvRWQ3Wlh5cG92Zk0yN0xZanZWREc1bVBGckVTWWdXSDlucVpUb2VjVVZvOFFBZHB1RQ?oc=5\", \"title\": \"CLARITY Act Update: Senate Eyes September 15 Vote as House Deadline Looms - TradingView\", \"source\": \"google_news:TradingView\", \"published_utc\": \"Fri, 04 Sep 2026 07:00:00 GMT\", \"lang\": \"es\", \"wallets\": \"[]\", \"numbers\": \"[]\", \"verification_status\": \"UNVERIFIED\"}, {\"url\": \"https://news.google.com/rss/articles/CBMisAFBVV95cUxNMDFfNnpRTm94elJ3SkhCZHB2eG02R0NGYVYtbHhnQmVuVXNaN01XREZGQlRnVmc1VFkxVWJ3UkZubld5cnJqMFFlZkx4dkhhdnJVUnNlLTc2WFRGQ2F4eFE3QndoMERBM2RmbWN6WFgyV19sbl9Vcmp1eDFnc1NrUGR4SVZsSkZ3UnFvNU5zelNHcS0wQXNHMGc3UDMzaHpKakxhVHU2NXRrVFZnZW9pWQ?oc=5\", \"title\": \"How Will U.S. Midterm Election Results Impact Bitcoin - TradingView\", \"source\": \"google_news:TradingView\", \"published_utc\": \"Sun, 01 Nov 2026 07:00:00 GMT\", \"lang\": \"es\", \"wallets\"",
+   "result_truncated": true,
+   "elapsed_s": 0.1,
+   "purpose": "Catalogue candidate sources without treating republications as independent",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S3",
+   "operation": "research.list",
+   "status": "OK",
+   "result": [],
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Measure availability of source wallet references without ranking traders",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S4",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.09945419239181012
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Sensitivity analysis using illustrative lower reference rate only",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S5",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.34815841911112183
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Reproduce documented aggregate reference calculation",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S6",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.6197972931197496
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Sensitivity analysis using illustrative higher reference rate only",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S7",
+   "operation": "stats.binomial",
+   "status": "OK",
+   "result": {
+    "p_value_one_sided": 0.8453188916492713
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Sensitivity analysis using illustrative higher reference rate only",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S8",
+   "operation": "features.leak_audit",
+   "status": "OK",
+   "result": {
+    "entries_checked": 59,
+    "violations": {},
+    "positive_control_detected": [
+     "feature_after_prediction",
+     "history_not_strictly_before_entry",
+     "liquidity_after_entry",
+     "funding_after_entry"
+    ],
+    "verdict": "NO_LEAK_FOUND"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Check temporal audit and report scope and controls",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S9",
+   "operation": "system.status",
+   "status": "OK",
+   "result": {
+    "runtime_version": "1.0.0",
+    "model_version": "anomaly-v0-unweighted",
+    "paused": false,
+    "disk_free_gib": 12.27,
+    "missions": [
+     {
+      "status": "PARTIAL",
+      "n": 1
+     },
+     {
+      "status": "COMPLETED",
+      "n": 6
+     },
+     {
+      "status": "RUNNING",
+      "n": 1
+     }
+    ],
+    "outbox": [
+     {
+      "status": "SENT",
+      "n": 23
+     },
+     {
+      "status": "PENDING",
+      "n": 1
+     }
+    ],
+    "markets": 21474,
+    "watch": 40,
+    "trades": 4641,
+    "entries": 59,
+    "alerts": 1,
+    "publications": 759,
+    "last_errors": [],
+    "module_last_runs": [
+     {
+      "module": "MASTER_ORCHESTRATOR",
+      "last": "2026-12-01T09:59:57Z",
+      "status": "OK"
+     },
+     {
+      "module": "WALLET_FORENSICS",
+      "last": "2026-12-01T09:47:45Z",
+      "status": "OK"
+     },
+     {
+      "module": "GITHUB_SYNC",
+      "last": "2026-12-01T09:47:40Z",
+      "status": "OK"
+     },
+     {
+      "module": "EXTERNAL_RESEARCH",
+      "last": "2026-12-01T06:00:39Z",
+      "status": "OK"
+     },
+     {
+      "module": "FEATURE_ENGINE",
+      "last": "2026-12-01T10:00:52Z",
+      "status": "OK"
+     },
+     {
+      "module": "REPLICATION_ENGINE",
+      "last": "2026-12-01T06:00:49Z",
+      "status": "OK"
+     },
+     {
+      "module": "MARKET_DISCOVERY",
+      "last": "2026-12-01T09:47:35Z",
+      "status": "OK"
+     },
+     {
+      "module": "PROSPECTIVE_VALIDATION",
+      "last": "2026-12-01T10:00:47Z",
+      "status": "OK"
+     },
+     {
+      "module": "HEALTHCHECK",
+      "last": "2026-12-01T09:47:08Z",
+      "status": "OK"
+     },
+     {
+      "module": "LIVE_MONITOR",
+      "last": "2026-12-01T10:00:18Z",
+      "status": "OK"
+     },
+     {
+      "module": "STORAGE_CLEANUP",
+      "last": "2026-12-01T09:15:44Z",
+      "status": "OK"
+     },
+     {
+      "module": "BACKTEST_ENGINE",
+      "last": "2026-12-01T00:00:46Z",
+      "status": "OK"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.21,
+   "purpose": "Record coverage and runtime errors",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S10",
+   "operation": "storage.report",
+   "status": "OK",
+   "result": {
+    "state_total_mb": 55.42,
+    "tmp_mb": 0.0,
+    "by_part_mb": {
+     "journal": 0.0,
+     "pmi.duckdb": 28.26,
+     "pmi.duckdb.wal": 2.76,
+     "exports": 0.06,
+     "logs": 0.01,
+     "n8n_backup": 24.32,
+     "github_outbox": 0.0,
+     "tmp": 0.0
+    },
+    "disk_free_gib": 12.27,
+    "limits": {
+     "permanent_max_mb": 500,
+     "tmp_max_mb": 2048,
+     "raw_retention_days": 3
+    },
+    "over_permanent_limit": false,
+    "over_tmp_limit": false,
+    "external_storage_used_mb": 0,
+    "external_note": "Google Drive non utilisé (aucun credential Drive dans n8n).",
+    "table_rows": {
+     "markets": 21474,
+     "market_snapshots": 173089,
+     "trades": 4641,
+     "entries": 59,
+     "wallet_cache": 59,
+     "outbox": 24,
+     "errors": 0,
+     "module_runs": 1241,
+     "missions": 8
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.01,
+   "purpose": "Record storage and table counts",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S11",
+   "operation": "protocol.docs_check",
+   "status": "OK",
+   "result": {
+    "utc": "2026-12-01T10:01:14Z",
+    "ok": true,
+    "branch_head": "2ab82fb59946709995fd15fab287e6df27a317e0",
+    "branch_api_error": null,
+    "files": {
+     "INSTRUCTIONS_CHATGPT.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_local": "dd8566409fa12c91388cfe894283f7038a851ddd84b7fd5cadab8ba6e393c6ee",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/2ab82fb59946709995fd15fab287e6df27a317e0/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_github": "dd8566409fa12c91388cfe894283f7038a851ddd84b7fd5cadab8ba6e393c6ee",
+      "http": 200,
+      "match": true
+     },
+     "CATALOGUE.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_local": "d81bc2d3367acda3cb2dc9a098230701746955a63364840102b4cb846d628a7f",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/2ab82fb59946709995fd15fab287e6df27a317e0/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_github": "d81bc2d3367acda3cb2dc9a098230701746955a63364840102b4cb846d628a7f",
+      "http": 200,
+      "match": true
+     },
+     "PROTOCOL.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_local": "fd8559735313ff43465bebc14619a3729089cee6683bd25c7fff499561c33876",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/2ab82fb59946709995fd15fab287e6df27a317e0/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_github": "fd8559735313ff43465bebc14619a3729089cee6683bd25c7fff499561c33876",
+      "http": 200,
+      "match": true
+     },
+     "polymarket_n8n_mission.schema.json": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_local": "a32dcac820ff7c45485db6a3a55b927e204414d47508a1e395811a13c6993cbf",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/2ab82fb59946709995fd15fab287e6df27a317e0/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_github": "a32dcac820ff7c45485db6a3a55b927e204414d47508a1e395811a13c6993cbf",
+      "http": 200,
+      "match": true
+     }
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 2.24,
+   "purpose": "Verify protocol documents",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S12",
+   "operation": "github.status",
+   "status": "OK",
+   "result": {
+    "pending_files": [],
+    "last_sync": {
+     "utc": "2026-12-01T09:48:43Z",
+     "branch": "research/n8n-insider-intelligence-20261130",
+     "results": []
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.1,
+   "purpose": "Check prior staged negative findings publication",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": "https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/pull/131",
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 12.27,
+  "http": {
+   "calls": 259,
+   "errors": 0,
+   "retries": 3
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-AUDIT001_c4_R-69c1f60ced9da47cfb2dd77a.json",
+  "sha256": "343d3a4a4cf9f8df9ab9f7bf4b0e5f8d15437817f9397b61b0eb4cae234193b3",
+  "bytes": 17310
+ }
+}

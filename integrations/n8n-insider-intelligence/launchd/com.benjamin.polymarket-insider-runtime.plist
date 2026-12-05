@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Runtime Python déterministe du système POLYMARKET-N8N (aucune IA). 127.0.0.1:8798, en-tête X-PMI-Token. -->
+  <key>Label</key><string>com.benjamin.polymarket-insider-runtime</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/sandbox-exec</string><string>-f</string><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/launchd/sandbox.sb</string>
+    <string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/venv/bin/python</string><string>-m</string><string>pmi.server</string></array>
+  <key>WorkingDirectory</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>PYTHONDONTWRITEBYTECODE</key><string>1</string>
+    <key>PATH</key><string>/usr/bin:/bin</string>
+    <key>TMPDIR</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/state/tmp/</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>ProcessType</key><string>Background</string>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>5</integer>
+  <key>StandardOutPath</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/state/logs/server.log</string>
+  <key>StandardErrorPath</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/state/logs/server.log</string>
+</dict>
+</plist>

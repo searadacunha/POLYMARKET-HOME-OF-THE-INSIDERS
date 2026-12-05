@@ -1,0 +1,388 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-AUDIT001",
+ "cycle_id": 6,
+ "next_cycle_id": 7,
+ "status": "COMPLETED",
+ "result_id": "R-da32da3c827d84579e444deb",
+ "previous_mission_id": null,
+ "generated_utc": "2026-12-02T08:06:55Z",
+ "task_sha256": "51d6ae65efc5984131680d8f2f17c22afc8603e7d717ab3d8c0c9cdec986eaf0",
+ "objective": "Reconcile the historical resolved Nobel Peace Prize 2025 case and audit source completeness and potential transfer double counting. This is a known source case, not an independent validation.",
+ "dataset": {
+  "id": "nobel2025-historical-reconciliation",
+  "description": "Public resolved 2025 award market, historical transaction ledger, and previously reported transfers. No current market signals."
+ },
+ "method": "Compare ledger quantities and funding logs across nested historical windows, deduplicate by transaction and log identifiers, distinguish token conversions from independent external deposits. Missing history is not proof of a new operator. Distinguish event time from actual ingestion time. Do not treat the known case as validation or attribute misconduct.",
+ "parameters": {
+  "historical_only": true,
+  "known_source_case": true,
+  "exclude_mechanical_crypto": true,
+  "legacy_format": true
+ },
+ "success_criteria": [
+  "Verify market metadata and historical data coverage",
+  "Reconcile historical position and report missing trades or inconsistent totals",
+  "Report funding log identifiers, window completeness and possible conversion overlap without summing unverified independent deposits",
+  "Report temporal limitations and storage status"
+ ],
+ "summary": "10/10 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "market.fetch",
+   "status": "OK",
+   "result": {
+    "stored": true,
+    "market": {
+     "question": "Will María Corina Machado win the Nobel Peace Prize in 2025?",
+     "slug": "will-mara-corina-machado-win-the-nobel-peace-prize-in-2025",
+     "endDate": "2025-10-10T00:00:00Z",
+     "closed": true,
+     "outcomes": "[\"Yes\", \"No\"]",
+     "outcomePrices": "[\"1\", \"0\"]",
+     "liquidityNum": null,
+     "volumeNum": 2243005.858143
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.78,
+   "purpose": "Confirm historical case metadata and settlement",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "trades.fetch",
+   "status": "OK",
+   "result": {
+    "pages": 1,
+    "new": 0,
+    "hwm_before": 1796195040,
+    "hwm_after": 1796195040,
+    "gap_possible": false
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.65,
+   "purpose": "Retrieve historical trades and report coverage limits",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S3",
+   "operation": "position.reconstruct",
+   "status": "OK",
+   "result": {
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+    "market": "Will María Corina Machado win the Nobel Peace Prize in 2025?",
+    "rows": 61,
+    "history_truncated": false,
+    "hedged_both_sides": false,
+    "positions": {
+     "Yes": {
+      "bought_shares": 125876.898,
+      "bought_usd": 43338.5759,
+      "sold_shares": 60036.06,
+      "sold_usd": 34839.5511,
+      "redeemed_usd": 80439.7456,
+      "first_ts": 1760049777,
+      "last_ts": 1760100386,
+      "n": 61,
+      "avg_entry_price": 0.3443,
+      "shares_held_est": 65840.838,
+      "current_price": 1.0,
+      "mark_to_market_usd": 0.0,
+      "net_pnl_est_usd": 71940.72,
+      "first_utc": "2025-10-09T22:42:57Z"
+     }
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.96,
+   "purpose": "Reconcile historical position ledger with prior documentary claim",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S4",
+   "operation": "wallet.history_at",
+   "status": "OK",
+   "result": {
+    "prior_rows": 0,
+    "history_truncated": false,
+    "prior_trades": 0,
+    "prior_markets": 0,
+    "prior_volume_usd": 0,
+    "first_activity_ts": null,
+    "max_source_ts": null
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Test historical coverage and missing records",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S5",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": {
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "before_ts": 1760049777,
+    "window_hours": 1,
+    "blocks": [
+     77470806,
+     77472606
+    ],
+    "rpc_calls": 1,
+    "complete_window": true,
+    "counterparties": {
+     "0xe206961002feebd9edb152eed9b630a351874043": 1,
+     "0xd36ec33c8bed5a9f7b6630855f1533455b98a418": 1
+    },
+    "note": "Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.",
+    "transfers_in": [
+     {
+      "block": 77472527,
+      "tx": "0xe4dd2102d6dd649611557415aa28457e792c5abaac963e5a6fbb7a3b6f3e2516",
+      "token": "USDC",
+      "from": "0xe206961002feebd9edb152eed9b630a351874043",
+      "amount": 40000.0,
+      "log_index": 611,
+      "ts": 1760049619,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     },
+     {
+      "block": 77472566,
+      "tx": "0xd14edaad8c6c8fc9ea30771b3129f156178559b5259b7f0d0e5560cdc46ca804",
+      "token": "USDC.e",
+      "from": "0xd36ec33c8bed5a9f7b6630855f1533455b98a418",
+      "amount": 39991.023546,
+      "log_index": 249,
+      "ts": 1760049697,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 18.36,
+   "purpose": "Recover transaction log identifiers and compare token inflows",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S6",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": {
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "before_ts": 1760049777,
+    "window_hours": 24,
+    "blocks": [
+     77429406,
+     77472606
+    ],
+    "rpc_calls": 9,
+    "complete_window": true,
+    "counterparties": {
+     "0xe206961002feebd9edb152eed9b630a351874043": 1,
+     "0xd36ec33c8bed5a9f7b6630855f1533455b98a418": 1
+    },
+    "note": "Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.",
+    "transfers_in": [
+     {
+      "block": 77472527,
+      "tx": "0xe4dd2102d6dd649611557415aa28457e792c5abaac963e5a6fbb7a3b6f3e2516",
+      "token": "USDC",
+      "from": "0xe206961002feebd9edb152eed9b630a351874043",
+      "amount": 40000.0,
+      "log_index": 611,
+      "ts": 1760049619,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     },
+     {
+      "block": 77472566,
+      "tx": "0xd14edaad8c6c8fc9ea30771b3129f156178559b5259b7f0d0e5560cdc46ca804",
+      "token": "USDC.e",
+      "from": "0xd36ec33c8bed5a9f7b6630855f1533455b98a418",
+      "amount": 39991.023546,
+      "log_index": 249,
+      "ts": 1760049697,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 51.22,
+   "purpose": "Test window sensitivity and overlapping transfer deduplication",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S7",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": {
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "before_ts": 1760049777,
+    "window_hours": 72,
+    "blocks": [
+     77343006,
+     77472606
+    ],
+    "rpc_calls": 26,
+    "complete_window": true,
+    "counterparties": {
+     "0xe206961002feebd9edb152eed9b630a351874043": 1,
+     "0xd36ec33c8bed5a9f7b6630855f1533455b98a418": 1
+    },
+    "note": "Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.",
+    "transfers_in": [
+     {
+      "block": 77472527,
+      "tx": "0xe4dd2102d6dd649611557415aa28457e792c5abaac963e5a6fbb7a3b6f3e2516",
+      "token": "USDC",
+      "from": "0xe206961002feebd9edb152eed9b630a351874043",
+      "amount": 40000.0,
+      "log_index": 611,
+      "ts": 1760049619,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     },
+     {
+      "block": 77472566,
+      "tx": "0xd14edaad8c6c8fc9ea30771b3129f156178559b5259b7f0d0e5560cdc46ca804",
+      "token": "USDC.e",
+      "from": "0xd36ec33c8bed5a9f7b6630855f1533455b98a418",
+      "amount": 39991.023546,
+      "log_index": 249,
+      "ts": 1760049697,
+      "ts_estimated": false,
+      "from_kind": "TRANSFER"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 103.42,
+   "purpose": "Compare extended window and completeness",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S8",
+   "operation": "features.leak_audit",
+   "status": "OK",
+   "result": {
+    "entries_checked": 135,
+    "violations": {},
+    "positive_control_detected": [
+     "feature_after_prediction",
+     "history_not_strictly_before_entry",
+     "liquidity_after_entry",
+     "funding_after_entry"
+    ],
+    "verdict": "NO_LEAK_FOUND"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.0,
+   "purpose": "Check temporal invariants and positive controls",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S9",
+   "operation": "storage.report",
+   "status": "OK",
+   "result": {
+    "state_total_mb": 74.08,
+    "tmp_mb": 0.0,
+    "by_part_mb": {
+     "journal": 0.0,
+     "pmi.duckdb": 44.01,
+     "pmi.duckdb.wal": 5.63,
+     "exports": 0.1,
+     "logs": 0.02,
+     "n8n_backup": 24.32,
+     "github_outbox": 0.0,
+     "tmp": 0.0
+    },
+    "disk_free_gib": 13.74,
+    "limits": {
+     "permanent_max_mb": 500,
+     "tmp_max_mb": 2048,
+     "raw_retention_days": 3
+    },
+    "over_permanent_limit": false,
+    "over_tmp_limit": false,
+    "external_storage_used_mb": 0,
+    "external_note": "Google Drive non utilisé (aucun credential Drive dans n8n).",
+    "table_rows": {
+     "markets": 34245,
+     "market_snapshots": 480302,
+     "trades": 13911,
+     "entries": 135,
+     "wallet_cache": 132,
+     "outbox": 38,
+     "errors": 0,
+     "module_runs": 3550,
+     "missions": 10
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.01,
+   "purpose": "Check storage limits",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S10",
+   "operation": "github.status",
+   "status": "OK",
+   "result": {
+    "pending_files": [],
+    "last_sync": {
+     "utc": "2026-12-02T07:49:17Z",
+     "branch": "research/n8n-insider-intelligence-20261130",
+     "results": []
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.1,
+   "purpose": "Check staged note publication status",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": "https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/pull/131",
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 13.74,
+  "http": {
+   "calls": 7799,
+   "errors": 38,
+   "retries": 3
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-AUDIT001_c6_R-da32da3c827d84579e444deb.json",
+  "sha256": "5f8e4ab7ab5fd62fcccfd650338c4e46276c054c2a58607410e13795ad26a8e5",
+  "bytes": 9587
+ }
+}

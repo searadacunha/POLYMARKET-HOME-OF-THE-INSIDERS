@@ -1,0 +1,110 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "subject_prefix": "[POLYMARKET-N8N]",
+ "allowed_senders": [
+  "searadacunha@gmail.com"
+ ],
+ "result_recipient": "searadacunha@gmail.com",
+ "require_hmac": false,
+ "listen": {
+  "host": "127.0.0.1",
+  "port": 8798
+ },
+ "env_file": "~/Downloads/.env",
+ "disk_path": "/System/Volumes/Data",
+ "min_free_gib_heavy": 6.0,
+ "min_free_gib_all": 5.5,
+ "storage": {
+  "permanent_max_mb": 500,
+  "tmp_max_mb": 2048,
+  "raw_retention_days": 3
+ },
+ "gmail": {
+  "max_outbox_per_day": 40,
+  "max_alerts_per_day": 8,
+  "body_max_bytes": 45000
+ },
+ "http": {
+  "timeout_s": 25,
+  "max_retries": 4,
+  "min_interval_s": 0.25,
+  "user_agent": "polymarket-insider-runtime/1 (research; read-only)"
+ },
+ "apis": {
+  "gamma": "https://gamma-api.polymarket.com",
+  "data": "https://data-api.polymarket.com",
+  "clob": "https://clob.polymarket.com",
+  "polygon_rpc": [
+   "https://polygon-bor-rpc.publicnode.com",
+   "https://polygon.gateway.tenderly.co"
+  ],
+  "polygon_logs_max_range": 5000,
+  "polygon_rpc_note": "publicnode: recent blocks only (archive needs a token); Tenderly public gateway: archive logs, 5000-block filtered ranges (tested 2026-11-30)."
+ },
+ "collateral_tokens": {
+  "pUSD": "0xc011a7e12a19f7b1f670d46f03b03f3342e82dfb",
+  "USDC.e": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+  "USDC": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"
+ },
+ "discovery": {
+  "max_events": 400,
+  "min_market_volume": 20000,
+  "min_liquidity": 2000,
+  "max_watch": 40
+ },
+ "monitor": {
+  "min_entry_usd": 1000,
+  "max_pages_per_run": 5,
+  "first_run_lookback_s": 3600,
+  "alert_min_score": 65,
+  "max_feature_wallets_per_run": 25
+ },
+ "research": {
+  "queries": {
+   "en": [
+    "Polymarket insider trading",
+    "Polymarket insider wallet",
+    "Polymarket suspicious bets"
+   ],
+   "fr": [
+    "Polymarket délit d'initié",
+    "Polymarket initié pari"
+   ],
+   "pt": [
+    "Polymarket informação privilegiada",
+    "Polymarket apostas suspeitas"
+   ],
+   "es": [
+    "Polymarket información privilegiada",
+    "Polymarket apuestas sospechosas"
+   ]
+  },
+  "arxiv_query": "all:Polymarket",
+  "github_query": "polymarket insider",
+  "hn_query": "polymarket insider",
+  "max_items_per_source": 40
+ },
+ "github": {
+  "repo": "searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS",
+  "branch": "research/n8n-insider-intelligence-20261130",
+  "base": "main",
+  "path_prefix": "integrations/n8n-insider-intelligence/research/",
+  "gh_bin": "~/.local/bin/gh",
+  "max_file_bytes": 400000
+ },
+ "worker_threads": 2,
+ "batch": {
+  "max_workers": 4,
+  "process_peak_mb": 768,
+  "worker_reserve_mb": 96,
+  "max_db_mb": 450,
+  "duckdb_threads": 2,
+  "duckdb_memory_mb": 256
+ },
+ "forbidden_path_prefixes": [
+  "/Volumes",
+  "~/.config/phi-backup",
+  "~/Documents/Crypto"
+ ],
+ "no_ai": "Ce runtime n'appelle aucune API d'IA. Le raisonnement vient uniquement de ChatGPT (interface) via Gmail."
+}

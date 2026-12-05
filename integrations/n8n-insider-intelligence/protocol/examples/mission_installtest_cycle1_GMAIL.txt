@@ -1,0 +1,74 @@
+OBJET: [POLYMARKET-N8N] MISSION mission=PM-20261130-INSTALLTEST cycle=1
+
+CORPS:
+-----BEGIN POLYMARKET_N8N_JSON-----
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "MISSION",
+ "mission_id": "PM-20261130-INSTALLTEST",
+ "cycle_id": 1,
+ "status": "NEW",
+ "previous_mission_id": null,
+ "in_reply_to": null,
+ "created_utc": "2026-11-30T22:28:00Z",
+ "objective": "Installation test: verify that n8n receives, validates and executes a mission end-to-end, and that RESULTS come back by Gmail.",
+ "dataset": {
+  "id": "live-public-apis",
+  "description": "Polymarket Gamma/Data API v2/CLOB and the local DuckDB state"
+ },
+ "method": "Deterministic read-only operations from the allowlist; no inference.",
+ "parameters": {
+  "purpose": "install_test"
+ },
+ "success_criteria": [
+  "VALIDATION ACCEPTED email received",
+  "RESULTS COMPLETED email received with result_id"
+ ],
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "system.status",
+   "params": {},
+   "purpose": "runtime state"
+  },
+  {
+   "step_id": "S2",
+   "operation": "market.list",
+   "params": {
+    "asym_class": "HIGH",
+    "watch_only": true,
+    "limit": 5
+   },
+   "purpose": "watch list sample"
+  },
+  {
+   "step_id": "S3",
+   "operation": "stats.binomial",
+   "params": {
+    "wins": 13,
+    "n": 45,
+    "p0": 0.254
+   },
+   "purpose": "recompute the repository LONELY_THIN exact test (13/45 vs 25.4 %)",
+   "hypothesis_id": "H-REPO-LONELYTHIN"
+  },
+  {
+   "step_id": "S4",
+   "operation": "features.leak_audit",
+   "params": {},
+   "purpose": "temporal leakage audit with positive control"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H-REPO-LONELYTHIN",
+   "action": "OPEN",
+   "statement": "Repository claim: LONELY_THIN alerts win 13/45 vs mean price 25.4 % (p = 0.33).",
+   "control_group": "market price at alert",
+   "invalidation_criteria": "recomputed p differs materially from 0.33"
+  }
+ ],
+ "github_ref": "https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/main/PATTERN_RESEARCH.md",
+ "results": null
+}
+-----END POLYMARKET_N8N_JSON-----

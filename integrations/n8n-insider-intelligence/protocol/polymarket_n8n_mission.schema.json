@@ -1,0 +1,1100 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "polymarket-n8n/1/mission",
+ "title": "POLYMARKET-N8N MISSION",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "protocol",
+  "type",
+  "mission_id",
+  "cycle_id",
+  "status",
+  "created_utc",
+  "objective",
+  "dataset",
+  "method",
+  "parameters",
+  "success_criteria",
+  "steps",
+  "github_ref",
+  "results",
+  "previous_mission_id"
+ ],
+ "if": {
+  "required": [
+   "batch"
+  ]
+ },
+ "else": {
+  "properties": {
+   "steps": {
+    "maxItems": 20,
+    "items": {
+     "not": {
+      "anyOf": [
+       {
+        "required": [
+         "depends_on"
+        ]
+       },
+       {
+        "required": [
+         "max_requests"
+        ]
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "properties": {
+  "protocol": {
+   "const": "polymarket-n8n/1"
+  },
+  "type": {
+   "const": "MISSION"
+  },
+  "mission_id": {
+   "type": "string",
+   "pattern": "^PM-[0-9]{8}-[A-Z0-9]{3,16}$"
+  },
+  "cycle_id": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 10000
+  },
+  "status": {
+   "enum": [
+    "NEW",
+    "CANCEL"
+   ]
+  },
+  "previous_mission_id": {
+   "anyOf": [
+    {
+     "type": "string",
+     "pattern": "^PM-[0-9]{8}-[A-Z0-9]{3,16}$"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "in_reply_to": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "mission_id",
+      "cycle_id",
+      "result_id"
+     ],
+     "properties": {
+      "mission_id": {
+       "type": "string",
+       "pattern": "^PM-[0-9]{8}-[A-Z0-9]{3,16}$"
+      },
+      "cycle_id": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "result_id": {
+       "type": "string",
+       "pattern": "^R-[0-9a-f]{24}$"
+      }
+     }
+    }
+   ]
+  },
+  "created_utc": {
+   "type": "string",
+   "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9](:[0-5][0-9])?Z$"
+  },
+  "objective": {
+   "type": "string",
+   "minLength": 5,
+   "maxLength": 2000
+  },
+  "dataset": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "description"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "maxLength": 120
+    },
+    "description": {
+     "type": "string",
+     "maxLength": 1000
+    }
+   }
+  },
+  "method": {
+   "type": "string",
+   "maxLength": 2000
+  },
+  "parameters": {
+   "type": "object",
+   "maxProperties": 30,
+   "additionalProperties": {
+    "anyOf": [
+     {
+      "type": [
+       "string",
+       "number",
+       "integer",
+       "boolean",
+       "null"
+      ]
+     },
+     {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+       "type": [
+        "string",
+        "number",
+        "integer",
+        "boolean",
+        "null"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "success_criteria": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 10,
+   "items": {
+    "type": "string",
+    "maxLength": 500
+   }
+  },
+  "steps": {
+   "type": "array",
+   "maxItems": 60,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "step_id",
+     "operation",
+     "params"
+    ],
+    "properties": {
+     "step_id": {
+      "type": "string",
+      "pattern": "^S[0-9]{1,3}$"
+     },
+     "operation": {
+      "type": "string"
+     },
+     "params": {
+      "type": "object"
+     },
+     "purpose": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "hypothesis_id": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^H-[A-Z0-9-]{1,30}$"
+     },
+     "depends_on": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+       "type": "string",
+       "pattern": "^S[0-9]{1,3}$"
+      }
+     },
+     "max_requests": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 512
+     }
+    },
+    "oneOf": [
+     {
+      "properties": {
+       "operation": {
+        "const": "system.status"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "inventory.get"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "market.discover"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "max_events": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "market.list"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "asym_class": {
+          "enum": [
+           "HIGH",
+           "MEDIUM",
+           "LOW",
+           "AMBIGUOUS",
+           "EXCLUDED"
+          ]
+         },
+         "watch_only": {
+          "type": "boolean"
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "market.set_watch"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "condition_id",
+         "watch"
+        ],
+        "properties": {
+         "condition_id": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$"
+         },
+         "watch": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "market.fetch"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "condition_id"
+        ],
+        "properties": {
+         "condition_id": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "trades.fetch"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "condition_ids"
+        ],
+        "properties": {
+         "condition_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+           "type": "string",
+           "pattern": "^0x[a-fA-F0-9]{64}$"
+          }
+         },
+         "max_pages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "monitor.run"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "max_pages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "position.reconstruct"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "wallet",
+         "condition_id"
+        ],
+        "properties": {
+         "wallet": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+         },
+         "condition_id": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "replication.case"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "condition_id",
+         "wallets"
+        ],
+        "properties": {
+         "condition_id": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$"
+         },
+         "wallets": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+           "type": "string",
+           "pattern": "^0x[a-fA-F0-9]{40}$"
+          }
+         },
+         "public_event_ts": {
+          "type": "integer",
+          "minimum": 1420070400,
+          "maximum": 4102444800
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "wallet.funding"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "wallet",
+         "before_ts"
+        ],
+        "properties": {
+         "wallet": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+         },
+         "before_ts": {
+          "type": "integer",
+          "minimum": 1420070400,
+          "maximum": 4102444800
+         },
+         "window_hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "wallet.history_at"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "wallet",
+         "at_ts"
+        ],
+        "properties": {
+         "wallet": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+         },
+         "at_ts": {
+          "type": "integer",
+          "minimum": 1420070400,
+          "maximum": 4102444800
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "features.entry_at"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "wallet",
+         "condition_id",
+         "at_ts",
+         "usd",
+         "price"
+        ],
+        "properties": {
+         "wallet": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{40}$"
+         },
+         "condition_id": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$"
+         },
+         "at_ts": {
+          "type": "integer",
+          "minimum": 1420070400,
+          "maximum": 4102444800
+         },
+         "usd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000000.0
+         },
+         "price": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         },
+         "outcome": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "token_id": {
+          "type": "string",
+          "pattern": "^[0-9]{10,90}$"
+         },
+         "with_funding": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "features.leak_audit"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "entries.list"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "min_level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "backtest.run"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "min_level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+         },
+         "split_ts": {
+          "type": "integer",
+          "minimum": 1420070400,
+          "maximum": 4102444800
+         },
+         "condition_id": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$"
+         },
+         "fee_per_usd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "controls.cohort"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "from_ts",
+         "before_ts",
+         "seed",
+         "limit"
+        ],
+        "properties": {
+         "from_ts": {
+          "type": "integer",
+          "minimum": 1420070400,
+          "maximum": 4102444800
+         },
+         "before_ts": {
+          "type": "integer",
+          "minimum": 1420070400,
+          "maximum": 4102444800
+         },
+         "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+         },
+         "condition_id": {
+          "type": "string",
+          "pattern": "^0x[a-fA-F0-9]{64}$"
+         },
+         "asym_class": {
+          "enum": [
+           "HIGH",
+           "MEDIUM",
+           "LOW",
+           "AMBIGUOUS"
+          ]
+         },
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "stats.binomial"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "wins",
+         "n",
+         "p0"
+        ],
+        "properties": {
+         "wins": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "n": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+         },
+         "p0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "validation.resolve"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "max_markets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "validation.paper_report"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "research.collect"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "queries": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+           "type": "string",
+           "maxLength": 120,
+           "pattern": "^[^`$<>{};|&]*$"
+          }
+         },
+         "langs": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+           "enum": [
+            "en",
+            "fr",
+            "pt",
+            "es"
+           ]
+          }
+         },
+         "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+           "enum": [
+            "news",
+            "arxiv",
+            "github",
+            "hackernews"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "research.list"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+         },
+         "only_with_wallets": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "research.set_status"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "url",
+         "status"
+        ],
+        "properties": {
+         "url": {
+          "type": "string",
+          "maxLength": 600,
+          "pattern": "^https?://"
+         },
+         "status": {
+          "enum": [
+           "UNVERIFIED",
+           "VERIFIED",
+           "PARTIALLY_VERIFIED",
+           "REFUTED",
+           "INSUFFICIENT_DATA",
+           "NON_PREDICTIVE",
+           "POTENTIALLY_PREDICTIVE"
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "storage.report"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "storage.cleanup"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+         "dry_run": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "github.stage_note"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "name",
+         "markdown"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_\\-/]{0,120}\\.md$"
+         },
+         "markdown": {
+          "type": "string",
+          "maxLength": 60000
+         }
+        }
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "github.status"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "report.daily"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "report.diagnostic"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "protocol.docs_check"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     },
+     {
+      "properties": {
+       "operation": {
+        "const": "protocol.send_pack"
+       },
+       "params": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {}
+       }
+      }
+     }
+    ]
+   }
+  },
+  "batch": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "max_concurrency",
+    "max_requests",
+    "max_wall_s",
+    "max_step_cpu_s"
+   ],
+   "properties": {
+    "max_concurrency": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 8
+    },
+    "max_requests": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 2048
+    },
+    "max_wall_s": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 3300
+    },
+    "max_step_cpu_s": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 120
+    }
+   }
+  },
+  "hypotheses": {
+   "type": "array",
+   "maxItems": 20,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "action",
+     "statement"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^H-[A-Z0-9-]{1,30}$"
+     },
+     "action": {
+      "enum": [
+       "OPEN",
+       "UPDATE",
+       "CLOSE"
+      ]
+     },
+     "statement": {
+      "type": "string",
+      "maxLength": 1500
+     },
+     "control_group": {
+      "type": "string",
+      "maxLength": 800
+     },
+     "invalidation_criteria": {
+      "type": "string",
+      "maxLength": 800
+     },
+     "verdict": {
+      "enum": [
+       "NO_EDGE_VALIDATED",
+       "INSUFFICIENT_EVIDENCE",
+       "DATA_LEAKAGE_DETECTED",
+       "NON_REPRODUCIBLE",
+       "FALSE_POSITIVE_PATTERN",
+       "PROMISING_UNVALIDATED",
+       "OUT_OF_SAMPLE_VALIDATED",
+       "PROSPECTIVELY_VALIDATED",
+       "VERIFIED",
+       "PARTIALLY_VERIFIED",
+       "REFUTED",
+       "INSUFFICIENT_DATA",
+       "NON_PREDICTIVE",
+       "POTENTIALLY_PREDICTIVE",
+       null
+      ]
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 1500
+     }
+    }
+   }
+  },
+  "github_ref": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 300
+  },
+  "results": {
+   "type": "null"
+  },
+  "auth": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "hmac_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    }
+   }
+  }
+ }
+}
