@@ -1,0 +1,22 @@
+{
+  "protocol": "polymarket-n8n/1",
+  "type": "MISSION",
+  "mission_id": "PM-20261201-PARALLELEXAMPLE",
+  "cycle_id": 1,
+  "status": "NEW",
+  "previous_mission_id": null,
+  "created_utc": "2026-12-01T10:00:00Z",
+  "objective": "Exemple hors ligne de validation des lots et des dépendances",
+  "dataset": {"id": "fixture-binomial", "description": "Comptages fixes pour valider l'ordonnancement"},
+  "method": "Calculer les queues binomiales unilatérales sur les paramètres indiqués",
+  "parameters": {},
+  "success_criteria": ["Trois résultats conservés et la troisième étape lancée après les deux premières"],
+  "batch": {"max_concurrency": 4, "max_requests": 0, "max_wall_s": 30, "max_step_cpu_s": 5},
+  "steps": [
+    {"step_id": "S1", "operation": "stats.binomial", "params": {"wins": 7, "n": 10, "p0": 0.5}},
+    {"step_id": "S2", "operation": "stats.binomial", "params": {"wins": 15, "n": 20, "p0": 0.5}},
+    {"step_id": "S3", "operation": "stats.binomial", "depends_on": ["S1", "S2"], "params": {"wins": 22, "n": 30, "p0": 0.5}}
+  ],
+  "github_ref": null,
+  "results": null
+}

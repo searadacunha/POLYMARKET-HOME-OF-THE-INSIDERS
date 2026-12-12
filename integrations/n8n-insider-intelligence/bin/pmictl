@@ -1,0 +1,4 @@
+#!/bin/sh
+# Polymarket insider runtime control (no AI). Usage: pmictl init|status|run MODULE|pause|resume|outbox|journal-verify|catalogue|schema
+R="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$R" && exec "$R/venv/bin/python" -m pmi.cli "$@"

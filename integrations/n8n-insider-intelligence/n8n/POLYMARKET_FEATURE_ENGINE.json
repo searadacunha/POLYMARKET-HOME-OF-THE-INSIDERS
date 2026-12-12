@@ -1,0 +1,120 @@
+{
+ "id": "PMIFeatureEng001",
+ "name": "POLYMARKET_FEATURE_ENGINE",
+ "active": false,
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "hours",
+       "hoursInterval": 1
+      }
+     ]
+    }
+   },
+   "name": "Planification",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "id": "8a79af5a-e68f-498e-9ae1-110e6ef48753"
+  },
+  {
+   "parameters": {},
+   "name": "Test manuel",
+   "type": "n8n-nodes-base.manualTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    200
+   ],
+   "id": "4cc07074-62d3-4038-b108-3667d44df580"
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8798/module/FEATURE_ENGINE",
+    "authentication": "genericCredentialType",
+    "genericAuthType": "httpHeaderAuth",
+    "options": {
+     "timeout": 30000
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={}"
+   },
+   "name": "Runtime: FEATURE_ENGINE",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    260,
+    100
+   ],
+   "credentials": {
+    "httpHeaderAuth": {
+     "id": "pmiRuntimeToken1",
+     "name": "POLYMARKET runtime token (local)"
+    }
+   },
+   "id": "70779ebf-10db-4835-b529-2e6cfad25b85",
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 5000
+  },
+  {
+   "parameters": {
+    "content": "## POLYMARKET_FEATURE_ENGINE\nToutes les heures : audit automatique des fuites temporelles (avec contrôle positif).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+    "height": 260,
+    "width": 520
+   },
+   "name": "Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    -40,
+    -320
+   ],
+   "id": "f237663d-c601-48ff-b3e5-64967bbd8f6c"
+  }
+ ],
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataErrorExecution": "all",
+  "saveDataSuccessExecution": "none",
+  "saveManualExecutions": false,
+  "saveExecutionProgress": false,
+  "timezone": "Europe/Lisbon",
+  "executionTimeout": 300,
+  "callerPolicy": "workflowsFromSameOwner"
+ },
+ "pinData": {},
+ "tags": [],
+ "connections": {
+  "Planification": {
+   "main": [
+    [
+     {
+      "node": "Runtime: FEATURE_ENGINE",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Test manuel": {
+   "main": [
+    [
+     {
+      "node": "Runtime: FEATURE_ENGINE",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

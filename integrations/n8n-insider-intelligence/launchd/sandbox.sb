@@ -1,0 +1,20 @@
+(version 1)
+(allow default)
+; Quarantaine PHI-Data / Verbatim et zones interdites : ni lecture ni écriture
+(deny file-read* file-write* (subpath "/Volumes"))
+(deny file-read* file-write* (subpath "/Users/benjamindacunha/.config/phi-backup"))
+(deny file-read* file-write* (subpath "/Users/benjamindacunha/Documents/Crypto"))
+; Aucune lecture des fichiers de secrets / des autres systèmes
+(deny file-read* (subpath "/Users/benjamindacunha/.local/state/triagent-n8n"))
+(deny file-read* (subpath "/Users/benjamindacunha/.n8n"))
+(deny file-read* (subpath "/Users/benjamindacunha/Projects/solana-audit-runtime"))
+(deny file-read* (regex #"^/Users/benjamindacunha/Downloads/\.env"))
+(deny file-read* (regex #"^/Users/benjamindacunha/\.env"))
+(deny file-read* (subpath "/Users/benjamindacunha/.config/triagent"))
+; Écriture interdite partout sous HOME sauf l'état du runtime
+(deny file-write* (subpath "/Users/benjamindacunha"))
+(allow file-write* (subpath "/Users/benjamindacunha/Projects/polymarket-insider-runtime/state"))
+; Pas de shell, pas de sous-processus (donc ni git, ni curl, ni code arbitraire venant d'un email)
+(deny process-fork)
+(deny process-exec)
+(allow process-exec (literal "/Users/benjamindacunha/Projects/polymarket-insider-runtime/venv/bin/python") (subpath "/opt/homebrew/Cellar/python@3.12"))

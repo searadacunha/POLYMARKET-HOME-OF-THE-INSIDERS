@@ -1,0 +1,403 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-AUDIT001",
+ "cycle_id": 9,
+ "next_cycle_id": 10,
+ "status": "COMPLETED",
+ "result_id": "R-14294184b7be7448a24798f6",
+ "previous_mission_id": null,
+ "generated_utc": "2026-12-04T07:42:18Z",
+ "task_sha256": "23aa1525ecfd1173d47a534c29be4d42e7f3ca3e9f40a7e7d551ac55bdf4feec",
+ "objective": "Reconcile the remaining historical Nobel 2025 accounting gap and test upstream overlap without ownership attribution.",
+ "dataset": {
+  "id": "nobel2025-cycle9-accounting",
+  "description": "Previously observed public transfers and reconstructed positions in the resolved Nobel 2025 market. Discovery case only; not a controlled validation set."
+ },
+ "method": "Reconcile bought, sold, transferred and redeemed shares where observable. Compare signed upstream inflows using transaction and log identifiers. Distinct logs need not be distinct capital. Separate unavailable history from zero activity and timestamp invariants from historical availability. Do not infer a predictive edge.",
+ "parameters": {
+  "historical_only": true,
+  "known_source_case": true,
+  "exclude_mechanical_crypto": true
+ },
+ "success_criteria": [
+  "Quantify the unexplained residual, or document exactly which data prevent reconciliation.",
+  "Report signed upstream edges with deduplication and record coverage limits.",
+  "Leave the global predictive verdict unchanged; assess historical coverage for a future control group."
+ ],
+ "summary": "12/12 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "system.status",
+   "status": "OK",
+   "result": {
+    "runtime_version": "1.0.0",
+    "model_version": "anomaly-v0-unweighted",
+    "paused": false,
+    "disk_free_gib": 9.83,
+    "missions": [
+     {
+      "status": "COMPLETED",
+      "n": 11
+     },
+     {
+      "status": "PARTIAL",
+      "n": 1
+     },
+     {
+      "status": "RUNNING",
+      "n": 1
+     }
+    ],
+    "outbox": [
+     {
+      "status": "SENT",
+      "n": 52
+     }
+    ],
+    "markets": 59146,
+    "watch": 40,
+    "trades": 34722,
+    "entries": 389,
+    "alerts": 3,
+    "publications": 971,
+    "last_errors": [],
+    "module_last_runs": [
+     {
+      "module": "MASTER_ORCHESTRATOR",
+      "last": "2026-12-04T07:36:04Z",
+      "status": "OK"
+     },
+     {
+      "module": "WALLET_FORENSICS",
+      "last": "2026-12-04T07:18:15Z",
+      "status": "OK"
+     },
+     {
+      "module": "GITHUB_SYNC",
+      "last": "2026-12-04T07:17:51Z",
+      "status": "OK"
+     },
+     {
+      "module": "EXTERNAL_RESEARCH",
+      "last": "2026-12-04T06:00:50Z",
+      "status": "OK"
+     },
+     {
+      "module": "FEATURE_ENGINE",
+      "last": "2026-12-04T07:00:52Z",
+      "status": "OK"
+     },
+     {
+      "module": "REPLICATION_ENGINE",
+      "last": "2026-12-04T06:00:55Z",
+      "status": "OK"
+     },
+     {
+      "module": "MARKET_DISCOVERY",
+      "last": "2026-12-04T07:32:36Z",
+      "status": "OK"
+     },
+     {
+      "module": "PROSPECTIVE_VALIDATION",
+      "last": "2026-12-04T07:00:59Z",
+      "status": "OK"
+     },
+     {
+      "module": "HEALTHCHECK",
+      "last": "2026-12-04T07:32:08Z",
+      "status": "OK"
+     },
+     {
+      "module": "LIVE_MONITOR",
+      "last": "2026-12-04T07:37:18Z",
+      "status": "OK"
+     },
+     {
+      "module": "STORAGE_CLEANUP",
+      "last": "2026-12-04T04:00:57Z",
+      "status": "OK"
+     },
+     {
+      "module": "BACKTEST_ENGINE",
+      "last": "2026-12-04T03:00:56Z",
+      "status": "OK"
+     }
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.42,
+   "purpose": "Confirm runtime and errors.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S2",
+   "operation": "inventory.get",
+   "status": "OK",
+   "result": "{\"file\": \"docs/MISSION_001_INVENTORY.md\", \"bytes\": 7473, \"excerpt\": \"# MISSION 001 — First inventory of POLYMARKET-HOME-OF-THE-INSIDERS (documentary audit, pass 1)\\n\\nStatus: **PASS 1 — documentary only.** Read on 2026-11-30 from `main` at `a3f7cbcfba82` (127 remote branches, 8 open PRs: #114, #115, #116, #120, #125, #128, #129, #130; 81 of the last 100 closed PRs merged). Nothing below has been recomputed yet unless stated. Every figure is the repository's own claim and is treated as a hypothesis to verify (spec §2, §6). Verdict vocabulary: spec §6/§21.\\n\\n## 1. What the repository already establishes (claims, with its own evidence level)\\n\\n| Area | Repository claim | Where | Evidence level claimed | Status for this system |\\n|---|---|---|---|---|\\n| Overall edge | `NO_EDGE_VALIDATED`: no tested pattern has positive out-of-sample net expectancy after costs | EDGE_VERDICT.md (16 Nov 2026) | frozen plan + lock hash | to re-verify (M004) |\\n| LONELY_THIN alert | 45 validation alerts, 28.9 % win vs 25.4 % mean price, +3.5 pts, p = 0.33 → NOT_SUPPORTED | PATTERN_RESEARCH.md, frozen 14 Nov 2026 01:03:19 UTC | frozen protocol, blind audit by 4 auditors | to re-verify; power limited (≈25 pts detectable) |\\n| Lonely (any history) | 362 alerts, +2.0 pts, p = 0.19 | PATTERN_RESEARCH.md | same | idem |\\n| Execution toll | buying ask / selling bid costs 0.1–1.9 c/share; top-of-book rarely proves 10 shares in 2 s | EDGE_VERDICT.md, LIVE_DETECTION.md | live quotes 2.5 days | baseline for all paper trading |\\n| Microstructure (D1–D3), copy-large (B1), baskets (E1) | negative or empty | edge_research/HYPOTHESES.md | measured 2.5 days | do not repeat without new data |\\n| Alert-following of previous local study | −2.65 pts (n = 2,885) | edge_research | recount | do not repeat |\\n| Iran Feb 2026 | 38 proxies, 36 created 22–25 Feb, NO→YES 20:49–23:35 UTC 27 Feb; 32 direct senders to one recipient; 3 Relay routes | README §1, VERIFIED_FINANCIAL_FINDINGS §1 | on-chain | \\\"not measured against an unbiased control population\\\" (repo's own caveat) → M005/M007 |\\n| Maduro/Iran 8-account cross-chain network | funding network | VERIFIED_FINANCIAL_FINDINGS §2, CASEBOOK 02 | on-chain | replicate (M003/M004) |\\n| Nobel Peace Prize 2025 | account 0xa430…91ca funded < 3 min before first buy, 97 % of 14,705 USD in 15 min; alert 10 h before announcement | BACKTEST_RESULTS.md, NEW_LEADS NB-1 | reconstruction of the rule's own source case | not an out-of-sample result (repo says so) |\\n| Maduro \\\"out by Feb 28\\\" | 0x6baf…94c5 LONELY_THIN 2 h 12 before repricing | BACKTEST_RESULTS.md | rule fixed before reading | single case |\\n| Ballon d'Or 2026, KPMG, Biden pardons, Railgun Venezuela tree, XFM paired wallets, Pulser/cashy/Car | financial links; several are negative controls | VERIFIED_FINANCIAL_FINDINGS §4–12 | mixed | M003/M004 |\\n| ChangeNOW → Polymarket | losing retail; no shared owner demonstrated | changenow-* investigations | repo evidence | do not reopen without a new discriminant |\\n\\n## 2. Rejected or non-discriminant hypotheses (do not repeat as-is)\\n- Funding within the hour before a first buy is distinctive → no excess vs matched controls.\\n- Fresh wallet = new operator → wrong by construction (NB-2: existing trader behind fresh accounts).\\n- Shared service (ChangeNOW, CEX deposit) = shared owner → not demonstrated.\\n- Simple price moves / volume / synchronized new wallets / concentration → no advantage (PR 70 + frozen study).\\n- Taker directional trading on fast crypto binaries → every family lost (external, 478,155 entries).\\n- Selecting wallets on realized winners → circular (explicitly forbidden by the repo and by spec §21).\\n\\n## 3. Methodological errors already identified by the repository itself\\n- Comparators with truncated histories (48 of 78 unusable) — ballon-dor-wallets counter-verification.\\n- Selection on press-named / winning accounts cannot show a trait is rare.\\n- A false total stayed in notes for a month (changenow-polymarket history_of_figures).\\n- External X posts repeated by others are not independent corroboration; 60 Minutes' 9-account result is attributed to Bubblemaps.\\n- Price at alert = last buy whatever its size (<10 USD for 22/45 alerts) → up to ±6 pts error.\\n- Last-14-days price window selects partly on the future (market closes early when the event happens).\\n- docs/corrections.md register exists (corrections C-xxx; e.g. C-022 restored in README) — to be cross-checked in M004.\\n\\n## 4. Contradictions / tensions to resolve\\n1. README headline material (Iran 38 proxies, Maduro network) vs EDGE_VERDICT `NO_EDGE_VALIDATED`: not contradictory per se (forensic links ≠ predictive edge) but the README does not quantify base rates for the patterns it describes.\\n2. External Iran cohort (9 accounts, Bitquery $2,476,951; 86/101 wins) has **0/9 direct overlap** with the repo's 38 proxies — two different \\\"Iran insider\\\" populations.\\n3. Biden pardons: Bitquery $316,343 vs Bubblemaps/NPR $316,346; staking base ~$64k (NPR) vs ~$50k (Bitquery).\\n4. Nobel case is both the rule's source and its headline success → cannot count as validation.\\n5. Many PRs unmerged (#114–#130): `main` is not the full state of knowledge; drafts contain unverified material.\\n\\n## 5. Gaps (what is missing for the spec's objective)\\n- No **prospective** (forward-in-time) journal of predictions made before resolution — this system starts one (append-only, hash-chained).\\n- No control population sampled on *having traded* (not on having won) at scale for funding features → M005.\\n- Funding features at entry time for the general population (base rates of ChangeNOW/Relay/CEX/Tornado/fresh funding) → M008.\\n- No calibrated model; no ground truth of confirmed insiders (only press/DOJ/CFTC allegations) → any score = anomaly level only.\\n- Deep-market accumulation (Maduro largest position) is invisible to ignition-based rules → needs position-building features.\\n- X/Twitter collection lacks an authorised API in n8n (spec §5).",
+   "result_truncated": true,
+   "elapsed_s": 0.1,
+   "purpose": "Record available historical data and coverage limits.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S3",
+   "operation": "protocol.docs_check",
+   "status": "OK",
+   "result": {
+    "utc": "2026-12-04T07:38:01Z",
+    "ok": false,
+    "branch_head": "9894a94312e646eb363e834ad31c83931ac69893",
+    "branch_api_error": null,
+    "files": {
+     "INSTRUCTIONS_CHATGPT.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_local": "dd8566409fa12c91388cfe894283f7038a851ddd84b7fd5cadab8ba6e393c6ee",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/9894a94312e646eb363e834ad31c83931ac69893/integrations/n8n-insider-intelligence/chatgpt/INSTRUCTIONS_CHATGPT.md",
+      "sha256_github": "87fe98e974ad834aa26743f9b30f2b3d54a34b87f2937e5ce147a373a5e8f3ff",
+      "http": 200,
+      "match": false
+     },
+     "CATALOGUE.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_local": "d81bc2d3367acda3cb2dc9a098230701746955a63364840102b4cb846d628a7f",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/9894a94312e646eb363e834ad31c83931ac69893/integrations/n8n-insider-intelligence/CATALOGUE.md",
+      "sha256_github": "17c72fd9f9bbf26afdc2ca78e0d4b88206dac37567de644b4df2b2db54362dc7",
+      "http": 200,
+      "match": false
+     },
+     "PROTOCOL.md": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_local": "fd8559735313ff43465bebc14619a3729089cee6683bd25c7fff499561c33876",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/9894a94312e646eb363e834ad31c83931ac69893/integrations/n8n-insider-intelligence/PROTOCOL.md",
+      "sha256_github": "2fdda9014de88e82e1b6f9a3bd54c87e28414e8d3310f864fe78c1daf2037074",
+      "http": 200,
+      "match": false
+     },
+     "polymarket_n8n_mission.schema.json": {
+      "raw_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/refs/heads/research/n8n-insider-intelligence-20261130/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_local": "a32dcac820ff7c45485db6a3a55b927e204414d47508a1e395811a13c6993cbf",
+      "verified_url": "https://raw.githubusercontent.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/9894a94312e646eb363e834ad31c83931ac69893/integrations/n8n-insider-intelligence/protocol/polymarket_n8n_mission.schema.json",
+      "sha256_github": "f44157795824b4e4a79190ec5f1f062b745096b575e27b59bd140eb0eb4f5e32",
+      "http": 200,
+      "match": false
+     }
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 1.78,
+   "purpose": "Record protocol fingerprints without changing them.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S4",
+   "operation": "position.reconstruct",
+   "status": "OK",
+   "result": {
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+    "market": "Will María Corina Machado win the Nobel Peace Prize in 2025?",
+    "rows": 61,
+    "history_truncated": false,
+    "hedged_both_sides": false,
+    "positions": {
+     "Yes": {
+      "bought_shares": 125876.898,
+      "bought_usd": 43338.5759,
+      "sold_shares": 60036.06,
+      "sold_usd": 34839.5511,
+      "redeemed_usd": 80439.7456,
+      "first_ts": 1760049777,
+      "last_ts": 1760100386,
+      "n": 61,
+      "avg_entry_price": 0.3443,
+      "shares_held_est": 65840.838,
+      "current_price": 1.0,
+      "mark_to_market_usd": 0.0,
+      "net_pnl_est_usd": 71940.72,
+      "first_utc": "2025-10-09T22:42:57Z"
+     }
+    }
+   },
+   "result_truncated": false,
+   "elapsed_s": 1.01,
+   "purpose": "Remeasure position and redemption gap; distinguish estimate from observed settlement.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S5",
+   "operation": "position.reconstruct",
+   "status": "OK",
+   "result": {
+    "wallet": "0xd36ec33c8bed5a9f7b6630855f1533455b98a418",
+    "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+    "market": "Will María Corina Machado win the Nobel Peace Prize in 2025?",
+    "rows": 0,
+    "history_truncated": false,
+    "hedged_both_sides": false,
+    "positions": {}
+   },
+   "result_truncated": false,
+   "elapsed_s": 1.08,
+   "purpose": "Check whether the first funding intermediary held a position in the resolved market.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S6",
+   "operation": "position.reconstruct",
+   "status": "OK",
+   "result": {
+    "wallet": "0xe206961002feebd9edb152eed9b630a351874043",
+    "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+    "market": "Will María Corina Machado win the Nobel Peace Prize in 2025?",
+    "rows": 0,
+    "history_truncated": false,
+    "hedged_both_sides": false,
+    "positions": {}
+   },
+   "result_truncated": false,
+   "elapsed_s": 1.12,
+   "purpose": "Check whether the second funding intermediary held a position in the resolved market.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S7",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": "{\"wallet\": \"0xd36ec33c8bed5a9f7b6630855f1533455b98a418\", \"before_ts\": 1760049697, \"window_hours\": 168, \"blocks\": [77170166, 77472566], \"rpc_calls\": 40, \"complete_window\": false, \"counterparties\": {\"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\": 1647, \"0xf5042e6ffac5a625d4e7848e0b01373d8eb9e222\": 780, \"0xd57e8e9996b81f689bb26e680c2b8a1f8de7003d\": 744, \"0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5\": 266, \"0x3b0aa7d38bf3c103bf02d1de2e37568cbed3d6e8\": 228, \"0xad6cea45f98444a922a2b4fe96b8c90f0862d2f4\": 194, \"0xe592427a0aece92de3edee1f18e0157c05861564\": 179, \"0x1095692a6237d83c6a72f3f5efedb9a670c49223\": 173, \"0x3611b82c7b13e72b26eb0e9be0613bee7a45ac7c\": 151, \"0x4e3e1807aa17aed8d1fc580dda552079d9427ece\": 124, \"0xde125f169caad0bce3aad68703e53b3fdac8a6e6\": 103, \"0x6e4141d33021b52c91c28608403db4a0ffb50ec6\": 97, \"0x314172defad848564285a0f4143b2ad72bc22434\": 95, \"0xeef1a9507b3d505f0062f2be9453981255b503c8\": 90, \"0x07964f135f276412b3182a3b2407b8dd45000000\": 73}, \"note\": \"Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.\", \"transfers_in\": [{\"block\": 77369396, \"tx\": \"0x1e9138410b9d7c2a121429f7ba9d764631ed3e09b10289ec60bcf35aa5b2321c\", \"token\": \"USDC\", \"from\": \"0x130fe1a028767c5514ba75cf18e967b0c54896bd\", \"amount\": 1001.68, \"log_index\": 460, \"ts\": 1759832518, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369401, \"tx\": \"0x419d1a84a2d9d2d8007f6ae0bf20124b889ebe7699ce068a1e3792c9ed613d21\", \"token\": \"USDC\", \"from\": \"0x0d8c6a29e1d4b1e31f3f1db2b2ca0fb45927b957\", \"amount\": 97.9915, \"log_index\": 325, \"ts\": 1759832528, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369403, \"tx\": \"0x34d2f05f9575b17bad52b650b02992d31d0ebb7aeeb50deb27e23c6fe974d890\", \"token\": \"USDC\", \"from\": \"0x2d758278ed57b5786a334b21e2ed3d847b3d2fc8\", \"amount\": 1002.04, \"log_index\": 463, \"ts\": 1759832532, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369406, \"tx\": \"0x22397b49ea438836330a7a06d01706d282bc2a8619695a752542b783d66cf119\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 100014.228636, \"log_index\": 281, \"ts\": 1759832539, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369409, \"tx\": \"0x7e89d7967fdba43f9ad2fa224645df042b24bc8760ba3e0dfa4be1b3e6ea7d2c\", \"token\": \"USDC\", \"from\": \"0xd2b56a4134590e6c6bb608f7ecd65ed6b94f9766\", \"amount\": 1001.29, \"log_index\": 244, \"ts\": 1759832545, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369414, \"tx\": \"0x45ad84b20161b5d158279fc7f36ec0cdeec26164abaef6d3ace0875a16e9cb98\", \"token\": \"USDC\", \"from\": \"0x6e85187f4cfd133d7c93f0f188248a6247d01da6\", \"amount\": 61.9915, \"log_index\": 556, \"ts\": 1759832555, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369415, \"tx\": \"0x8fe055b8e176485f4cdcbc4f7e78d65b2b9e160378c2725a93f7f8a1c804ed67\", \"token\": \"USDC\", \"from\": \"0x633f861af76f7fc69bd1d892285e595ebd90f9a7\", \"amount\": 1001.05, \"log_index\": 718, \"ts\": 1759832558, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369415, \"tx\": \"0xb57ffb42d7ccf03538a77ef648d26f6b9605e36748b036adde0ed06306254c17\", \"token\": \"USDC.e\", \"from\": \"0xd57e8e9996b81f689bb26e680c2b8a1f8de7003d\", \"amount\": 5.94404, \"log_index\": 856, \"ts\": 1759832558, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369421, \"tx\": \"0xef33615a815cfcb1cb7aa90650ed257aecf41b5b47ac35e01d956fd698e2a292\", \"token\": \"USDC\", \"from\": \"0xf7fdf33ecdc9a39ccfa8a5ebcf3a57e58aff1128\", \"amount\": 1002.33, \"log_index\": 373, \"ts\": 1759832570, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369434, \"tx\": \"0x1a5163440b7866fd2846a761dac6c9abe4c283b95fcd836a7861476e86131cfe\", \"token\": \"USDC\", \"from\": \"0xe41d3fcba696b67311dcb1c94193fb829fd6a0e2\", \"amount\": 4.679566, \"log_index\": 498, \"ts\": 1759832598, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369439, \"tx\": \"0x3007fc33edbf6da603617811ad3543db8f9c8f7b76065a1436db075a2a0ef675\", \"token\": \"USDC.e\", \"from\": \"0xeef1a9507b3d505f0062f2be9453981255b503c8\", \"amount\": 280.713958, \"log_index\": 94, \"ts\": 1759832608, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369488, \"tx\": \"0x36abe1e9c7126f9ef6c4cc2aed0a117a1ffee158753fb7096839a1b09362228d\", \"token\": \"USDC\", \"from\": \"0x71528368bdff0a0b58493b71832c34c373c5faac\", \"amount\": 21.8, \"log_index\": 1093, \"ts\": 1759832711, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369550, \"tx\": \"0xbf48575b731917e63a1deb2f81874690fc75f920d78478325165bdb0bbb87e62\", \"token\": \"USDC\", \"from\": \"0xf34a2d50899fb921290388d6bba809e927391e22\", \"amount\": 23.03, \"log_index\": 290, \"ts\": 1759832842, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369568, \"tx\": \"0x133b372689b69ad4c6e54249fdadd4e5f703fa25ab50dd55969d5b056f3e442d\", \"token\": \"USDC\", \"from\": \"0x9d0cb793dc23f1a7f4b7bea1e7661e135d9c46cd\", \"amount\": 109.3216, \"log_index\": 573, \"ts\": 1759832880, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369584, \"tx\": \"0x36e1d9d35d488b9c46965a6c3818ec245fcf84755293085627bcd4b4e06ec0b9\", \"token\": \"USDC.e\", \"from\": \"0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5\", \"amount\": 11.145814, \"log_index\": 1807, \"ts\": 1759832913, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369605, \"tx\": \"0x1bcf20da67034537d7e0dd35421a71ef1f6ef05ca5e6ead7383fb4b4662b4d4d\", \"token\": \"USDC.e\", \"from\": \"0x3611b82c7b13e72b26eb0e9be0613bee7a45ac7c\", \"amount\": 14.989501, \"log_index\": 283, \"ts\": 1759832957, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369686, \"tx\": \"0x5aa6eb6d274eaa6189c2cbcdbebc41400e8048ced45850b0110c9d48103987f1\", \"token\": \"USDC.e\", \"from\": \"0x3b0aa7d38bf3c103bf02d1de2e37568cbed3d6e8\", \"amount\": 6.14351, \"log_index\": 414, \"ts\": 1759833128, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369690, \"tx\": \"0x0b908aca005db0c0e9033247f47b8e4adeae7bc56c06b9f1bfb98db2e6a5261c\", \"token\": \"USDC\", \"from\": \"0x0e5891850bb3f03090f03010000806f080040100\", \"amount\": 1099.590532, \"log_index\": 452, \"ts\": 1759833136, \"ts_estimated\": true, \"from_kind\": \"TRANSFER\"}, {\"block\": 77369693, \"",
+   "result_truncated": true,
+   "elapsed_s": 162.84,
+   "purpose": "Find earlier signed inflows and possible conversion overlap.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S8",
+   "operation": "wallet.funding",
+   "status": "OK",
+   "result": {
+    "wallet": "0xe206961002feebd9edb152eed9b630a351874043",
+    "before_ts": 1760049619,
+    "window_hours": 168,
+    "blocks": [
+     77170127,
+     77472527
+    ],
+    "rpc_calls": 40,
+    "complete_window": false,
+    "counterparties": {},
+    "note": "Inflows include pUSD wraps (MINT_OR_WRAP) and trade settlements; exchange contracts are not yet labelled.",
+    "transfers_in": []
+   },
+   "result_truncated": false,
+   "elapsed_s": 89.12,
+   "purpose": "Find earlier signed inflows and possible conversion overlap.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S9",
+   "operation": "wallet.history_at",
+   "status": "OK",
+   "result": {
+    "prior_rows": 0,
+    "history_truncated": false,
+    "prior_trades": 0,
+    "prior_markets": 0,
+    "prior_volume_usd": 0,
+    "first_activity_ts": null,
+    "max_source_ts": null
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.41,
+   "purpose": "Record the historical coverage of the first funding wallet.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S10",
+   "operation": "wallet.history_at",
+   "status": "OK",
+   "result": {
+    "prior_rows": 0,
+    "history_truncated": false,
+    "prior_trades": 0,
+    "prior_markets": 0,
+    "prior_volume_usd": 0,
+    "first_activity_ts": null,
+    "max_source_ts": null
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.28,
+   "purpose": "Record the historical coverage of the second funding wallet.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S11",
+   "operation": "features.leak_audit",
+   "status": "OK",
+   "result": {
+    "entries_checked": 390,
+    "violations": {},
+    "positive_control_detected": [
+     "feature_after_prediction",
+     "history_not_strictly_before_entry",
+     "liquidity_after_entry",
+     "funding_after_entry"
+    ],
+    "verdict": "NO_LEAK_FOUND"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.01,
+   "purpose": "Test timestamp invariants on the current coverage; do not infer availability.",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S12",
+   "operation": "report.diagnostic",
+   "status": "OK",
+   "result": {
+    "verdict": "MISSION_IN_PROGRESS",
+    "queued": "O-2370f67ca511491f"
+   },
+   "result_truncated": false,
+   "elapsed_s": 0.69,
+   "purpose": "Check the bridge and outstanding results.",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": null,
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 9.79,
+  "http": {
+   "calls": 26557,
+   "errors": 140,
+   "retries": 18
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-AUDIT001_c9_R-14294184b7be7448a24798f6.json",
+  "sha256": "7d75936e759f44ef888004f8c2ed0f8022e50e543c85107eb66941ccee336fbd",
+  "bytes": 23695
+ }
+}

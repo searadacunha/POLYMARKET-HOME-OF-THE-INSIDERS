@@ -1,0 +1,1969 @@
+[
+ {
+  "id": "PMIMasterOrch001",
+  "name": "POLYMARKET_MASTER_ORCHESTRATOR",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "minutes",
+        "minutesInterval": 2
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "3de9cd58-2703-4e76-8357-2b7dcd14abb2"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "8c9879db-975b-44bc-9601-32772d3514a6"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/MASTER_ORCHESTRATOR",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: MASTER_ORCHESTRATOR",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "dc81b920-7c54-48c7-80e6-8ab5b5392015",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_MASTER_ORCHESTRATOR\nToutes les 2 min : exécute la file de MISSIONS (validées), puis DAILY_REPORT (07:00) et WEEKLY/STORAGE_REPORT (lundi 08:00).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "80297125-d5f9-46e7-87f3-8a5411f22407"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: MASTER_ORCHESTRATOR",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: MASTER_ORCHESTRATOR",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIMarketDisc001",
+  "name": "POLYMARKET_MARKET_DISCOVERY",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "minutes",
+        "minutesInterval": 15
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "8e5c3713-17a5-4587-b9ed-a4c57e4bf2af"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "93062e0c-6a53-47f1-bccb-75a6598bfa44"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/MARKET_DISCOVERY",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: MARKET_DISCOVERY",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "2c19b0ba-56a4-41d2-906d-0ea5cf9a9eb6",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_MARKET_DISCOVERY\nToutes les 15 min : Gamma events/keyset, classification d'asymétrie, liste de surveillance (40 marchés).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "ec484e04-0e7e-4678-aeb3-1176170c6074"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: MARKET_DISCOVERY",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: MARKET_DISCOVERY",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMILiveMonitor01",
+  "name": "POLYMARKET_LIVE_MONITOR",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "seconds",
+        "secondsInterval": 60
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "6032c386-3133-416a-a3b7-3fcc01203978"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "166ebc40-c131-4bf6-9a2c-af254c7b4822"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/LIVE_MONITOR",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: LIVE_MONITOR",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "8680834b-04a4-443d-8b9a-c604ff75539b",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_LIVE_MONITOR\nToutes les 60 s : Data API v2 trades (20 conditions/appel, checkpoint), features point-in-time, alertes dédupliquées.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "a7a65039-2f50-4fd8-9db8-f6a040ea7a29"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: LIVE_MONITOR",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: LIVE_MONITOR",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIExtResearch01",
+  "name": "POLYMARKET_EXTERNAL_RESEARCH",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "hours",
+        "hoursInterval": 6
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "a8ca735f-c697-41f8-9d8f-92ea9a144fd7"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "43ff3ea7-4f30-41de-bb96-ea2c104d9f03"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/EXTERNAL_RESEARCH",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: EXTERNAL_RESEARCH",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "31b1b97c-4afa-4208-85b3-81a434113a6d",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_EXTERNAL_RESEARCH\nToutes les 6 h : Google News RSS (en/fr/pt/es), arXiv, GitHub, Hacker News. Références seulement ; textes jamais exécutés.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "466b0c8b-8a58-4be0-ab83-2be45693997d"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: EXTERNAL_RESEARCH",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: EXTERNAL_RESEARCH",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIReplication01",
+  "name": "POLYMARKET_REPLICATION_ENGINE",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "hours",
+        "hoursInterval": 6
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "e740e67f-0e85-472b-82eb-8c38299c12b7"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "3168aace-08d0-4294-865f-b768e8cac5fe"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/REPLICATION_ENGINE",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: REPLICATION_ENGINE",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "5658af08-ed7a-4eef-90ec-beaac290e357",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_REPLICATION_ENGINE\nToutes les 6 h : reconstruction des positions des wallets des alertes récentes. Cas externes : via MISSION replication.case.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "bb15f2fa-1db7-404b-9d62-f29043f1e564"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: REPLICATION_ENGINE",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: REPLICATION_ENGINE",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIWalletForen01",
+  "name": "POLYMARKET_WALLET_FORENSICS",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "minutes",
+        "minutesInterval": 30
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "0a910202-f800-42bb-8166-81544c055962"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "96c306dc-53d0-4fce-9e4e-8a8722b89e54"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/WALLET_FORENSICS",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: WALLET_FORENSICS",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "85031ae7-b6bd-477a-bef8-4e6bdfd992ff",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_WALLET_FORENSICS\nToutes les 30 min : financement Polygon (logs pUSD/USDC, 72 h avant l'entrée) des wallets alertés, 3 max par passage.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "6a5fedce-edcf-4e73-9c2f-bc77054bf089"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: WALLET_FORENSICS",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: WALLET_FORENSICS",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIFeatureEng001",
+  "name": "POLYMARKET_FEATURE_ENGINE",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "hours",
+        "hoursInterval": 1
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "8a79af5a-e68f-498e-9ae1-110e6ef48753"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "4cc07074-62d3-4038-b108-3667d44df580"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/FEATURE_ENGINE",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: FEATURE_ENGINE",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "70779ebf-10db-4835-b529-2e6cfad25b85",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_FEATURE_ENGINE\nToutes les heures : audit automatique des fuites temporelles (avec contrôle positif).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "f237663d-c601-48ff-b3e5-64967bbd8f6c"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: FEATURE_ENGINE",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: FEATURE_ENGINE",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIBacktestEng01",
+  "name": "POLYMARKET_BACKTEST_ENGINE",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "days",
+        "daysInterval": 1,
+        "triggerAtHour": 3,
+        "triggerAtMinute": 0
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "9d3ad2b6-1103-4718-a9d8-5678115cd238"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "23252f60-e143-4eac-8e88-222c734da0fd"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/BACKTEST_ENGINE",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: BACKTEST_ENGINE",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "69206dff-44b4-4349-b162-c74ad930c5d3",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_BACKTEST_ENGINE\nQuotidien 03:00 : backtest chronologique sur marchés résolus, baselines.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "bf6d5671-a8dd-47f4-ae28-ccc52052f8cc"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: BACKTEST_ENGINE",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: BACKTEST_ENGINE",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIProspValid001",
+  "name": "POLYMARKET_PROSPECTIVE_VALIDATION",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "hours",
+        "hoursInterval": 1
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "f17aeb84-05bc-48a7-8b40-f76640380cf6"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "406c0025-7205-4b47-8b5b-15a72791175e"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/PROSPECTIVE_VALIDATION",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: PROSPECTIVE_VALIDATION",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "b32611a0-2664-4ec0-a1ca-4c145b27ac72",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_PROSPECTIVE_VALIDATION\nToutes les heures : résolutions, paper trading (journal append-only chaîné).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "91715c9d-fbb5-4d68-898a-161ecb70bc2f"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: PROSPECTIVE_VALIDATION",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: PROSPECTIVE_VALIDATION",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIGmailBridge01",
+  "name": "POLYMARKET_GMAIL_BRIDGE",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "pollTimes": {
+      "item": [
+       {
+        "mode": "everyMinute"
+       }
+      ]
+     },
+     "simple": false,
+     "filters": {
+      "q": "subject:\"[POLYMARKET-N8N] MISSION\" from:searadacunha@gmail.com in:sent newer_than:7d",
+      "includeSpamTrash": false
+     },
+     "options": {}
+    },
+    "name": "Gmail: nouvelles MISSION",
+    "type": "n8n-nodes-base.gmailTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "7f5eefe5-00b1-44fb-b77a-90d3f8f7394a"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/ingest",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 60000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify($json) }}"
+    },
+    "name": "Runtime: ingest MISSION (provenance + schéma + chaîne)",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     0
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "0b522ebb-e262-4e67-8d56-e5c64bb0d6c1",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "conditions": {
+      "options": {
+       "caseSensitive": true,
+       "leftValue": "",
+       "typeValidation": "loose"
+      },
+      "conditions": [
+       {
+        "id": "e5d6f948-8af4-42e9-9c15-9b60dd398b09",
+        "leftValue": "={{ $json.label }}",
+        "rightValue": true,
+        "operator": {
+         "type": "boolean",
+         "operation": "true",
+         "singleValue": true
+        }
+       }
+      ],
+      "combinator": "and"
+     },
+     "options": {}
+    },
+    "name": "Authentique ? (provenance OK)",
+    "type": "n8n-nodes-base.if",
+    "typeVersion": 2,
+    "position": [
+     500,
+     0
+    ],
+    "id": "f815a278-b3f6-4e40-8a9b-70bbacf066dd"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "addLabels",
+     "messageId": "={{ $json.gmail_id }}",
+     "labelIds": [
+      "Label_2"
+     ]
+    },
+    "name": "Gmail: libeller MISSION POLYMARKET-N8N",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     740,
+     -40
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "c5668ca8-1ce9-4831-9b78-0ca301552b8b",
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "removeLabels",
+     "messageId": "={{ $('Authentique ? (provenance OK)').item.json.gmail_id }}",
+     "labelIds": [
+      "INBOX"
+     ]
+    },
+    "name": "Gmail: archiver MISSION (retirer INBOX)",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     980,
+     -40
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "7e64a1ef-813c-47d0-b604-38272fe853ea",
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "minutes",
+        "minutesInterval": 1
+       }
+      ]
+     }
+    },
+    "name": "Toutes les minutes (outbox)",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     260
+    ],
+    "id": "8e456eab-ba06-4b6a-8d4c-de3679776ecc"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     460
+    ],
+    "id": "37da8c37-b45e-422d-bf14-e2971fed798e"
+   },
+   {
+    "parameters": {
+     "method": "GET",
+     "url": "http://127.0.0.1:8798/outbox?limit=10",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 60000
+     }
+    },
+    "name": "Runtime: lire outbox",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     300
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "0039d685-5040-4346-a6ca-0165ad7f8fe0",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "fieldToSplitOut": "messages",
+     "options": {}
+    },
+    "name": "Un item par message",
+    "type": "n8n-nodes-base.splitOut",
+    "typeVersion": 1,
+    "position": [
+     500,
+     300
+    ],
+    "id": "771c7acf-92c8-4bea-905e-96c07615e0f9"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "send",
+     "sendTo": "={{ $json.to }}",
+     "subject": "={{ $json.subject }}",
+     "emailType": "text",
+     "message": "={{ $json.body }}",
+     "options": {
+      "appendAttribution": false
+     }
+    },
+    "name": "Gmail: envoyer",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     740,
+     300
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "ec900240-480d-4492-a50b-76472b0f1d1d",
+    "onError": "continueErrorOutput"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "addLabels",
+     "messageId": "={{ $('Gmail: envoyer').item.json.id }}",
+     "labelIds": [
+      "Label_2"
+     ]
+    },
+    "name": "Gmail: libeller envoi POLYMARKET-N8N",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     980,
+     220
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "4a7d1e48-1c41-4753-83cf-74531ff25e39",
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "resource": "message",
+     "operation": "removeLabels",
+     "messageId": "={{ $('Gmail: envoyer').item.json.id }}",
+     "labelIds": [
+      "INBOX"
+     ]
+    },
+    "name": "Gmail: archiver envoi (retirer INBOX)",
+    "type": "n8n-nodes-base.gmail",
+    "typeVersion": 2.1,
+    "position": [
+     1200,
+     220
+    ],
+    "credentials": {
+     "gmailOAuth2": {
+      "id": "gmailOAuthSolana1",
+      "name": "Gmail OAuth2 — searadacunha@gmail.com (à autoriser)"
+     }
+    },
+    "id": "a10efd4e-3984-4d3e-be3d-19c357fcdf3f",
+    "onError": "continueRegularOutput"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/outbox/ack",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 60000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify({ msg_id: $('Un item par message').item.json.msg_id, gmail_id: $('Gmail: envoyer').item.json.id || null }) }}"
+    },
+    "name": "Runtime: ack envoyé",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     1420,
+     220
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "4cf8221f-aaa1-4eb0-a412-b77b1a8c0d6a",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/outbox/ack",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 60000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={{ JSON.stringify({ msg_id: $('Un item par message').item.json.msg_id, error: ($json.error && ($json.error.message || JSON.stringify($json.error))) || 'gmail send error' }) }}"
+    },
+    "name": "Runtime: ack erreur",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     980,
+     420
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "d7686a59-86f7-4045-81bd-fda8e54d5d4e",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_GMAIL_BRIDGE\nRéception : Gmail Trigger (chaque minute) sur `[POLYMARKET-N8N] MISSION` envoyés par searadacunha@gmail.com. Requête `in:sent` (jamais `in:inbox`) : les missions archivées ou libellées POLYMARKET-N8N sont lues.\nMissions authentiques (provenance OK) : libellé POLYMARKET-N8N + archivage (jamais spam, jamais suppression).\nEnvoi : outbox du runtime chaque minute ; chaque mail envoyé est libellé POLYMARKET-N8N et archivé.\nRequête Gmail distincte de Solana (SOLANA_AUDIT_TASK) : aucun recouvrement.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -340
+    ],
+    "id": "a42c3145-37cf-4b83-8f89-fadbd2dc0089"
+   }
+  ],
+  "connections": {
+   "Gmail: nouvelles MISSION": {
+    "main": [
+     [
+      {
+       "node": "Runtime: ingest MISSION (provenance + schéma + chaîne)",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Runtime: ingest MISSION (provenance + schéma + chaîne)": {
+    "main": [
+     [
+      {
+       "node": "Authentique ? (provenance OK)",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Authentique ? (provenance OK)": {
+    "main": [
+     [
+      {
+       "node": "Gmail: libeller MISSION POLYMARKET-N8N",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     []
+    ]
+   },
+   "Gmail: libeller MISSION POLYMARKET-N8N": {
+    "main": [
+     [
+      {
+       "node": "Gmail: archiver MISSION (retirer INBOX)",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Toutes les minutes (outbox)": {
+    "main": [
+     [
+      {
+       "node": "Runtime: lire outbox",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: lire outbox",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Runtime: lire outbox": {
+    "main": [
+     [
+      {
+       "node": "Un item par message",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Un item par message": {
+    "main": [
+     [
+      {
+       "node": "Gmail: envoyer",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Gmail: envoyer": {
+    "main": [
+     [
+      {
+       "node": "Gmail: libeller envoi POLYMARKET-N8N",
+       "type": "main",
+       "index": 0
+      }
+     ],
+     [
+      {
+       "node": "Runtime: ack erreur",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Gmail: libeller envoi POLYMARKET-N8N": {
+    "main": [
+     [
+      {
+       "node": "Gmail: archiver envoi (retirer INBOX)",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Gmail: archiver envoi (retirer INBOX)": {
+    "main": [
+     [
+      {
+       "node": "Runtime: ack envoyé",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  },
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": []
+ },
+ {
+  "id": "PMIGithubSync001",
+  "name": "POLYMARKET_GITHUB_SYNC",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "minutes",
+        "minutesInterval": 30
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "0a8d38f6-d3e3-4266-bc94-85228d44c46f"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "ef0e61da-ddb2-40fa-9446-e4ac0f990427"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/GITHUB_SYNC",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: GITHUB_SYNC",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "2acd662f-8e97-4d60-b90e-4b422985f155",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_GITHUB_SYNC\nToutes les 30 min : demande de synchronisation (job launchd com.benjamin.polymarket-insider-ghsync, branche dédiée).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "ff3d5e1b-650a-41e3-a622-cf6fda09d48a"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: GITHUB_SYNC",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: GITHUB_SYNC",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIStorageCln001",
+  "name": "POLYMARKET_STORAGE_CLEANUP",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "days",
+        "daysInterval": 1,
+        "triggerAtHour": 4,
+        "triggerAtMinute": 0
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "39ca6623-9fbb-4760-825f-532f8b71aff5"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "2f5e458c-b024-4989-a308-6419f2df286b"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/STORAGE_CLEANUP",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: STORAGE_CLEANUP",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "9d42eb5d-1397-4400-beae-3f5121379595",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_STORAGE_CLEANUP\nQuotidien 04:00 (+ après chaque mission) : purge tmp, export Parquet ZSTD vérifié, CHECKPOINT.\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "50dcfc82-7f1e-4993-be7d-50f86b86afca"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: STORAGE_CLEANUP",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: STORAGE_CLEANUP",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "id": "PMIHealthCheck01",
+  "name": "POLYMARKET_HEALTHCHECK",
+  "active": false,
+  "nodes": [
+   {
+    "parameters": {
+     "rule": {
+      "interval": [
+       {
+        "field": "minutes",
+        "minutesInterval": 15
+       }
+      ]
+     }
+    },
+    "name": "Planification",
+    "type": "n8n-nodes-base.scheduleTrigger",
+    "typeVersion": 1.2,
+    "position": [
+     0,
+     0
+    ],
+    "id": "1fceec21-e641-49dd-bb06-2ef2f4b39a75"
+   },
+   {
+    "parameters": {},
+    "name": "Test manuel",
+    "type": "n8n-nodes-base.manualTrigger",
+    "typeVersion": 1,
+    "position": [
+     0,
+     200
+    ],
+    "id": "7241481e-6d67-4bfd-9569-73735435a6b9"
+   },
+   {
+    "parameters": {
+     "method": "POST",
+     "url": "http://127.0.0.1:8798/module/HEALTHCHECK",
+     "authentication": "genericCredentialType",
+     "genericAuthType": "httpHeaderAuth",
+     "options": {
+      "timeout": 30000
+     },
+     "sendBody": true,
+     "specifyBody": "json",
+     "jsonBody": "={}"
+    },
+    "name": "Runtime: HEALTHCHECK",
+    "type": "n8n-nodes-base.httpRequest",
+    "typeVersion": 4.2,
+    "position": [
+     260,
+     100
+    ],
+    "credentials": {
+     "httpHeaderAuth": {
+      "id": "pmiRuntimeToken1",
+      "name": "POLYMARKET runtime token (local)"
+     }
+    },
+    "id": "ea570e54-49b6-4176-a01a-f7fa879a562a",
+    "retryOnFail": true,
+    "maxTries": 3,
+    "waitBetweenTries": 5000
+   },
+   {
+    "parameters": {
+     "content": "## POLYMARKET_HEALTHCHECK\nToutes les 15 min : disque, API, outbox bloquée, taux d'erreurs → ERROR (1/jour/code).\n\nn8n relaie seulement vers le runtime local 127.0.0.1:8798 (Python, sans IA). Aucun lien avec les workflows Solana.",
+     "height": 260,
+     "width": 520
+    },
+    "name": "Note",
+    "type": "n8n-nodes-base.stickyNote",
+    "typeVersion": 1,
+    "position": [
+     -40,
+     -320
+    ],
+    "id": "ea04f24d-831e-4e68-8b37-474eac251633"
+   }
+  ],
+  "settings": {
+   "executionOrder": "v1",
+   "saveDataErrorExecution": "all",
+   "saveDataSuccessExecution": "none",
+   "saveManualExecutions": false,
+   "saveExecutionProgress": false,
+   "timezone": "Europe/Lisbon",
+   "executionTimeout": 300,
+   "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "tags": [],
+  "connections": {
+   "Planification": {
+    "main": [
+     [
+      {
+       "node": "Runtime: HEALTHCHECK",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   },
+   "Test manuel": {
+    "main": [
+     [
+      {
+       "node": "Runtime: HEALTHCHECK",
+       "type": "main",
+       "index": 0
+      }
+     ]
+    ]
+   }
+  }
+ }
+]

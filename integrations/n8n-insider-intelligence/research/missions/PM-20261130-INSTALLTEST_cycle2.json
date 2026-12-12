@@ -1,0 +1,199 @@
+{
+ "protocol": "polymarket-n8n/1",
+ "type": "RESULTS",
+ "mission_id": "PM-20261130-INSTALLTEST",
+ "cycle_id": 2,
+ "next_cycle_id": 3,
+ "status": "PARTIAL",
+ "result_id": "R-eb0230d30ebda6ea45c66a04",
+ "previous_mission_id": null,
+ "generated_utc": "2026-11-30T22:42:03Z",
+ "task_sha256": "5a6d6a300cf5f5f0ccdbfaf2cd87ca14c0d11cd11f448aea88d5821e4de96089",
+ "objective": "Installation test (cycle 2): position reconstruction, point-in-time wallet history, on-chain funding before entry and entry features on a documented repository case (Nobel Peace Prize 2025, in-sample source case: not a validation).",
+ "dataset": {
+  "id": "nobel-2025-machado-0xa430",
+  "description": "Polymarket Data API v2 activity + Polygon public RPC for wallet 0xa430506774f9efaf39903ee7e0db1351f66891ca on condition 0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d"
+ },
+ "method": "Deterministic read-only reconstruction; features computed strictly before the first buy (2025-10-09T22:42:57Z).",
+ "parameters": {
+  "purpose": "install_test",
+  "first_buy_ts": 1760049777,
+  "announcement_ts": 1760086800
+ },
+ "success_criteria": [
+  "4 steps OK",
+  "no data after at_ts in features (leak audit)"
+ ],
+ "summary": "3/4 steps OK",
+ "steps": [
+  {
+   "step_id": "S1",
+   "operation": "replication.case",
+   "status": "OK",
+   "resumed": true,
+   "result": {
+    "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+    "public_event_ts": 1760086800,
+    "wallets": [
+     {
+      "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+      "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+      "market": "Will María Corina Machado win the Nobel Peace Prize in 2025?",
+      "rows": 61,
+      "history_truncated": false,
+      "hedged_both_sides": false,
+      "positions": {
+       "Yes": {
+        "bought_shares": 125876.898,
+        "bought_usd": 43338.5759,
+        "sold_shares": 60036.06,
+        "sold_usd": 34839.5511,
+        "redeemed_usd": 80439.7456,
+        "first_ts": 1760049777,
+        "last_ts": 1760100386,
+        "n": 61,
+        "avg_entry_price": 0.3443,
+        "shares_held_est": 65840.838,
+        "current_price": 1.0,
+        "mark_to_market_usd": 0.0,
+        "net_pnl_est_usd": 71940.72,
+        "first_utc": "2025-10-09T22:42:57Z",
+        "lead_hours_before_public": 10.28
+       }
+      }
+     }
+    ],
+    "verdict_options": [
+     "VERIFIED",
+     "PARTIALLY_VERIFIED",
+     "REFUTED",
+     "INSUFFICIENT_DATA",
+     "NON_PREDICTIVE",
+     "POTENTIALLY_PREDICTIVE"
+    ],
+    "note": "Reconstruction from Polymarket Data API activity; on-chain funding via wallet.funding."
+   },
+   "elapsed_s": 1.02
+  },
+  {
+   "step_id": "S2",
+   "operation": "wallet.history_at",
+   "status": "OK",
+   "resumed": true,
+   "result": {
+    "prior_rows": 0,
+    "history_truncated": false,
+    "prior_trades": 0,
+    "prior_markets": 0,
+    "prior_volume_usd": 0,
+    "first_activity_ts": null,
+    "max_source_ts": null
+   },
+   "elapsed_s": 0.48
+  },
+  {
+   "step_id": "S3",
+   "operation": "wallet.funding",
+   "status": "ERROR",
+   "result": {
+    "error": "HttpError: HTTP -2: rpc failed: HTTP 403: b'\\x1f\\x8b\\x08\\x00\\x00\\x00\\x00\\x00\\x00\\xff\\x1d\\x8c1\\x12\\xc2 \\x10E{O\\xb1\\xb35\\x92\\x883\\x16tV\\x9e\\x03\\xc9\\x8eA\\t\\xe0.\\x91\"\\x93\\xbb\\x8bv\\xef\\xbf?\\xf36|JN\\\\<Z4zD\\x85\\xc4\\x9c\\x19\\xed\\x86>O\\x84\\xf"
+   },
+   "result_truncated": false,
+   "elapsed_s": 2.35,
+   "purpose": "collateral inflows before the first buy",
+   "hypothesis_id": null
+  },
+  {
+   "step_id": "S4",
+   "operation": "features.entry_at",
+   "status": "OK",
+   "result": {
+    "entry_id": "cfb3150208647638d56b792ac6c5c0bbc06468fc",
+    "trade_key": "adhoc",
+    "condition_id": "0x14a3dfeba8b22a32feb0f10763db68bc4d2abeb5bff90e9ae20de53793b35a1d",
+    "wallet": "0xa430506774f9efaf39903ee7e0db1351f66891ca",
+    "outcome": "Yes",
+    "side": "BUY",
+    "usd": 921.83,
+    "price": 0.0482,
+    "event_ts": 1760049777,
+    "ingest_ts": 1796078520,
+    "feature_available_ts": 1760049777,
+    "prediction_ts": 1760049777,
+    "features": {
+     "history": {
+      "prior_rows": 0,
+      "history_truncated": false,
+      "prior_trades": 0,
+      "prior_markets": 0,
+      "prior_volume_usd": 0,
+      "first_activity_ts": null,
+      "max_source_ts": null
+     },
+     "market": {
+      "median_price_6h": null,
+      "n_trades_6h": 0,
+      "buy_usd_15m": 0,
+      "wallet_share_15m": null
+     },
+     "liquidity_at_t": null,
+     "liquidity_snapshot_ts": null,
+     "funding": null
+    },
+    "components": {
+     "wallet_novelty": 1.0,
+     "fresh_account": 1.0,
+     "capital_concentration": 1.0,
+     "longshot_conviction": 0.9036
+    },
+    "anomaly_level": 97.6,
+    "model_version": "anomaly-v0-unweighted",
+    "data_missing": [
+     "funding:HttpError",
+     "liquidity_at_t",
+     "median_price_6h"
+    ]
+   },
+   "result_truncated": false,
+   "elapsed_s": 2.67,
+   "purpose": "entry features at the exact entry time (anomaly level, not a probability)",
+   "hypothesis_id": null
+  }
+ ],
+ "hypotheses_received": [],
+ "github_ref": "https://github.com/searadacunha/POLYMARKET-HOME-OF-THE-INSIDERS/blob/main/BACKTEST_RESULTS.md",
+ "allowed_verdicts": [
+  "NO_EDGE_VALIDATED",
+  "INSUFFICIENT_EVIDENCE",
+  "DATA_LEAKAGE_DETECTED",
+  "NON_REPRODUCIBLE",
+  "FALSE_POSITIVE_PATTERN",
+  "PROMISING_UNVALIDATED",
+  "OUT_OF_SAMPLE_VALIDATED",
+  "PROSPECTIVELY_VALIDATED"
+ ],
+ "case_verdicts": [
+  "VERIFIED",
+  "PARTIALLY_VERIFIED",
+  "REFUTED",
+  "INSUFFICIENT_DATA",
+  "NON_PREDICTIVE",
+  "POTENTIALLY_PREDICTIVE"
+ ],
+ "resources": {
+  "disk_free_gib": 13.39,
+  "http": {
+   "calls": 14,
+   "errors": 2,
+   "retries": 0
+  },
+  "paused": false
+ },
+ "runtime_version": "1.0.0",
+ "model_version": "anomaly-v0-unweighted",
+ "full_result_file": {
+  "path": "state/exports/missions/PM-20261130-INSTALLTEST_c2_R-eb0230d30ebda6ea45c66a04.json",
+  "sha256": "28d2867950f943bdf81bc091de21a2eb0042d5fcef6d5a8bd350f0f5c0f2c094",
+  "bytes": 5058
+ }
+}

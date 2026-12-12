@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Synchronisation GitHub (mémoire permanente) : uniquement la branche research/n8n-insider-intelligence-20261130, dossier integrations/n8n-insider-intelligence/research/. -->
+  <key>Label</key><string>com.benjamin.polymarket-insider-ghsync</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/sandbox-exec</string><string>-f</string><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/launchd/ghsync.sb</string>
+    <string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/venv/bin/python</string><string>-m</string><string>pmi.ghsync</string></array>
+  <key>WorkingDirectory</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>PYTHONDONTWRITEBYTECODE</key><string>1</string>
+    <key>PATH</key><string>/usr/bin:/bin:/Users/benjamindacunha/.local/bin</string>
+    <key>TMPDIR</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/state/tmp/</string>
+  </dict>
+  <key>StartInterval</key><integer>1800</integer>
+  <key>WatchPaths</key><array><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/state/github_outbox/.sync_request</string></array>
+  <key>RunAtLoad</key><false/>
+  <key>ProcessType</key><string>Background</string>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+  <key>ThrottleInterval</key><integer>60</integer>
+  <key>StandardOutPath</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/state/logs/ghsync.log</string>
+  <key>StandardErrorPath</key><string>/Users/benjamindacunha/Projects/polymarket-insider-runtime/state/logs/ghsync.log</string>
+</dict>
+</plist>
