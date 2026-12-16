@@ -1,11 +1,13 @@
 """Offline migration regressions; no historical dataset is modified."""
 import json
 import sqlite3
+import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from monitoring.phi_monitor import data_api, net
 from monitoring.livecollect.decode import decode_market
 

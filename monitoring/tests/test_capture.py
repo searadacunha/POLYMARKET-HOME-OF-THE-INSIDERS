@@ -3,10 +3,12 @@ import io
 import json
 from pathlib import Path
 import tempfile
+import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from monitoring.livecollect.capture import Capture, SourceError, validate_url
 
 
@@ -156,6 +158,20 @@ class DurableCapture(unittest.TestCase):
             self.assertEqual(cap.run()["status"], "REQUESTED_READS_COMPLETE")
             counts = cap.manifest()["coverage"][0]["counts"]
             self.assertEqual((counts["errors"], counts["accepted"]), (3, 1))
+        finally:
+            cap.close()
+
+    def test_gamma_keyset_requires_continuation_and_rejects_error_rows(self):
+        self.config["streams"][0].update(url="https://gamma-api.polymarket.com/markets/keyset?limit=1", shape="keyset")
+        cap = self.open([Response({"markets": [{"id": "1", "question": "Q?"}], "next_cursor": "next"}),
+                         Response({"markets": [{"error": "unavailable"}], "next_cursor": None}),
+                         Response({"markets": [], "next_cursor": None})])
+        try:
+            self.assertEqual(cap.run(page_cap=1)["status"], "PARTIAL")
+            self.assertEqual(cap.run()["status"], "PARTIAL")
+            self.assertEqual(cap.run()["status"], "REQUESTED_READS_COMPLETE")
+            self.assertTrue(self.urls[1].endswith("after_cursor=next"))
+            self.assertEqual(self.urls[1], self.urls[2])
         finally:
             cap.close()
 

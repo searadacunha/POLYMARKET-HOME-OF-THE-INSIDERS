@@ -41,7 +41,7 @@ def validate_url(url):
                     (u.hostname == "clob.polymarket.com" and u.path.startswith("/clob-markets/0x")
                      and len(u.path.removeprefix("/clob-markets/0x")) == 64))):
         raise ValueError("capture only supports the listed public GET endpoints")
-    if "cursor" in urllib.parse.parse_qs(u.query) or "offset" in urllib.parse.parse_qs(u.query):
+    if {"cursor", "after_cursor", "offset"} & urllib.parse.parse_qs(u.query).keys():
         raise ValueError("capture owns pagination; omit cursor and offset from the URL")
 
 
@@ -50,6 +50,12 @@ def validate_snapshot(payload, url):
     path = urllib.parse.urlsplit(url).path
     if isinstance(payload, dict) and ("error" in payload or "errors" in payload):
         raise SourceError("source returned an error object with HTTP 200")
+    rows = payload if isinstance(payload, list) else payload.get("data", payload.get("markets")) if isinstance(payload, dict) else None
+    if isinstance(rows, list) and any(not isinstance(r, dict) or "error" in r or "errors" in r for r in rows):
+        raise SourceError("invalid or error row in snapshot")
+    if path in {"/markets", "/markets/keyset"} and isinstance(rows, list):
+        if any(not isinstance(r.get("id"), (str, int)) or not isinstance(r.get("question"), str) for r in rows):
+            raise SourceError("market row without identity or question")
     required = ({"bids", "asks", "asset_id", "timestamp"} if path == "/book" else
                 {"t", "mos", "mts"} if path.startswith("/clob-markets/") else
                 {"markets", "next_cursor"} if path == "/markets/keyset" else set())
@@ -105,7 +111,8 @@ class Capture:
                 for spec in config["streams"]:
                     validate_url(spec["url"])
                     route = urllib.parse.urlsplit(spec["url"]).path
-                    expected = ("paged" if route in {"/v2/trades", "/v2/activity", "/v2/positions", "/v2/prices-history"} else
+                    expected = ("keyset" if route == "/markets/keyset" else
+                                "paged" if route in {"/v2/trades", "/v2/activity", "/v2/positions", "/v2/prices-history"} else
                                 "data_array" if route == "/v2/tokens" else "array" if route == "/markets" else
                                 "integer" if route == "/time" else "object")
                     if spec["shape"] != expected:
@@ -140,7 +147,8 @@ class Capture:
                 self.sleep(0.25)
                 url = state["url"]
                 if state["cursor"] is not None:
-                    url += ("&" if "?" in url else "?") + urllib.parse.urlencode({"cursor": state["cursor"]})
+                    key = "after_cursor" if state["shape"] == "keyset" else "cursor"
+                    url += ("&" if "?" in url else "?") + urllib.parse.urlencode({key: state["cursor"]})
                 with self.db:
                     attempt = self.db.execute("INSERT INTO attempts(stream,url,cursor,requested_utc) VALUES(?,?,?,?)",
                                               (name, url, state["cursor"], now())).lastrowid
@@ -163,8 +171,12 @@ class Capture:
                         raise SourceError(f"HTTP {status}", status)
                     payload = json.loads(raw)
                     validate_snapshot(payload, url)
-                    if state["shape"] == "paged":
-                        rows, following = cursor_page(payload, name)
+                    if state["shape"] in {"paged", "keyset"}:
+                        envelope = payload
+                        if state["shape"] == "keyset":
+                            envelope = {"data": payload["markets"], "pagination": {
+                                "has_more": payload["next_cursor"] is not None, "next_cursor": payload["next_cursor"]}}
+                        rows, following = cursor_page(envelope, name)
                         row_count = len(rows)
                         if following is not None and (following == state["cursor"] or self.db.execute(
                                 "SELECT 1 FROM attempts WHERE stream=? AND cursor=? AND accepted=1", (name, following)).fetchone()):
