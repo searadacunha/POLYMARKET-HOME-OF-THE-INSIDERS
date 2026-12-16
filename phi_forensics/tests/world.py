@@ -231,9 +231,9 @@ class World:
             conditions, tokens, closed = set(query.get("condition_ids", [])), set(query.get("clob_token_ids", [])), one("closed") == "true"
             return 200, json.dumps([m for m in self.markets if m["closed"] == closed and (m["conditionId"] in conditions
                                                                                          or tokens & set(json.loads(m["clobTokenIds"])))]).encode()
-        if route == ("clob.polymarket.com", "/prices-history"):
-            low, high = int(one("startTs") or 0), int(one("endTs") or NOW)
-            return 200, json.dumps({"history": [{"t": t, "p": p} for t, p in PRICES.get(one("market"), []) if low <= t <= high]}).encode()
+        if route == ("data-api.polymarket.com", "/v2/prices-history"):
+            low, high = int(one("start") or 0), int(one("end") or NOW)
+            return self._page([{"timestamp": t, "price": p, "resolution_seconds": 600} for t, p in PRICES.get(one("token_id"), []) if low <= t <= high], one("cursor"))
         return 404, b'{"error": "not found"}'
 
     def _page(self, rows, cursor):

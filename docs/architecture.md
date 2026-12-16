@@ -91,6 +91,15 @@ described here, or when this page names a path that does not exist.
 
 ## Trust boundaries
 
+Current chart reads share `monitoring/phi_monitor/data_api.py`: Data API v2,
+explicit minute-to-second conversion, bounded cursor walks and rejection of
+settlement markers and coarse substitutions. The optional
+`monitoring/livecollect/capture.py` command archives bounded public HTTP GETs
+to a private SQLite journal. Raw bytes and continuation state commit together;
+its persisted attempt budget and writer lock survive process restarts. It is
+not a continuous feed, a chain ledger or a trading component. See
+`docs/data-api-v2-20261216.md` for the migration and remaining data gaps.
+
 - **Read from the network, by the package only:** the Polymarket hosts of `sources.HOSTS` (`data-api.polymarket.com`,
   `gamma-api.polymarket.com`, `clob.polymarket.com`), over HTTPS GET, and the public Polygon JSON-RPC nodes of
   `monitoring/phi_monitor/net.py` (`RPC_URLS`), `monitoring/phi_monitor/chain.py` (`WIDE_RPC`) and
@@ -108,3 +117,5 @@ described here, or when this page names a path that does not exist.
   outbound connection (`deploy/viewer/Dockerfile`, `.github/workflows/viewer-image.yml`). Every workflow declares
   read-only permissions (`contents: read`, and `actions: read` for the weekly funding capture) and pins its actions by
   commit SHA.
+
+The bounded read-only book recorder is `monitoring/livecollect/books.py`; its per-asset NEX state machine is `monitoring/livecollect/nex.py`. The versioned trade and continuity contract is `docs/trade-continuity-20261216.md`.

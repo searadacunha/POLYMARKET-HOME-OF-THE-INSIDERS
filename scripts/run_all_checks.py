@@ -67,12 +67,13 @@ def main(argv):
         return 0
     failed = []
     caches = set(ROOT.rglob("__pycache__"))  # python3 -I ignores PYTHONDONTWRITEBYTECODE: remove what this run adds
-    print(f"python {sys.version.split()[0]} on {sys.platform}, {len(todo)} steps")
+    print(f"python {sys.version.split()[0]} on {sys.platform}, {len(todo)} steps", flush=True)
     for name, env, script in todo:
         start = time.time()
+        print(f"run  {name}", flush=True)
         done = subprocess.run(["bash", "-euo", "pipefail", "-c", script], cwd=ROOT, capture_output=True, text=True,
                               env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **env})
-        print(f"{'ok  ' if done.returncode == 0 else 'FAIL'} {time.time() - start:6.1f}s  {name}")
+        print(f"{'ok  ' if done.returncode == 0 else 'FAIL'} {time.time() - start:6.1f}s  {name}", flush=True)
         if done.returncode:
             failed.append(name)
             print("\n".join("      " + l for l in (done.stdout + done.stderr).strip().splitlines()[-12:]))

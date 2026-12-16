@@ -15,6 +15,26 @@ class SourceError(RuntimeError):
         super().__init__(msg); self.status = status
 
 
+def cursor_page(body, path):
+    """Validate a data API v2 page before treating it as evidence of completion."""
+    data = body.get("data") if isinstance(body, dict) else None
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise SourceError(f"unexpected shape from {path}")
+    page = body.get("pagination")
+    if not isinstance(page, dict) or type(page.get("has_more")) is not bool:
+        raise SourceError(f"missing or invalid pagination from {path}")
+    if "next_cursor" not in page:
+        raise SourceError(f"missing next_cursor from {path}")
+    cursor = page.get("next_cursor")
+    if not page["has_more"]:
+        if cursor is not None:
+            raise SourceError(f"contradictory terminal cursor from {path}")
+        return data, None
+    if not isinstance(cursor, str) or not cursor.strip():
+        raise SourceError(f"{path} announces more rows without a cursor")
+    return data, cursor
+
+
 def fetch(url, data=None, timeout=30, tries=4, sleep=time.sleep):
     """Return (status, body). HTTP errors are returned; a transport failure raises SourceError after `tries`."""
     host = url.split("/")[2]

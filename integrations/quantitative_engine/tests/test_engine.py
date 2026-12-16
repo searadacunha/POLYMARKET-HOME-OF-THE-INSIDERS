@@ -235,22 +235,22 @@ class TradePollTests(unittest.TestCase):
         result = walk_trades(fetch, mark, lambda key: key in seen_keys, floor, page_cap)
         return result
 
-    def test_pagination_stops_at_the_high_water_mark(self):
+    def test_pagination_exhausts_stream_and_keeps_high_water_ties(self):
         repo = Path(__file__).resolve().parents[3]
         sys.path.insert(0, str(repo))
         pages = {
             None: {"data": [_trade(300, "a"), _trade(200, "b")], "has_more": True, "next_cursor": "p2"},
             "p2": {"data": [_trade(150, "c"), _trade(140, "seen"), _trade(120, "missed"), _trade(100, "old")], "has_more": True, "next_cursor": "p3"},
+            "p3": {"data": [_trade(100, "new_at_same_time"), _trade(90, "outside")], "has_more": False, "next_cursor": None},
         }
-        result = self._walk(pages, {"t": 100, "tx": "old"}, [_trade(140, "seen")])
-        self.assertEqual([row["transaction_hash"] for row in result["rows"]], ["a", "b", "c", "missed"])
+        result = self._walk(pages, {"t": 100, "tx": "old"}, [_trade(140, "seen")], floor=100)
+        self.assertEqual([row["transaction_hash"] for row in result["rows"]], ["a", "b", "c", "seen", "missed", "old", "new_at_same_time"])
         self.assertTrue(result["complete"])
         self.assertEqual(result["mark"]["t"], 300)
-        self.assertEqual(result["mark"]["tx"], "a")
         self.assertIsNone(result["mark"]["cursor"])
-        self.assertEqual(result["pages"], 2)
+        self.assertEqual(result["pages"], 3)
 
-    def test_restart_resumes_the_high_water_mark(self):
+    def test_completed_scan_restarts_at_head_to_observe_late_rows(self):
         repo = Path(__file__).resolve().parents[3]
         sys.path.insert(0, str(repo))
         import json
@@ -262,14 +262,15 @@ class TradePollTests(unittest.TestCase):
         )
         stored = json.loads(json.dumps(first["mark"]))
         second = self._walk(
-            {None: {"data": [_trade(300, "a"), _trade(50, "older")], "has_more": True, "next_cursor": "more"}},
+            {None: {"data": [_trade(300, "a"), _trade(50, "older")], "has_more": True, "next_cursor": "more"},
+             "more": {"data": [_trade(50, "late")], "has_more": False, "next_cursor": None}},
             stored,
             [_trade(300, "a")],
         )
-        self.assertEqual(second["rows"], [])
+        self.assertEqual([r["transaction_hash"] for r in second["rows"]], ["a", "older", "late"])
         self.assertTrue(second["complete"])
         self.assertEqual(second["mark"]["t"], 300)
-        self.assertEqual(second["pages"], 1)
+        self.assertEqual(second["pages"], 2)
         self.assertIsNone(gap_row("m", second, 400, 0))
 
     def test_page_cap_is_a_gap_and_the_next_poll_continues(self):
@@ -283,7 +284,7 @@ class TradePollTests(unittest.TestCase):
         }
         first = self._walk(pages, {"t": 1, "tx": "old"}, [], page_cap=2)
         self.assertFalse(first["complete"])
-        self.assertEqual(first["mark"]["t"], 1)
+        self.assertIsNone(first["mark"].get("t"))
         self.assertEqual(first["mark"]["cursor"], "c2")
         self.assertEqual([row["transaction_hash"] for row in first["rows"]], ["n1", "n2"])
         gap = gap_row("market", first, 100, 0)
@@ -295,10 +296,15 @@ class TradePollTests(unittest.TestCase):
         }
         seen = [_trade(50, "n1"), _trade(40, "n2")]
         second = self._walk(continued, first["mark"], seen, page_cap=4)
-        self.assertEqual([row["transaction_hash"] for row in second["rows"]], ["n0", "n3"])
+        self.assertEqual([row["transaction_hash"] for row in second["rows"]], ["n3", "old"])
         self.assertTrue(second["complete"])
-        self.assertEqual(second["mark"]["t"], 60)
+        self.assertEqual(second["mark"]["t"], 50)
         self.assertIsNone(second["mark"]["cursor"])
+        continued["head"] = pages["c1"]
+        third = self._walk(continued, second["mark"], seen)
+        self.assertTrue(third["complete"])
+        self.assertEqual(third["rows"][0]["transaction_hash"], "n0")
+        self.assertEqual(third["mark"]["t"], 60)
 
     def test_receipt_queue_dedups_and_survives_a_restart(self):
         repo = Path(__file__).resolve().parents[3]

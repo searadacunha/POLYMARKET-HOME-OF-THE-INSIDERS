@@ -56,7 +56,13 @@ def _trading(rows):
             continue
         if row.get("side") not in ("BUY", "SELL") or not row.get("condition_id"):
             raise SourceError(f"trade row without side or market in {row.get('transaction_hash')}")
-        key = (row["condition_id"], row.get("outcome_index"))
+        # Two unknown sides cannot establish a shared outcome. Booleans alias 0 and 1 in dict keys.
+        index = row.get("outcome_index")
+        if type(index) is not int or index < 0:
+            raise SourceError("trade row needs a non-negative integer outcome index")
+        if row["side"] == "BUY" and not row.get("transaction_hash"):
+            raise SourceError("cannot separate buy transactions without a hash")
+        key = (row["condition_id"], index)
         markets.add(row["condition_id"])
         net[key] += units(row.get("size") or 0) * (1 if row["side"] == "BUY" else -1)
         if row["side"] == "BUY":

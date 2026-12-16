@@ -131,6 +131,7 @@ def _one_change(message: dict, body: dict, item: dict) -> dict | None:
         "best_bid": _text(_pick(item, "best_bid", "bestBid")),
         "best_ask": _text(_pick(item, "best_ask", "bestAsk")),
         "hash": item.get("hash") or body.get("hash"),
+        **{k: item[k] for k in ("epoch", "seq") if k in item},
         "timestamp": _timestamp(message, body),
     }
 
@@ -151,6 +152,7 @@ def _book(message: dict, body: dict) -> tuple[list[dict], list[dict]]:
         "asset_id": _text(asset),
         "timestamp": _timestamp(message, body),
         "hash": body.get("hash"),
+        **{k: body[k] for k in ("epoch", "seq") if k in body},
         "bids": levels_bid,
         "asks": levels_ask,
     }

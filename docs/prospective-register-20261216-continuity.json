@@ -1,0 +1,28 @@
+{
+  "schema_version": "polymarket-research-readiness/2",
+  "created_utc": "2026-12-16T15:48:04.772636+00:00",
+  "standing_verdict": "NO_EDGE_VALIDATED",
+  "real_data_hypothesis_tests": 0,
+  "P2": {
+    "status": "PROTOCOL_FROZEN_FUTURE_FEASIBILITY_WINDOW",
+    "run_id": "P2-ENGINEERING-20261216",
+    "freeze_sha256": "1768b77a0ec005edf31d8862387aa0a756eee7709deeb8879eebfddca0b0a99d",
+    "frozen_utc": "2026-12-16T15:46:33Z",
+    "start_utc": "2026-12-16T15:49:00Z",
+    "end_utc": "2026-12-16T16:19:00Z",
+    "universe_events": 1,
+    "effective_event_clusters": 1,
+    "comparison_plan": "one descriptive feasibility analysis, no p-value or population CI",
+    "execution": "5 shares, 1s delay, 60s horizon, 10% displayed depth, one tick penalty, both-leg fees, capital reserved USD6",
+    "source": "private PM-NEX-20261216-01, raw frames after freeze",
+    "limitations": [
+      "No verified actual fills or queue position",
+      "Fee calculation conditional on unchanged archived schedule",
+      "Single related event, no independent event-family validation or common-news controls"
+    ],
+    "analysis_status": "NOT_EXECUTED; entrypoint refuses before end+5s"
+  },
+  "P1": "BLOCKED: full ledger and prospective account cohort missing",
+  "P3": "BLOCKED: timestamped public releases and common-news controls missing",
+  "P4": "BLOCKED: frozen pair universe and conditional null model missing"
+}

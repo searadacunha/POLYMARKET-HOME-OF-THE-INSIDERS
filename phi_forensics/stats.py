@@ -71,20 +71,37 @@ def _mean(values):
     return sum(values) / len(values)
 
 
+def _finite(value):
+    if not math.isfinite(value):
+        raise ValueError("statistic must be finite")
+    return value
+
+
+def _check_resampling(draws, level=0.95):
+    if type(draws) is not int or draws < 1:
+        raise ValueError("draws must be a positive integer")
+    if not 0 < level < 1:
+        raise ValueError("level must be strictly between zero and one")
+
+
 def permutation_test(treated, control, statistic=None, draws=10_000, seed=0, alternative="greater"):
     """Label-permutation test of a difference between two samples.
 
     Returns the observed statistic, the Monte Carlo p-value (hits + 1) / (draws + 1), which is never 0, and the
-    number of hits, so that a result with no hit is reported as a bound (p < 1 / draws) and not as an estimate.
+    number of hits. Zero hits gives the minimum attainable Monte Carlo p-value, not an upper
+    confidence bound on the exact permutation probability.
     """
     if not treated or not control:
         raise ValueError("both samples must be non-empty")
+    if alternative not in ("greater", "less", "two-sided"):
+        raise ValueError(f"unknown alternative: {alternative}")
+    _check_resampling(draws)
     statistic = statistic or (lambda a, b: _mean(a) - _mean(b))
-    observed = statistic(treated, control)
+    observed = _finite(statistic(treated, control))
     pool, k, rng, hits = list(treated) + list(control), len(treated), random.Random(seed), 0
     for _ in range(draws):
         rng.shuffle(pool)
-        value = statistic(pool[:k], pool[k:])
+        value = _finite(statistic(pool[:k], pool[k:]))
         if (alternative == "greater" and value >= observed) or (alternative == "less" and value <= observed) \
                 or (alternative == "two-sided" and abs(value) >= abs(observed)):
             hits += 1
@@ -101,10 +118,11 @@ def bootstrap_ci(values, statistic=_mean, draws=5_000, level=0.95, seed=0):
     """Percentile bootstrap interval of a statistic of independent observations."""
     if not values:
         raise ValueError("no observation")
+    _check_resampling(draws, level)
     rng, n = random.Random(seed), len(values)
-    estimates = sorted(statistic([values[rng.randrange(n)] for _ in range(n)]) for _ in range(draws))
+    estimates = sorted(_finite(statistic([values[rng.randrange(n)] for _ in range(n)])) for _ in range(draws))
     alpha = (1 - level) / 2
-    return {"estimate": statistic(values), "low": _percentile(estimates, alpha), "high": _percentile(estimates, 1 - alpha),
+    return {"estimate": _finite(statistic(values)), "low": _percentile(estimates, alpha), "high": _percentile(estimates, 1 - alpha),
             "level": level, "draws": draws, "seed": seed, "n": n}
 
 
@@ -114,6 +132,7 @@ def cluster_bootstrap_ci(rows, cluster_of, statistic, draws=5_000, level=0.95, s
     Rows of one cluster are not independent: resampling rows would understate the interval. The effective sample
     size is the number of clusters, returned as n_clusters.
     """
+    _check_resampling(draws, level)
     groups = defaultdict(list)
     for row in rows:
         groups[cluster_of(row)].append(row)
@@ -123,19 +142,26 @@ def cluster_bootstrap_ci(rows, cluster_of, statistic, draws=5_000, level=0.95, s
     rng, n, estimates = random.Random(seed), len(clusters), []
     for _ in range(draws):
         sample = [row for _ in range(n) for row in clusters[rng.randrange(n)]]
-        estimates.append(statistic(sample))
+        estimates.append(_finite(statistic(sample)))
     estimates.sort()
     alpha = (1 - level) / 2
-    return {"estimate": statistic(list(rows)), "low": _percentile(estimates, alpha), "high": _percentile(estimates, 1 - alpha),
+    return {"estimate": _finite(statistic(list(rows))), "low": _percentile(estimates, alpha), "high": _percentile(estimates, 1 - alpha),
             "level": level, "draws": draws, "seed": seed, "n_rows": len(rows), "n_clusters": n}
 
 
+def _check_family(pvalues):
+    if any(isinstance(p, bool) or not 0 <= p <= 1 for p in pvalues):
+        raise ValueError("p-values must be finite probabilities")
+
+
 def bonferroni(pvalues):
+    _check_family(pvalues)
     return [min(1.0, p * len(pvalues)) for p in pvalues]
 
 
 def holm(pvalues):
     """Holm step-down adjusted p-values (family-wise error), in the input order."""
+    _check_family(pvalues)
     order, m, adjusted, running = sorted(range(len(pvalues)), key=lambda i: pvalues[i]), len(pvalues), [0.0] * len(pvalues), 0.0
     for rank, i in enumerate(order):
         running = max(running, min(1.0, (m - rank) * pvalues[i]))
@@ -145,6 +171,7 @@ def holm(pvalues):
 
 def benjamini_hochberg(pvalues):
     """Benjamini-Hochberg adjusted p-values (false discovery rate under independence or positive dependence)."""
+    _check_family(pvalues)
     order, m, adjusted, running = sorted(range(len(pvalues)), key=lambda i: pvalues[i], reverse=True), len(pvalues), [0.0] * len(pvalues), 1.0
     for position, i in enumerate(order):
         running = min(running, pvalues[i] * m / (m - position))
@@ -191,8 +218,12 @@ def walk_forward_splits(times, folds=4, embargo=0.0, min_train=1):
     Yields (train_indices, test_indices) over the positions of `times`. A row whose time falls within `embargo`
     before a test block is in neither set, so a label that needs `embargo` seconds to be known cannot leak.
     """
+    if type(min_train) is not int or min_train < 1 or type(folds) is not int or folds < 1:
+        raise ValueError("folds and min_train must be positive integers")
+    if not math.isfinite(embargo) or embargo < 0 or not all(map(math.isfinite, times)):
+        raise ValueError("times and embargo must be finite and embargo non-negative")
     order = sorted(range(len(times)), key=lambda i: times[i])
-    if folds < 1 or len(order) < folds + 1:
+    if len(order) < folds + 1:
         raise ValueError("not enough observations for the requested folds")
     block = len(order) // (folds + 1)
     for fold in range(1, folds + 1):

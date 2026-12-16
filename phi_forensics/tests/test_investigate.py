@@ -117,11 +117,25 @@ class Ledger(Case):
             if "end=" in url or "endTs=" in url:
                 self.assertTrue(url.endswith("1778250000") or "1778250000&" in url, url)
 
+    def test_exact_past_replay_excludes_future_transfers_even_from_chain_counters(self):
+        for policy in ("activity", "head"):
+            book = investigate.wallet_ledger(self.src, W, as_of=1_778_250_000, exact=True, block_at=self.world.block_at,
+                                              transfer_end=policy)
+            self.assertEqual(book["chain"]["chain_transactions_without_api_row"], 0)
+            self.assertEqual(book["chain"]["chain_only_transactions_not_placed"], 0)
+            self.assertEqual(book["totals"]["net_trading_result"], "129.960000")
+            self.assertFalse(any("silent" in warning for warning in book["limits"]))
+
+    def test_a_source_ignoring_the_requested_end_cannot_change_a_past_report(self):
+        with self.assertRaises(sources.SourceError):
+            investigate.wallet_ledger(Stub([bought(1_790_000_001)]), W, as_of=1_790_000_000)
+
     def test_a_cut_history_says_its_totals_are_partial(self):
         # Pages of three rows: max_rows=3 stops after tx 7, 8 and 9. C1 holds 200 Yes paid 60, valued at its payout 1: net 140.
         # C2 holds 100 Yes and 50 sets for 90: 50 + 100 x 0.55 = 105, net 15. Net 155.
         book = investigate.wallet_ledger(self.src, W, max_rows=3)
         self.assertEqual((book["history_complete"], book["activity_rows"], book["totals"]["net_trading_result"]), (False, 3, "155.000000"))
+        self.assertFalse(book["totals"]["net_is_complete"])
         self.assertEqual(self.markets(book)[C1]["valuation"], "RESOLUTION (catalogue)")
         self.assertEqual(book["limits"][0], "history cut at 3 rows: totals are partial")
 
@@ -268,7 +282,7 @@ class Prices(Case):
         self.assertEqual({c: q["prices"] for c, q in got.items()}, {C1: {0: Fraction(9, 10)}, C2: {0: Fraction(13, 25), 1: Fraction(47, 100)}})
         history = [u for u in self.world.urls if "prices-history" in u]
         self.assertEqual(len(history), 3)
-        self.assertTrue(all("endTs=1778250000" in u and "startTs=1777645200" in u for u in history))
+        self.assertTrue(all("end=1778250000" in u and "start=1777645200" in u for u in history))
 
 
 class Funding(Case):

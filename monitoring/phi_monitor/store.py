@@ -66,11 +66,11 @@ def tape(con, condition_id, t_from, t_to):
     The same fill can be stored twice, once read from the chain and once from the data API (one log is one API row).
     Each distinct row is returned as many times as the source that holds it most often, never the sum of both."""
     rows = con.execute(
-        "select f.ts, f.wallet, f.side, t.outcome, f.shares, f.price, f.source from fills f join tokens t on t.token_id=f.token_id "
+        "select f.ts, f.wallet, f.side, t.outcome, f.shares, f.price, f.source, f.tx from fills f join tokens t on t.token_id=f.token_id "
         "where t.condition_id=? and f.ts between ? and ? order by f.ts, f.block, f.log_index", (condition_id, t_from, t_to)).fetchall()
     count, order = {}, []
-    for ts, wallet, side, outcome, shares, price, source in rows:
-        k = (ts, wallet, side, outcome, round(shares, 4), round(price, 6))
+    for ts, wallet, side, outcome, shares, price, source, tx in rows:
+        k = (tx.lower(), ts, wallet, side, outcome, round(shares, 4), round(price, 6))
         if k not in count:
             count[k] = {}; order.append((k, (ts, wallet, side, outcome, shares, price)))
         count[k][source] = count[k].get(source, 0) + 1

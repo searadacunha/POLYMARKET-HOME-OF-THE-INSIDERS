@@ -3,10 +3,14 @@ from bisect import bisect_left
 from datetime import datetime, timezone
 import json
 import math
+if __package__ == "radar":
+    from phi_monitor.data_api import price_history
+else:
+    from ..phi_monitor.data_api import price_history
 
 HORIZONS = {"1h": 3600, "6h": 6 * 3600, "24h": 24 * 3600}
 MAX_MARK_DELAY = 600
-VERSION = "radar-evaluation/2"
+VERSION = "radar-evaluation/3-data-v2"
 CLOB, GAMMA = "https://clob.polymarket.com", "https://gamma-api.polymarket.com"
 
 
@@ -109,11 +113,9 @@ def evaluate(rec, get_json, now, fee_rate=0.0):
         return dict(base, status="DATA_UNAVAILABLE", why="ambiguous binary outcome or token")
     i = outs.index(outcome)
     end = math.floor(min(now, t0 + HORIZONS["24h"] + MAX_MARK_DELAY))
-    data = get_json(f"{CLOB}/prices-history?market={ids[i]}&startTs={int(t0) - 60}&endTs={end}&fidelity=1")
-    if not isinstance(data, dict) or not isinstance(data.get("history"), list):
-        return dict(base, status="DATA_UNAVAILABLE", why="missing price history")
+    data = price_history(ids[i], int(t0) - 60, end, fidelity=1, get_json=get_json)
     try:
-        history = PriceHistory((float(h["t"]), h["p"]) for h in data["history"])
+        history = PriceHistory((float(h["t"]), h["p"]) for h in data)
     except (KeyError, TypeError, ValueError, OverflowError):
         return dict(base, status="DATA_UNAVAILABLE", why="invalid price history")
     entry = history.first(t0, now)

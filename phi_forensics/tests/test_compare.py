@@ -38,6 +38,20 @@ def counts(pair):
 
 
 class Compare(unittest.TestCase):
+    def test_unknown_sides_cannot_create_a_synchronised_pair(self):
+        # Opposite outcomes in each of three markets. Missing indices used to produce 3 hits, p = 0.005.
+        activity = {w: [row("TRADE", "BUY", m, j, 10, 5, 1000 + i * 200 + j, i * 2 + j)
+                        for i, m in enumerate((M1, M2, M3))] for j, w in enumerate((A, B))}
+        got = compare.compare_traders(Fake(activity), [A, B])
+        self.assertEqual(got["pairs"][0]["bought_within_60s"], 0)
+        for bad in (None, -1, True, "0"):
+            invalid = {w: [dict(r, outcome_index=bad) for r in rows] for w, rows in activity.items()}
+            with self.subTest(bad=bad), self.assertRaisesRegex(compare.SourceError, "outcome index"):
+                compare.compare_traders(Fake(invalid), [A, B])
+        activity[A][0].pop("transaction_hash")
+        with self.assertRaisesRegex(compare.SourceError, "without a hash"):
+            compare.compare_traders(Fake(activity), [A, B])
+
     def test_pair_overlap_counts(self):
         fake = Fake()
         got = compare.compare_traders(fake, [A.upper().replace("0X", "0x"), B, C], max_rows=700)

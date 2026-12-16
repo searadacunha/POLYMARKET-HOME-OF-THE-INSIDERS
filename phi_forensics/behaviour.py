@@ -11,6 +11,7 @@ has ordinary explanations (skill, luck among many wallets, hedges held elsewhere
 description found in hindsight. Cash is `usdc_size`, fees included; prices are the API's fill prices. Nothing here
 reads a network.
 """
+import math
 import statistics
 from collections import Counter, defaultdict
 from decimal import Decimal
@@ -55,6 +56,13 @@ def _trades(rows, side):
     return [r for r in rows if r.get("type") == "TRADE" and r.get("side") == side]
 
 
+def _buy_prices(buys):
+    prices = [float(r["price"]) for r in buys]
+    if not all(map(math.isfinite, prices)):
+        raise ValueError("buy prices must be finite")
+    return prices
+
+
 def _spread(values, money=False):
     """Minimum, quartiles and maximum (linear interpolation), or None without a value."""
     if not values:
@@ -68,7 +76,7 @@ def profile(rows, prices=None):
     rows = _ordered(rows)
     buys, sells = _trades(rows, "BUY"), _trades(rows, "SELL")
     cash = [units(r.get("usdc_size") or 0) for r in buys]
-    paid = [float(r["price"]) for r in buys]
+    paid = _buy_prices(buys)
     bought, by_market = sum(cash), defaultdict(int)
     for r, c in zip(buys, cash):
         by_market[r.get("condition_id") or ""] += c
@@ -187,7 +195,7 @@ def changes(rows, min_rows=30, seed=0):
     times = [r["timestamp"] for r in buys]
     series = {"cash_per_trade": ([units(r.get("usdc_size") or 0) for r in buys], 0, amount),
               "hours_between_trades": ([(b - a) / 3600 for a, b in zip(times, times[1:])], 1, float),
-              "price": ([float(r["price"]) for r in buys], 0, float)}
+              "price": (_buy_prices(buys), 0, float)}
     out = {}
     for name, (values, offset, shown) in series.items():
         if len(buys) < min_rows:

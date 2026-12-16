@@ -80,6 +80,10 @@ Measured on 13 November 2026; details and limits in [LIVE_DETECTION.md](../LIVE_
 
 ## Limits
 
+- Pages need an explicit Boolean `has_more` and a fresh cursor when more rows follow. The monitor keeps the previous
+  tape if a refresh loses fills for a transaction, token, wallet and side, or skips an insert. Investigate sustained
+  discrepancies against chain logs before accepting any upstream correction. Equal fills in distinct transactions
+  count separately.
 - The validated pattern covers Yes/No markets whose outcome is not produced in public view. Match-level sports, price
   ladders, weather and counting markets are excluded on purpose.
 - A market is examined when a buy prints far above its recent prices. A slow accumulation that never moves the price

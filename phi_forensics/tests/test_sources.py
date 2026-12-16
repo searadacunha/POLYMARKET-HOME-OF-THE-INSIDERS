@@ -71,6 +71,31 @@ class Lists(unittest.TestCase):
         got = s.activity(WALLET, max_rows=5)
         self.assertEqual((got["complete"], len(got["rows"])), (False, 5))
 
+    def test_a_cap_bounds_the_request_and_the_answer_even_when_the_server_ignores_it(self):
+        data = [{"timestamp": i} for i in range(1000)]
+        s, http = source([(200, body(data))])
+        self.assertEqual(s.activity(WALLET, max_rows=1), {"complete": False, "rows": data[:1], "pages": 1})
+        self.assertIn("limit=1", http.urls[0])
+        s, http = source([(200, body(data[:2], True, "c1")), (200, body(data[2:3]))])
+        self.assertEqual(s.positions(WALLET, max_rows=3), {"complete": True, "rows": data[:3], "pages": 2})
+        self.assertTrue(http.urls[1].endswith("limit=1&cursor=c1"))
+        for cap in (0, -1, True, 2.5):
+            with self.assertRaises(ValueError):
+                s.trades(wallet=WALLET, max_rows=cap)
+        self.assertEqual(len(http.urls), 2)
+
+    def test_no_missing_or_ambiguous_page_can_prove_completion(self):
+        for page in (None, {}, {"has_more": 0}, {"has_more": "false"}, {"has_more": False, "next_cursor": "x"}):
+            s, _ = source([(200, json.dumps({"data": [], "pagination": page}).encode())])
+            with self.subTest(page=page), self.assertRaises(sources.SourceError):
+                s.activity(WALLET)
+
+    def test_cursor_cycle_refused_before_replaying_a_page(self):
+        s, http = source([(200, body([{"timestamp": n}], True, c)) for n, c in enumerate(("a", "b", "a"))])
+        with self.assertRaisesRegex(sources.SourceError, "repeated cursor"):
+            s.activity(WALLET)
+        self.assertEqual(len(http.urls), 3)
+
     def test_more_rows_without_a_cursor_is_an_error_not_an_end(self):
         s, _ = source([(200, body([{"timestamp": 1}], True, None))])
         with self.assertRaises(sources.SourceError):
@@ -101,6 +126,12 @@ class Lists(unittest.TestCase):
         self.assertIn("taker_only=false", http.urls[0])
         self.assertIn(f"condition={CONDITION}", http.urls[1])
         self.assertNotIn("user=", http.urls[1])
+
+    def test_market_trade_time_filters_cannot_silently_return_another_window(self):
+        s, http = source([])
+        with self.assertRaisesRegex(ValueError, "ignore start/end"):
+            s.trades(condition=CONDITION, start=10, end=20)
+        self.assertEqual(http.urls, [])
 
     def test_bad_targets_are_refused_before_any_request(self):
         s, http = source([])
@@ -144,26 +175,19 @@ class Catalogue(unittest.TestCase):
         with self.assertRaises(sources.SourceError):
             s.profile(WALLET)
 
-    def test_price_history(self):
-        s, http = source([(200, b'{"history":[{"t":1,"p":0.1}]}'), (200, b'{"history":[]}'), (200, b"{}")])
-        self.assertEqual(s.price_history("123"), [{"t": 1, "p": 0.1}])
-        self.assertIn("interval=max", http.urls[0])
+    def test_price_history_uses_v2_and_preserves_resolution(self):
+        rows = [{"timestamp": 6, "price": 0.1, "resolution_seconds": 600}]
+        s, http = source([(200, body(rows)), (200, body([])), (200, b'{"history":[]}')])
+        self.assertEqual(s.price_history("123"), [{"t": 6, "p": 0.1, "resolution_seconds": 600}])
+        self.assertIn("/v2/prices-history?token_id=123&bucket_seconds=3600&interval=max", http.urls[0])
         self.assertEqual(s.price_history("123", start=5, end=9, fidelity=10), [])
-        for part in ("startTs=5", "endTs=9", "fidelity=10"):
-            self.assertIn(part, http.urls[1])
-        self.assertNotIn("interval", http.urls[1])
+        self.assertIn("bucket_seconds=600&start=5&end=9", http.urls[1])
         with self.assertRaises(sources.SourceError):
             s.price_history("123")
 
-    def test_a_long_price_history_is_read_window_by_window_without_duplicates(self):
-        day = 86400
-        s, http = source([(200, b'{"history":[{"t":10,"p":0.1},{"t":1209600,"p":0.2}]}'), (200, b'{"history":[{"t":1209600,"p":0.2},{"t":1300000,"p":0.3}]}'),
-                          (200, b'{"history":[]}')])
-        got = s.price_history("123", start=0, end=30 * day, fidelity=10)
-        self.assertEqual([p["t"] for p in got], [10, 1209600, 1300000])
-        self.assertEqual(len(http.urls), 3)
-        self.assertIn("startTs=0&endTs=1209600", http.urls[0])
-        self.assertIn(f"startTs=2419200&endTs={30 * day}", http.urls[2])
+    def test_empty_continuation_pages_are_bounded(self):
+        s, _ = source([(200, body([], True, "a")), (200, body([], True, "b"))])
+        self.assertEqual(s.pages("trades", {}, 10, max_pages=2), ([], False, 2))
 
     def test_holders(self):
         payload = {"data": [{"token_id": "1", "holders": [{"proxy_wallet": "0xabc", "amount": 14.8, "bio": "b", "pseudonym": "p"}]}]}
