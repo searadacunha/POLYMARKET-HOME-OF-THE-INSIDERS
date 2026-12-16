@@ -13,6 +13,7 @@ import shutil
 import signal
 import subprocess
 import time
+from email.utils import parsedate_to_datetime
 
 from .capture import Capture, now
 from .decode import frame_account
@@ -28,7 +29,7 @@ class Recorder:
         self.book = Books(self.config["assets"], time.time())
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS ws_connections(id INTEGER PRIMARY KEY, requested_utc TEXT,
-                connected_utc TEXT, ended_utc TEXT, reason TEXT);
+                connected_utc TEXT, ended_utc TEXT, reason TEXT, http_status INTEGER, retry_at REAL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS ws_frames(id INTEGER PRIMARY KEY, connection_id INTEGER,
                 received REAL, monotonic_ns INTEGER, raw BLOB, sha256 TEXT, decisions TEXT);
             CREATE TABLE IF NOT EXISTS ws_events(id INTEGER PRIMARY KEY, utc TEXT, kind TEXT, body TEXT);
@@ -45,6 +46,10 @@ class Recorder:
             raise ValueError("assets must be distinct decimal token/position IDs")
         self.last_frame = None
         self.connection = None
+        unfinished = [dict(r) for r in self.db.execute("SELECT * FROM ws_connections WHERE ended_utc IS NULL")]
+        if unfinished:
+            self.event("unclean_restart", {"connections": unfinished,
+                       "last_frame": self.db.execute("SELECT max(received) FROM ws_frames").fetchone()[0]})
 
     def room(self, need=2_000_000):
         if time.time() >= self.config["stop_at"]:
@@ -106,11 +111,21 @@ class Recorder:
         return resync
 
     def heartbeat(self, status):
+        connections = [dict(r) for r in self.db.execute("SELECT * FROM ws_connections")]
+        counts = {"connections_requested": len(connections),
+                  "connections_received": sum(r["connected_utc"] is not None for r in connections),
+                  "connections_failed": sum(r["reason"] is not None and r["reason"] != "stopped" for r in connections),
+                  "http_429": sum(r["http_status"] == 429 for r in connections),
+                  "frames_received": self.db.execute("SELECT count(*) FROM ws_frames").fetchone()[0],
+                  "frames_empty": self.db.execute("SELECT count(*) FROM ws_frames WHERE length(raw)=0").fetchone()[0],
+                  "decode_interrupted": self.db.execute("SELECT count(*) FROM ws_frames WHERE decisions IS NULL").fetchone()[0],
+                  "frames_with_decode_problem": self.db.execute("SELECT count(*) FROM ws_frames WHERE decisions LIKE '%\"action\": \"decode_problem\"%' OR decisions LIKE '%\"action\": \"invalid_frame\"%'").fetchone()[0]}
         report = {"run_id": self.capture.config["run_id"], "schema_version": "polymarket-nex-capture/1",
                   "code_sha": self.capture.config["code_sha"], "pid": os.getpid(), "utc": now(),
                   "status": status, "last_frame": self.last_frame, "books": self.book.status(),
                   "connection_attempts": self.db.execute("SELECT count(*) FROM ws_connections").fetchone()[0],
                   "frames": self.db.execute("SELECT count(*) FROM ws_frames").fetchone()[0],
+                  "counts": counts,
                   "hash_validation": "not implemented; continuity uses epoch/seq, hash retained raw",
                   "observation_latency": "server-to-local clock difference, not calibrated one-way latency"}
         with self.db:
@@ -118,11 +133,24 @@ class Recorder:
         self.event("heartbeat", report)
         return report
 
-    def end_connection(self, reason):
+    def end_connection(self, reason, error=None):
         self.book.quarantine(time.time(), reason)
+        response = getattr(error, "response", None)
+        http_status = getattr(response, "status_code", None)
+        retry_at = time.time() + min(60, 2 ** min(self.connection, 6))
+        value = getattr(response, "headers", {}).get("Retry-After")
+        if value:
+            try:
+                retry_at = max(retry_at, time.time() + float(value))
+            except ValueError:
+                try:
+                    retry_at = max(retry_at, parsedate_to_datetime(value).timestamp())
+                except (TypeError, ValueError, OverflowError):
+                    pass
         with self.db:
-            self.db.execute("UPDATE ws_connections SET ended_utc=?,reason=? WHERE id=?", (now(), reason, self.connection))
-        self.event("disconnect", {"id": self.connection, "reason": reason})
+            self.db.execute("UPDATE ws_connections SET ended_utc=?,reason=?,http_status=?,retry_at=? WHERE id=?",
+                            (now(), reason, http_status, retry_at, self.connection))
+        self.event("disconnect", {"id": self.connection, "reason": reason, "http_status": http_status, "retry_at": retry_at})
 
 
 def run(recorder, connect):
@@ -137,8 +165,15 @@ def run(recorder, connect):
     reason = "stopped"
     try:
         while not stopping:
+            retry_at = recorder.db.execute("SELECT coalesce(max(retry_at),0) FROM ws_connections").fetchone()[0]
+            while not stopping and time.time() < retry_at:
+                recorder.room()
+                time.sleep(1)
+            if stopping:
+                break
             recorder.start_connection()
             reason = "stopped"
+            error = None
             try:
                 with connect(URL, open_timeout=20, close_timeout=5, ping_interval=20,
                              ping_timeout=20, max_size=2_000_000, max_queue=16) as ws:
@@ -164,16 +199,10 @@ def run(recorder, connect):
                             raise RuntimeError("continuity_resync")
             except Exception as exc:
                 reason = f"{type(exc).__name__}: {exc}"
+                error = exc
             finally:
-                recorder.end_connection(reason)
+                recorder.end_connection(reason, error)
                 recorder.heartbeat("quarantined")
-            if not stopping:
-                # Persisted attempts bound failures across process restarts.
-                delay = min(60, 2 ** min(recorder.connection, 6))
-                for _ in range(delay):
-                    if stopping:
-                        break
-                    time.sleep(1)
     except RuntimeError as exc:
         reason = str(exc)
     finally:

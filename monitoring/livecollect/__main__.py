@@ -235,7 +235,9 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                     PAGE_CAP,
                     on_page=lambda page: _append(out / "trade_pages.jsonl", {"received": _now(), "condition": condition, **page}),
                 )
-                error = None
+                error = result.get("error")
+                if error:
+                    _append(out / "errors.jsonl", {"t": now, "error": error, "condition": condition})
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, SourceError) as exc:
                 result = {"rows": [], "complete": False, "pages": 0, "mark": marks.get(condition) or {}}
                 error = type(exc).__name__
@@ -267,8 +269,7 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                         trades_by_tx.setdefault(tx_hash, []).append(stored)
                         queue.add(tx_hash)
                     written += 1
-                if error is None:
-                    marks[condition] = result["mark"]
+                marks[condition] = result["mark"]
                 _append(out / "coverage.jsonl", coverage_row(condition, result, now, error))
                 gap = None if error else gap_row(condition, result, now, floor)
                 if gap:
