@@ -103,6 +103,13 @@ def noise(rng, n=80):
 
 
 class Changes(unittest.TestCase):
+    def test_nonfinite_prices_cannot_masquerade_as_a_rank_change(self):
+        for bad in (float("nan"), "Infinity", "-inf"):
+            rows = [buy(T0 + i, 10, 5, 0.5 if i < 40 else bad) for i in range(80)]
+            for analyse in (behaviour.profile, behaviour.changes):
+                with self.subTest(bad=bad, analyse=analyse), self.assertRaisesRegex(ValueError, "finite"):
+                    analyse(rows)
+
     def test_a_planted_change_is_found_at_its_index(self):
         rng = random.Random(3)
         small = [10 + 0.25 * i for i in range(40)]

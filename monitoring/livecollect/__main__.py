@@ -39,6 +39,7 @@ from .trades import (
     TRADE_INTERVAL,
     Pace,
     ReceiptQueue,
+    SourceError,
     coverage_row,
     fetch_no_tokens,
     fetch_official_books,
@@ -229,7 +230,7 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                     PAGE_CAP,
                 )
                 error = None
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, SourceError) as exc:
                 result = {"rows": [], "complete": False, "pages": 0, "mark": marks.get(condition) or {}}
                 error = type(exc).__name__
                 _append(out / "errors.jsonl", {"t": now, "error": error, "condition": condition})

@@ -4,6 +4,7 @@ import json, os, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from phi_monitor import chain, collect, detect, ignition, net, store, tapefeat, ws   # noqa: E402
+from livecollect import trades   # noqa: E402
 
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures")
 
@@ -116,16 +117,64 @@ class Collection(unittest.TestCase):
         self.assertFalse({"name", "bio", "pseudonym"} & set(cols))
 
     def test_tape_refuses_a_stream_that_is_not_newest_first(self):
-        bad = {"data": [trade(400), trade(500)], "pagination": {}}
+        bad = {"data": [trade(400), trade(500)], "pagination": {"has_more": False}}
         collect.net.get_json = FakeNet([("condition=0xc1", bad)]).get_json
         with self.assertRaises(net.SourceError):
             collect.fetch_tape(self.con, "0xc1", 100)
 
     def test_tape_too_deep_stores_nothing(self):
-        page = {"data": [trade(500)], "pagination": {"has_more": True, "next_cursor": "C"}}
-        collect.net.get_json = FakeNet([("condition=0xc1", page)]).get_json
+        pages = [{"data": [trade(500 - i)], "pagination": {"has_more": True, "next_cursor": str(i + 1)}} for i in range(3)]
+        collect.net.get_json = FakeNet([("cursor=1", pages[1]), ("cursor=2", pages[2]), ("condition=0xc1", pages[0])]).get_json
         self.assertEqual(collect.fetch_tape(self.con, "0xc1", 100, max_pages=3), {"rows": 0, "pages": 3, "complete": False})
         self.assertEqual(self.con.execute("select count(*) from fills").fetchone()[0], 0)
+
+    def test_incomplete_or_inconsistent_refresh_preserves_the_previous_tape(self):
+        def refresh(page):
+            collect.net.get_json = FakeNet([("condition=0xc1", page)]).get_json
+            return collect.fetch_tape(self.con, "0xc1", 100)
+
+        terminal = {"has_more": False}
+        refresh({"data": [trade(500)], "pagination": terminal})
+        before = store.tape(self.con, "0xc1", 0, 999)
+        self.assertEqual(len(before), 1)
+        for page in ({"data": []}, {"data": [], "pagination": {"has_more": True}},
+                     {"data": [trade(500)], "pagination": {"has_more": True, "next_cursor": "loop"}},
+                     {"data": [], "pagination": terminal}, {"data": [trade(600), trade(550)], "pagination": terminal},
+                     {"data": [trade(500, price=float("nan"))], "pagination": terminal},
+                     {"data": [trade(500, size=None)], "pagination": terminal},
+                     {"data": [dict(trade(500), transaction_hash="")], "pagination": terminal},
+                     {"data": [trade(600, token="unknown"), trade(500)], "pagination": terminal}):
+            with self.subTest(page=page), self.assertRaises(net.SourceError):
+                refresh(page)
+            self.assertEqual(store.tape(self.con, "0xc1", 0, 999), before)
+        self.assertEqual(refresh({"data": [trade(600), trade(500)], "pagination": terminal})["rows"], 2)
+
+    def test_failed_insert_rolls_back_even_after_the_old_tape_was_removed(self):
+        page = {"data": [trade(500)], "pagination": {"has_more": False}}
+        collect.net.get_json = FakeNet([("condition=0xc1", page)]).get_json
+        collect.fetch_tape(self.con, "0xc1", 100)
+        self.con.execute("create trigger test_ignore before insert on fills begin select raise(ignore); end")
+        with self.assertRaises(net.SourceError):
+            collect.fetch_tape(self.con, "0xc1", 100)
+        self.assertEqual([r[0] for r in store.tape(self.con, "0xc1", 0, 999)], [500])
+
+    def test_equal_fills_in_distinct_transactions_survive_reconciliation(self):
+        page = {"data": [trade(500, tx="0xb")], "pagination": {"has_more": False}}
+        collect.net.get_json = FakeNet([("condition=0xc1", page)]).get_json
+        collect.fetch_tape(self.con, "0xc1", 100)
+        fill = dict(trade(500), wallet="0xw", ts=500, tx="0xa", log_index=1, cash=3.0, shares=10.0)
+        store.add_fills(self.con, [fill], "chain")
+        self.assertEqual(len(store.tape(self.con, "0xc1", 0, 999)), 2)
+
+    def test_invalid_prior_page_cannot_advance_a_live_mark(self):
+        mark = {"t": 100, "tx": "old"}
+        valid = {"data": [trade(500)], "pagination": {"has_more": True, "next_cursor": "c1"}}
+        for bad in ({"data": []}, {"data": [trade(400)], "pagination": {"has_more": True}},
+                    {"data": [{"transaction_hash": "x"}], "pagination": {"has_more": False}}, valid):
+            with self.subTest(bad=bad), self.assertRaises(net.SourceError):
+                trades.walk_trades(lambda cursor: trades.parse_trade_page(valid if cursor is None else bad), mark,
+                                   lambda _: False, floor=0)
+            self.assertEqual(mark, {"t": 100, "tx": "old"})
 
     def test_an_http_error_is_never_an_empty_tape(self):
         collect.net.get_json = FakeNet([("condition=0xc1", net.SourceError("HTTP 500", 500))]).get_json

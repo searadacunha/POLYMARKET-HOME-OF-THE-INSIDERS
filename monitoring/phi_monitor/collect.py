@@ -7,7 +7,8 @@ fetch_tape   complete tape of one market down to a time (data API, newest first,
 baseline     history of a wallet strictly before a time (data API activity, `end` asserted)
 funding      who paid a wallet (Polygon logs of the official collateral tokens)
 """
-import datetime as dt, json, statistics, time
+import datetime as dt, json, math, statistics, time, urllib.parse
+from collections import Counter
 from . import chain, net, store, ws
 
 GAMMA, DATA, CLOB = "https://gamma-api.polymarket.com", "https://data-api.polymarket.com", "https://clob.polymarket.com"
@@ -112,30 +113,57 @@ def fetch_prices(con, yes_token, start, end):
 def fetch_tape(con, condition_id, down_to, max_pages=300, fresh=False):
     """Complete tape (maker and taker rows) from the latest trade down to `down_to`. Rows replace the earlier copy of the
     same window, so a re-read never doubles a fill. Returns {"rows": n, "pages": n, "complete": bool}."""
-    rows, cursor, pages, last = [], None, 0, None
+    rows, cursor, pages, last, cursors = [], None, 0, None, set()
+    tokens = {r[0] for r in con.execute("select token_id from tokens where condition_id=?", (condition_id,))}
     while pages < max_pages:
-        url = f"{DATA}/v2/trades?condition={condition_id}&limit=1000&taker_only=false" + (f"&cursor={cursor}" if cursor else "")
+        url = f"{DATA}/v2/trades?condition={condition_id}&limit=1000&taker_only=false"
+        if cursor:
+            url += "&cursor=" + urllib.parse.quote(cursor, safe="")
         if fresh and not cursor:
             url += f"&cb={int(time.time() * 1000)}"       # the first page is served from a 300 s cache otherwise (measured)
-        j = net.get_json(url); data = j.get("data")
-        if not isinstance(data, list):
-            raise net.SourceError("unexpected trades schema")
+        data, cursor = net.cursor_page(net.get_json(url), "trades")
+        if cursor in cursors:
+            raise net.SourceError("repeated trades cursor")
+        cursors.add(cursor)
         pages += 1
         for r in data:
-            ts = int(r["timestamp"])
+            if str(r.get("token_id")) not in tokens:
+                raise net.SourceError("unexpected token in market tape")
+            ts, tx, wallet = r.get("timestamp"), r.get("transaction_hash"), r.get("proxy_wallet")
+            if type(ts) is not int or not all(isinstance(s, str) and s.strip() for s in (tx, wallet)):
+                raise net.SourceError("trade needs a timestamp, transaction hash and wallet")
             if last is not None and ts > last:
                 raise net.SourceError("tape not newest-first")
             last = ts
             if ts >= down_to:
-                rows.append({"tx": r["transaction_hash"], "log_index": -len(rows) - 1, "block": None, "ts": ts, "wallet": r["proxy_wallet"].lower(),
-                             "counterparty": None, "token_id": str(r["token_id"]), "side": r["side"], "shares": float(r["size"]),
-                             "cash": float(r["size"]) * float(r["price"]), "price": float(r["price"])})
-        pg = j.get("pagination") or {}; cursor = pg.get("next_cursor")
-        if (last is not None and last < down_to) or not pg.get("has_more") or not cursor:
-            with con:
-                con.execute("delete from fills where source='api' and ts>=? and token_id in (select token_id from tokens where condition_id=?)",
-                            (down_to, condition_id))
-                store.add_fills(con, rows, "api")
+                try:
+                    size, price = float(r.get("size")), float(r.get("price"))
+                except (TypeError, ValueError, OverflowError) as exc:
+                    raise net.SourceError("invalid trade amount") from exc
+                if r.get("side") not in ("BUY", "SELL") or not (math.isfinite(size) and size > 0 and 0 <= price <= 1):
+                    raise net.SourceError("invalid trade side, size or price")
+                rows.append({"tx": tx, "log_index": -len(rows) - 1, "block": None, "ts": ts, "wallet": wallet.lower(),
+                             "counterparty": None, "token_id": str(r["token_id"]), "side": r["side"], "shares": size,
+                             "cash": size * price, "price": price})
+        if (last is not None and last < down_to) or cursor is None:
+            # Compare and replace one snapshot. A savepoint also protects a caller's outer transaction.
+            where = "where source='api' and ts>=? and token_id in (select token_id from tokens where condition_id=?)"
+            args = (down_to, condition_id)
+            con.execute("savepoint refresh_tape")
+            try:
+                # More recent prints can mask lost older ones even if the total row count grows.
+                prior = con.execute("select lower(tx), token_id, wallet, side from fills " + where, args)
+                previous = Counter(tuple(r) for r in prior)
+                if previous - Counter((r["tx"].lower(), r["token_id"], r["wallet"], r["side"]) for r in rows):
+                    raise net.SourceError("market tape would lose previously recorded fills")
+                con.execute("delete from fills " + where, args)
+                if store.add_fills(con, rows, "api") != len(rows):
+                    raise net.SourceError("market tape skipped a fill")
+            except BaseException:
+                con.execute("rollback to refresh_tape")
+                raise
+            finally:
+                con.execute("release refresh_tape")
             return {"rows": len(rows), "pages": pages, "complete": True}
     return {"rows": 0, "pages": pages, "complete": False}   # too deep: nothing stored, the caller records it
 

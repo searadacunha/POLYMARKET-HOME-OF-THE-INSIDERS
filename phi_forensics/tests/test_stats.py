@@ -68,6 +68,26 @@ class Exact(unittest.TestCase):
 
 
 class Resampling(unittest.TestCase):
+    def test_invalid_permutations_cannot_earn_the_minimum_p_value(self):
+        for options in ({"alternative": "two_sided"}, {"draws": 0}, {"draws": True}, {"draws": -2}):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                stats.permutation_test([1], [1], **options)
+        with self.assertRaises(ValueError):
+            stats.permutation_test([math.nan], [1])
+        sequence = iter((0, 0, math.nan))
+        with self.assertRaises(ValueError):
+            stats.permutation_test([1], [1], statistic=lambda *_: next(sequence), draws=2)
+
+    def test_undefined_bootstraps_are_not_intervals(self):
+        for f, args in ((stats.bootstrap_ci, ([1],)), (stats.cluster_bootstrap_ci, ([1], str, sum))):
+            for options in ({"level": 1.0}, {"level": math.nan}, {"draws": 0}):
+                with self.subTest(f=f, options=options), self.assertRaises(ValueError):
+                    f(*args, **options)
+        with self.assertRaises(ValueError):
+            stats.bootstrap_ci([math.inf], draws=1)
+        with self.assertRaises(ValueError):
+            stats.cluster_bootstrap_ci([math.nan], str, sum, draws=1)
+
     def test_permutation_detects_a_planted_difference_and_reports_a_bound(self):
         result = stats.permutation_test([10.0] * 20, [0.0] * 20, draws=2_000, seed=1)
         self.assertEqual((result["hits"], result["p"]), (0, 1 / 2_001))
@@ -119,6 +139,12 @@ class Resampling(unittest.TestCase):
 class Multiplicity(unittest.TestCase):
     P = [0.01, 0.04, 0.03, 0.005]
 
+    def test_invalid_p_values_do_not_change_the_other_tests_in_a_family(self):
+        for adjust in (stats.bonferroni, stats.holm, stats.benjamini_hochberg):
+            for bad in (-0.1, 1.01, math.nan, math.inf, False):
+                with self.subTest(adjust=adjust, bad=bad), self.assertRaises(ValueError):
+                    adjust([0.03, bad, 0.2])
+
     def test_known_adjustments(self):
         for got, want in ((stats.bonferroni(self.P), [0.04, 0.16, 0.12, 0.02]), (stats.holm(self.P), [0.03, 0.06, 0.06, 0.02]),
                           (stats.benjamini_hochberg(self.P), [0.02, 0.04, 0.04, 0.02])):
@@ -142,6 +168,14 @@ class Multiplicity(unittest.TestCase):
 
 
 class Design(unittest.TestCase):
+    def test_invalid_embargo_or_timestamp_cannot_leak_a_contemporaneous_trade(self):
+        for options in ({"embargo": -1}, {"embargo": math.inf}, {"min_train": 0}, {"folds": 1.5}):
+            with self.assertRaises(ValueError):
+                list(stats.walk_forward_splits([0, 1, 1, 2], **{"folds": 1, **options}))
+        with self.assertRaises(ValueError):
+            list(stats.walk_forward_splits([0, 1, math.nan, 2], folds=1))
+        self.assertEqual(list(stats.walk_forward_splits([0, 1, 1, 2], folds=1)), [([0], [2, 3])])
+
     def test_power_equals_alpha_without_an_effect_and_grows_with_the_sample(self):
         self.assertAlmostEqual(stats.power_two_proportions(0.3, 0.3, 100, 100), 0.05, places=3)
         self.assertLess(stats.power_two_proportions(0.3, 0.4, 50, 50), stats.power_two_proportions(0.3, 0.4, 500, 500))

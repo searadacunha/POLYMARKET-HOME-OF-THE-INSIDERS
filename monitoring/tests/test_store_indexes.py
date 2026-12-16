@@ -27,6 +27,9 @@ MONITOR = [
     ("phi_monitor/collect.py", ["select condition_id, outcome from tokens where token_id=?"], None),
     ("phi_monitor/collect.py", ["select tags from markets where condition_id=?"], None),
     ("phi_monitor/collect.py", ["select condition_id from tokens where token_id=?"], None),
+    ("phi_monitor/collect.py", ["select token_id from tokens where condition_id=?"], None),
+    ("phi_monitor/collect.py", ["select lower(tx), token_id, wallet, side from fills ",
+                               "where source='api' and ts>=? and token_id in (select token_id from tokens where condition_id=?)"], None),
     ("phi_monitor/collect.py", ["select body from baselines where wallet=? and as_of=?"], None),
     ("phi_monitor/collect.py", ["select * from funding where proxy=? and ts between ? and ? order by ts"], None),
     ("phi_monitor/detect.py", ["select * from markets where condition_id=?"], None),
@@ -81,10 +84,10 @@ ENGINE = [
 # Lookups that read a whole table when this test was written, on 2026-11-29: (store, file, pieces, SQL run, scanned table, the index
 # added to the schema since, or None when no index helps).
 SCANS = [
-    (monitor_store, "phi_monitor/store.py", ["select f.ts, f.wallet, f.side, t.outcome, f.shares, f.price, f.source from fills f join tokens t on t.token_id=f.token_id ",
+    (monitor_store, "phi_monitor/store.py", ["select f.ts, f.wallet, f.side, t.outcome, f.shares, f.price, f.source, f.tx from fills f join tokens t on t.token_id=f.token_id ",
                                              "where t.condition_id=? and f.ts between ? and ? order by f.ts, f.block, f.log_index"], None,
      "t", "create index tokens_condition on tokens(condition_id)"),
-    (monitor_store, "phi_monitor/collect.py", ["delete from fills where source='api' and ts>=? and token_id in (select token_id from tokens where condition_id=?)"], None,
+    (monitor_store, "phi_monitor/collect.py", ["delete from fills ", "where source='api' and ts>=? and token_id in (select token_id from tokens where condition_id=?)"], None,
      "tokens", "create index tokens_condition on tokens(condition_id)"),
     (monitor_store, "phi_monitor/detect.py", ["select min(f.ts), max(f.ts) from fills f join tokens t on t.token_id=f.token_id where t.condition_id=?"], None,
      "t", "create index tokens_condition on tokens(condition_id)"),

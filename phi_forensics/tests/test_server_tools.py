@@ -258,9 +258,16 @@ class Refusals(Tools):
         self.assertEqual(self.refused("profile_behaviour", {"wallet": F}), "this wallet has no activity row")
 
     def test_a_malformed_answer_is_reported_and_the_traceback_only_logged(self):
-        self.world.fail_http("/v2/positions", 200, b'{"data": [{"current_size": 1}], "pagination": {}}')
+        self.world.fail_http("/v2/positions", 200, b'{"data": [{"current_size": 1}], "pagination": {"has_more": false}}')
         self.assertEqual(self.refused("reconstruct_positions", {"wallet": V}), "the tool failed (KeyError); nothing was returned")
         self.assertIn("Traceback", self.logged[0])
+
+    def test_a_partial_wallet_cannot_be_ranked_against_complete_histories(self):
+        reader = mock.Mock()
+        reader.activity.return_value = {"rows": [{"timestamp": 1}], "complete": False}
+        with self.assertRaisesRegex(server.ToolError, "partial history"):
+            server._behaviour(reader, W)
+        reader.markets.assert_not_called()
 
 
 class Catalogue(Tools):
