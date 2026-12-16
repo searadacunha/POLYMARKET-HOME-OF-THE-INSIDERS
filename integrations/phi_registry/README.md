@@ -54,7 +54,7 @@ for f in supabase/migrations/*.sql; do psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f /tmp/registry.sql
 ```
 
-The tests apply exactly these files to a throw-away PostgreSQL 15 on a local socket, with stand-ins for the `anon`,
+The tests apply exactly these files to a throw-away PostgreSQL cluster on a local socket, with stand-ins for the `anon`,
 `authenticated` and `service_role` roles. That checks the SQL, the grants, the policies and the claim functions. It does
 **not** check a hosted project: no Supabase project was used, so `supabase db push`, the Data API settings, network latency,
 quotas and the free plan's pausing are untested. No code here reads a Supabase key or opens a connection.
@@ -65,14 +65,21 @@ wallet index stays local; the service key stays out of git, shell history and CI
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests -v          # 24 SQLite tests, offline, a few seconds
-PHI_REGISTRY_PG_BIN=/opt/homebrew/opt/postgresql@15/bin python3 -m unittest tests.test_postgres -v   # 10 PostgreSQL tests
+python3 -m unittest discover -s tests -v          # 28 local tests plus 10 if PostgreSQL is available
+PHI_REGISTRY_PG_BIN=/opt/homebrew/opt/postgresql@15/bin python3 -m unittest discover -s tests -p test_postgres.py -v   # 10 PostgreSQL tests
 python3 bench/bench.py --repo . --ref origin/main --out /tmp/bench.json                              # the measurements of the report
 ```
 
 The PostgreSQL tests are skipped unless server binaries are on `PATH` (`initdb`, `pg_ctl`, `psql`), in Homebrew's usual
 folders, or named by `PHI_REGISTRY_PG_BIN` (on Debian or Ubuntu: `/usr/lib/postgresql/<version>/bin`; `none` skips them). The
-continuous integration step therefore runs the SQLite tests only.
+standard integrity job can therefore pass without a database server. For changes to this directory or the
+[registry workflow](../../.github/workflows/registry-postgres.yml), a separate Ubuntu job requires all ten PostgreSQL
+tests to run against PostgreSQL 16. The fixture uses a temporary data directory, a Unix socket and no TCP listener.
+No hosted project, password or service key is needed. From this directory on Ubuntu with PostgreSQL 16 installed:
+
+```bash
+PHI_REGISTRY_PG_BIN=/usr/lib/postgresql/16/bin python3 -B -m unittest discover -s tests -p test_postgres.py -v
+```
 
 ## Limits
 
