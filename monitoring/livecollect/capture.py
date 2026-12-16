@@ -230,10 +230,11 @@ def main():
     p.add_argument("--page-cap", type=int, default=4)
     a = p.parse_args()
     config = json.loads(a.config.read_text())
-    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    root = Path(__file__).resolve().parents[2]
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     if config["code_sha"] != sha:
         p.error("config code_sha does not match the current checkout")
-    dirty = subprocess.check_output(["git", "status", "--porcelain", "--", "monitoring", "phi_forensics"], text=True)
+    dirty = subprocess.check_output(["git", "status", "--porcelain", "--", "monitoring", "phi_forensics"], cwd=root, text=True)
     if dirty:
         p.error("commit collector code and fixtures before recording code_sha")
     capture = Capture(a.out, config)
