@@ -51,7 +51,8 @@ jobs:
         os: [ubuntu-latest]
         python: ["3.11", "3.12", "3.13"]
         include:
-          - os: macos-latest
+          # Hosted ARM64 acquisition was repeatedly unavailable on 2026-12-16.
+          - os: macos-26-intel
             python: "3.12"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10

@@ -63,3 +63,5 @@ Replay-script SHA256: `70263e0306183fbe6ee4382d641f5c3361b5efa60fff74398d0a547bc
 Use Python 3.12 with `LC_ALL=C LANG=C` for the recorded local checks. The replay is read-only and verifies original hashes, accepted-page prefix, terminal cursor chains and the NEX decision replay. It does not compute strategy outcomes.
 
 Next research action, after 16:19:05 UTC: verify the private freeze, run `prospective-p2/code/ana_p2.py run` once, which snapshots its source and registers its output, then perform blind protocol/statistical/leakage audits before any interpretation or separate scientific PR. Do not extend the fixed window to improve a result.
+
+CI addendum (15:59 UTC): full integrity Linux passed on e5863e8. The unit macOS ARM64 job was still unassigned after nine minutes, so its same suite is also moved to standard macOS 26 Intel. This supersedes the earlier statement about retaining ARM64 in the remote unit matrix; local Apple Silicon tests remain recorded. No control, Python version or timeout was removed. Final checks must be read on the subsequent exact head.
