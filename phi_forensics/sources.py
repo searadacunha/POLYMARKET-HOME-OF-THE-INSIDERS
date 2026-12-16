@@ -89,20 +89,21 @@ class Sources:
 
     def pages(self, path, params, max_rows):
         """All rows of a cursor-paginated list. Returns (rows, complete, pages): complete is False when max_rows stopped it."""
-        rows, cursor, count = [], None, 0
+        if type(max_rows) is not int or max_rows < 1:
+            raise ValueError("max_rows must be a positive integer")
+        rows, cursor, count, cursors = [], None, 0, set()
         while True:
-            query = {k: v for k, v in {**params, "limit": PAGE, "cursor": cursor}.items() if v is not None}
+            remaining = max_rows - len(rows)
+            query = {k: v for k, v in {**params, "limit": min(PAGE, remaining), "cursor": cursor}.items() if v is not None}
             body = self.get(f"{DATA_API}/{path}?{urllib.parse.urlencode(query)}")
-            if not isinstance(body, dict) or not isinstance(body.get("data"), list):
-                raise SourceError(f"unexpected shape from {path}")
+            data, cursor = net.cursor_page(body, path)
+            if cursor in cursors:
+                raise SourceError(f"repeated cursor from {path}")
+            cursors.add(cursor)
             count += 1
-            rows += [clean_row(r) for r in body["data"]]
-            page = body.get("pagination") or {}
-            if not page.get("has_more"):
-                return rows, True, count
-            cursor = page.get("next_cursor")
-            if not cursor:
-                raise SourceError(f"{path} announces more rows without a cursor")
+            rows.extend(clean_row(r) for r in data[:remaining])
+            if cursor is None:
+                return rows, len(data) <= remaining, count
             if len(rows) >= max_rows:
                 return rows, False, count
 

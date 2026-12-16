@@ -101,20 +101,19 @@ def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, bl
     """
     read = sources.activity(wallet, end=as_of, max_rows=max_rows)
     rows, deltas, homes = read["rows"], None, None
+    if as_of is not None and any(r["timestamp"] > as_of for r in rows):
+        raise src.SourceError("activity contains rows after the requested cutoff")
     converted = {r["condition_id"].lower() for r in rows if r.get("type") == "CONVERSION"}
     settled, read_until, refused = {}, None, []
     if exact and rows:
         first, activity_last, head = _window(sources, rows, block_at)
         if transfer_end not in ("activity", "head"):
             raise ValueError("transfer_end must be 'activity' or 'head'")
-        if transfer_end == "head":
-            # Absence of trades is not absence of token transfers: read to the
-            # chain head, or to the as_of block when a past date is rebuilt.
-            hi = head if as_of is None else min(head, block_at(as_of))
-            read_until = None
-        else:
-            hi = activity_last
-            read_until = hi if hi < head else None   # the wallet was silent: the chain was not read to the head
+        # Bound both policies before finding orphan transfers and looking up their tokens.
+        # Filtering the ledger rows alone would leak future transactions in the audit counters.
+        cutoff = head if as_of is None else min(head, block_at(as_of))
+        hi = cutoff if transfer_end == "head" else min(activity_last, cutoff)
+        read_until = hi if hi < cutoff else None
         parts = [sources.transfers(wallet, "in", first, hi), sources.transfers(wallet, "out", first, hi),
                  sources.position_transfers(wallet, "in", first, hi), sources.position_transfers(wallet, "out", first, hi)]
         deltas = ledger.chain_deltas(*[p["rows"] for p in parts])
@@ -148,6 +147,8 @@ def wallet_ledger(sources, wallet, as_of=None, exact=False, max_rows=200_000, bl
     built = ledger.build(rows, prices, as_of=as_of, chain=deltas, token_markets=homes, unreliable=unreliable) if prices or unreliable else draft
     built.update(wallet=wallet.lower(), as_of_utc=src.utc(as_of) if as_of is not None else None, history_complete=read["complete"],
                  activity_rows=len(rows), markets_with_inventory=len(open_markets) + len(refused), conversions=len([r for r in rows if r.get("type") == "CONVERSION"]))
+    if not read["complete"]:
+        built["totals"]["net_is_complete"] = False  # a priced prefix is still a partial result
     if as_of is None:
         built["platform_positions_check"] = reconcile_positions(sources, wallet, built)
     built["limits"] = [limit for limit in (

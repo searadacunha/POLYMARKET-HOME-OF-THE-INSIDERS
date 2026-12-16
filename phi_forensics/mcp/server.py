@@ -137,7 +137,10 @@ def _standing(reader, wallet, profile, reference):
 
 
 def _behaviour(reader, wallet, roles=False, reference_wallets=()):
-    rows = reader.activity(wallet)["rows"]
+    read = reader.activity(wallet)
+    if not read["complete"]:
+        raise ToolError("activity was cut before its end: cannot profile the wallet from a partial history")
+    rows = read["rows"]
     if not rows:
         raise ToolError("this wallet has no activity row")
     markets = list(dict.fromkeys(r["condition_id"] for r in rows if r.get("type") == "TRADE" and r.get("condition_id")))

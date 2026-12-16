@@ -106,6 +106,12 @@ The table of arguments is in [docs/mcp.md](https://github.com/searadacunha/POLYM
 
 ## Limits
 
+- A row cap gives a partial history. Check `history_complete` and `totals.net_is_complete` before using a wallet's
+  reported net amount. The behaviour profiler refuses capped histories. An exact historical replay bounds transfer
+  reads and chain counters at the requested block under either transfer policy.
+- A missing outcome index can create artificial co-timing. The comparison rejects such trades. The permutation and
+  bootstrap helpers reject non-finite statistics, and the walk-forward splitter requires a non-negative embargo.
+  Treat these refusals as missing evidence and record any exclusions before computing rates.
 - Live tools depend on public endpoints that rate-limit, change and sometimes fail. A failure is an error, never an
   empty answer.
 - API amounts omit some fees and cannot place neg-risk conversions; `reconstruct_positions --exact` reads every amount

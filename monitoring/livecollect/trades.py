@@ -16,6 +16,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+if __package__ == "livecollect":  # running from monitoring/
+    from phi_monitor.net import SourceError, cursor_page
+else:
+    from ..phi_monitor.net import SourceError, cursor_page
+
 TRADE_URL = "https://data-api.polymarket.com/v2/trades?condition={condition}"
 POLYGON = "https://polygon-bor-rpc.publicnode.com"
 TRADE_INTERVAL = 0.25
@@ -78,12 +83,8 @@ def fetch_json(url: str, pace: Pace, data: bytes | None = None, opener=None, att
 
 
 def parse_trade_page(payload: dict) -> dict:
-    pagination = payload.get("pagination") or {}
-    return {
-        "data": payload.get("data") or [],
-        "has_more": bool(pagination.get("has_more")),
-        "next_cursor": pagination.get("next_cursor"),
-    }
+    data, cursor = cursor_page(payload, "trades")
+    return {"data": data, "has_more": cursor is not None, "next_cursor": cursor}
 
 
 def trade_fetcher(condition: str, pace: Pace, opener=None):
@@ -133,10 +134,10 @@ def walk_trades(fetch_page, mark: dict | None, seen, floor: float | None, page_c
     def handle(row: dict, stop_tip: bool) -> str:
         nonlocal newest, reached
         raw_time = row.get("timestamp", row.get("t"))
-        if raw_time is None:
-            return "skip"
-        stamp = int(raw_time)
-        tx_hash = str(row.get("transaction_hash") or row.get("tx") or "")
+        tx_hash = row.get("transaction_hash") or row.get("tx")
+        if type(raw_time) is not int or not isinstance(tx_hash, str) or not tx_hash.strip():
+            raise SourceError("trade needs an integer timestamp and a transaction hash")
+        stamp = raw_time
         if newest is None:
             newest = {"t": stamp, "tx": tx_hash}
         if mark["t"] is not None and (stamp < mark["t"] or (stamp == mark["t"] and tx_hash == mark["tx"])):
@@ -157,24 +158,22 @@ def walk_trades(fetch_page, mark: dict | None, seen, floor: float | None, page_c
 
     def pull(cursor, stop_tip: bool):
         nonlocal pages, reached
+        visited = set()
         while pages < page_cap:
+            visited.add(cursor)
             payload = fetch_page(cursor)
             pages += 1
-            data = payload.get("data") or []
-            if not data:
-                reached = True
-                return None
+            data, following = cursor_page({"data": payload.get("data"), "pagination": payload}, "trades")
+            if following is not None and following in visited:
+                raise SourceError("repeated trades cursor")
             for row in data:
                 action = handle(row, stop_tip)
                 if action in ("stop", "tip"):
                     return None
-            if not payload.get("has_more"):
+            if following is None:
                 reached = True
                 return None
-            cursor = payload.get("next_cursor")
-            if not cursor:
-                reached = True
-                return None
+            cursor = following
         return cursor
 
     saved = mark.get("cursor")
