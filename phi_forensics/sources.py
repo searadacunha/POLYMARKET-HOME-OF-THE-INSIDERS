@@ -131,6 +131,8 @@ class Sources:
             raise ValueError("give a wallet or a condition, not both")
         if condition is not None and not HASH.fullmatch(condition):
             raise ValueError("condition must be a 32-byte hex id")
+        if condition is not None and (start is not None or end is not None):
+            raise ValueError("market trades ignore start/end; time filters require a wallet query")
         params = {"user": _address(wallet) if wallet else None, "condition": condition, "taker_only": "false", "start": start, "end": end}
         rows, complete, pages = self.pages("trades", params, max_rows)
         return {"rows": rows, "complete": complete, "pages": pages}

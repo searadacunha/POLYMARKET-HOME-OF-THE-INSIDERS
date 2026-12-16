@@ -27,7 +27,7 @@ class DurableCapture(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.config = {"run_id": "synthetic", "code_sha": "0" * 40, "period": {"start": 1, "end": 20}, "attempt_budget": 6,
-                       "streams": [{"name": "trades", "url": "https://data-api.polymarket.com/v2/trades?condition=0xabc&start=1&end=20&limit=1", "shape": "paged"}]}
+                       "streams": [{"name": "trades", "url": "https://data-api.polymarket.com/v2/trades?user=0xabc&start=1&end=20&limit=1", "shape": "paged"}]}
         self.urls = []
         disk = patch("monitoring.livecollect.capture.shutil.disk_usage", return_value=SimpleNamespace(free=20_000_000_000))
         disk.start()
@@ -143,7 +143,8 @@ class DurableCapture(unittest.TestCase):
         finally:
             cap.close()
         for url in ("http://data-api.polymarket.com/v2/trades", "https://clob.polymarket.com/order",
-                    "https://evil.example/v2/trades", "https://data-api.polymarket.com/v2/trades?cursor=a"):
+                    "https://evil.example/v2/trades", "https://data-api.polymarket.com/v2/trades?cursor=a",
+                    "https://data-api.polymarket.com/v2/trades?condition=0xabc&start=1&end=20"):
             with self.subTest(url=url), self.assertRaises(ValueError):
                 validate_url(url)
 

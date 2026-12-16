@@ -43,6 +43,9 @@ def validate_url(url):
         raise ValueError("capture only supports the listed public GET endpoints")
     if {"cursor", "after_cursor", "offset"} & urllib.parse.parse_qs(u.query).keys():
         raise ValueError("capture owns pagination; omit cursor and offset from the URL")
+    query = urllib.parse.parse_qs(u.query)
+    if u.path == "/v2/trades" and not query.get("user") and {"start", "end"} & query.keys():
+        raise ValueError("trade time filters are only honored for user queries; capture the market feed without them")
 
 
 def validate_snapshot(payload, url):

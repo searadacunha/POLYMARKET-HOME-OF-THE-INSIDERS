@@ -127,6 +127,12 @@ class Lists(unittest.TestCase):
         self.assertIn(f"condition={CONDITION}", http.urls[1])
         self.assertNotIn("user=", http.urls[1])
 
+    def test_market_trade_time_filters_cannot_silently_return_another_window(self):
+        s, http = source([])
+        with self.assertRaisesRegex(ValueError, "ignore start/end"):
+            s.trades(condition=CONDITION, start=10, end=20)
+        self.assertEqual(http.urls, [])
+
     def test_bad_targets_are_refused_before_any_request(self):
         s, http = source([])
         for call in (lambda: s.activity("0x12"), lambda: s.activity(None), lambda: s.activity(WALLET + "0"), lambda: s.trades(),
