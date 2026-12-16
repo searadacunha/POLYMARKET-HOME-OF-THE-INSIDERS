@@ -59,6 +59,26 @@ class DurableCapture(unittest.TestCase):
         finally:
             cap.close()
 
+    def test_v2_local_window_keeps_ties_and_provenance_without_early_stop(self):
+        self.config.update(schema_version="polymarket-http-capture/2",
+                           trade_window={"start": 10, "end": 10, "inclusive": True})
+        self.config["streams"][0]["url"] = "https://data-api.polymarket.com/v2/trades?condition=0xabc&limit=1"
+        row = {"timestamp": 10, "transaction_hash": "a", "proxy_wallet": "w", "token_id": "1",
+               "side": "BUY", "size": 1, "price": .5}
+        cap = self.open([Response(page([dict(row, timestamp=9)], "a")),
+                         Response(page([], "b")), Response(page([row, row, dict(row, timestamp=11)]))])
+        try:
+            self.assertEqual(cap.run(1)["status"], "PARTIAL")
+            result = cap.run(2)
+            report = result["coverage"][0]["trade_coverage"]
+            self.assertEqual((report["raw_occurrences"], report["in_window_occurrences"]), (4, 2))
+            self.assertEqual(report["proof"], "documented_cursor_exhaustion")
+            rows = list(cap.trade_rows())
+            self.assertEqual([r["_observation"]["row_ordinal"] for r in rows], [0, 0, 1, 2])
+            self.assertEqual(rows[1]["_observation"]["response_sha256"], rows[2]["_observation"]["response_sha256"])
+        finally:
+            cap.close()
+
     def test_interruption_consumes_attempt_and_never_commits_completion(self):
         cap = self.open([KeyboardInterrupt()])
         with self.assertRaises(KeyboardInterrupt):

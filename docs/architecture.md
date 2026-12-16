@@ -117,3 +117,5 @@ not a continuous feed, a chain ledger or a trading component. See
   outbound connection (`deploy/viewer/Dockerfile`, `.github/workflows/viewer-image.yml`). Every workflow declares
   read-only permissions (`contents: read`, and `actions: read` for the weekly funding capture) and pins its actions by
   commit SHA.
+
+The bounded read-only book recorder is `monitoring/livecollect/books.py`; its per-asset NEX state machine is `monitoring/livecollect/nex.py`. The versioned trade and continuity contract is `docs/trade-continuity-20261216.md`.

@@ -21,6 +21,8 @@ import urllib.error
 from collections import OrderedDict
 from pathlib import Path
 
+from .nex import Books
+
 from .decode import (
     apply_levels,
     attribute_trade,
@@ -50,7 +52,7 @@ from .trades import (
     walk_trades,
 )
 
-CODE_VERSION = "livecollect-4"
+CODE_VERSION = "livecollect-5-observations"
 BOOK_CHECK_SECONDS = 120
 
 WS_URL = "wss://ws-subscriptions-clob.polymarket.com/ws/market"
@@ -146,6 +148,8 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
     import websockets
 
     out.mkdir(parents=True, exist_ok=True)
+    if (out / "state.json").exists() and _state(out).get("code_version") != CODE_VERSION:
+        raise ValueError("collection contract changed: create a new run; historical outputs are immutable")
     specs = json.loads(markets.read_text(encoding="utf-8"))
     conditions = [item["condition_id"] for item in specs if item.get("condition_id")]
     state = _state(out)
@@ -185,7 +189,8 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
     state.setdefault("elements_received", 0)
     state.setdefault("elements_stored", 0)
     state.setdefault("elements_rejected", 0)
-    books = {}
+    feed = Books(tokens, _now())
+    books = feed.slots
     _save(out, state)
     deadline = _now() + seconds
     last_message = _now()
@@ -228,6 +233,7 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                     lambda key, seen=trade_seen: key in seen,
                     floor,
                     PAGE_CAP,
+                    on_page=lambda page: _append(out / "trade_pages.jsonl", {"received": _now(), "condition": condition, **page}),
                 )
                 error = None
             except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, SourceError) as exc:
@@ -238,8 +244,6 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                 written = 0
                 for trade in result["rows"]:
                     tx_hash = str(trade.get("transaction_hash") or "")
-                    if not trade_seen.add(trade_key(trade)):
-                        continue
                     trade_time = trade.get("timestamp")
                     lag = None
                     if isinstance(trade_time, (int, float)):
@@ -256,6 +260,7 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                         "asset_id": str(trade.get("token_id") or ""),
                         "tx": tx_hash,
                         "condition": condition,
+                        "_observation": trade["_observation"],
                     }
                     _append(out / "trades.jsonl", stored)
                     if tx_hash.startswith("0x"):
@@ -287,7 +292,7 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
             return False
         try:
             decoded = load_receipt(tx_hash, polygon_pace)
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, SourceError) as exc:
             with lock:
                 count = failures.get(tx_hash, 0) + 1
                 failures[tx_hash] = count
@@ -335,138 +340,8 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                     _append(out / "errors.jsonl", {"t": _now(), "error": type(exc).__name__, "where": "pulse", "detail": str(exc)[:200]})
                 await asyncio.sleep(10)
 
-        def _remember_book(row: dict, source: str) -> None:
-            summary = book_summary(row)
-            if summary is None:
-                return
-            asset = str(row["asset_id"])
-            previous = books.get(asset) or {}
-            books[asset] = {
-                "status": "synchronized",
-                "market": row.get("market"),
-                "source": source,
-                "hash": summary["hash"],
-                "snapshot_ts": row.get("timestamp"),
-                "best_bid": summary["best_bid"],
-                "best_bid_size": summary["best_bid_size"],
-                "best_ask": summary["best_ask"],
-                "best_ask_size": summary["best_ask_size"],
-                "bid_levels": summary["bid_levels"],
-                "ask_levels": summary["ask_levels"],
-                "deltas": 0,
-                "divergences": int(previous.get("divergences") or 0),
-                "last_delta": None,
-                "levels": book_from_row(row),
-            }
-
-        def _apply_delta(row: dict) -> None:
-            asset = str(row.get("asset_id") or "")
-            slot = books.get(asset)
-            if not slot or "levels" not in slot:
-                books[asset] = {
-                    "status": "no_snapshot", "market": row.get("market"),
-                    "deltas": int((slot or {}).get("deltas") or 0) + 1,
-                    "last_delta": {"timestamp": row.get("timestamp"), "hash": row.get("hash"), "price": row.get("price"), "size": row.get("size"), "side": row.get("side")},
-                }
-                return
-            slot["levels"] = apply_levels(slot["levels"], row)
-            summary = book_summary({
-                "asset_id": asset,
-                "bids": [{"price": price, "size": size} for price, size in slot["levels"]["bids"].items()],
-                "asks": [{"price": price, "size": size} for price, size in slot["levels"]["asks"].items()],
-            })
-            if summary:
-                for key_name in ("best_bid", "best_bid_size", "best_ask", "best_ask_size", "bid_levels", "ask_levels"):
-                    slot[key_name] = summary[key_name]
-            slot["deltas"] = int(slot.get("deltas") or 0) + 1
-            slot["last_delta"] = {"timestamp": row.get("timestamp"), "hash": row.get("hash"), "price": row.get("price"), "size": row.get("size"), "side": row.get("side")}
-
-        def _store_reference(row: dict, source: str) -> None:
-            stored = dict(row)
-            stored["event_type"] = "book"
-            stored["collector"] = CODE_VERSION
-            stored["received"] = _now()
-            stored["source"] = source
-            _append(out / "market.jsonl", stored)
-            _remember_book(stored, source)
-
-        def _sync_books() -> None:
-            try:
-                official = fetch_official_books(tokens, trade_pace)
-            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
-                _append(out / "errors.jsonl", {"t": _now(), "error": type(exc).__name__, "where": "clob_book"})
-                return
-            for item in official:
-                summary = book_summary(item)
-                if summary is None:
-                    continue
-                asset = str(item["asset_id"])
-                slot = books.get(asset)
-                if not slot or "levels" not in slot:
-                    _store_reference(item, "clob_rest")
-                    continue
-                local = book_summary({
-                    "asset_id": asset,
-                    "bids": [{"price": price, "size": size} for price, size in slot["levels"]["bids"].items()],
-                    "asks": [{"price": price, "size": size} for price, size in slot["levels"]["asks"].items()],
-                    "hash": slot.get("hash"),
-                })
-                result = concordance(local, summary, compare_hash=int(slot.get("deltas") or 0) == 0)
-                last = slot.get("last_delta") or {}
-                official_levels = book_from_row(item)
-                diffs = level_diffs(slot["levels"], official_levels)
-                try:
-                    stale = last.get("timestamp") is not None and item.get("timestamp") is not None and int(item["timestamp"]) < int(last["timestamp"])
-                except (TypeError, ValueError):
-                    stale = False
-                if result["crossed_local"] or result["crossed_official"]:   # logged whether or not the two books agree
-                    _append(out / "book_status.jsonl", {
-                        "t": _now(), "asset_id": asset, "status": "crossed_book", "snapshot_ts": item.get("timestamp"),
-                        "best_bid_local": local.get("best_bid"), "best_ask_local": local.get("best_ask"),
-                        "best_bid_official": summary.get("best_bid"), "best_ask_official": summary.get("best_ask"),
-                        "crossed_local": result["crossed_local"], "crossed_official": result["crossed_official"],
-                    })
-                if in_sync(diffs):   # every level equal; a difference below the best prices is a divergence too
-                    slot["status"] = "synchronized"
-                    continue
-                if stale:
-                    _append(out / "book_status.jsonl", {
-                        "t": _now(), "asset_id": asset, "status": "skipped_stale_snapshot",
-                        "last_delta_ts": last.get("timestamp"), "snapshot_ts": item.get("timestamp"),
-                        "diffs": diffs,
-                    })
-                    continue
-                _append(out / "book_status.jsonl", {
-                    "t": _now(),
-                    "asset_id": asset,
-                    "status": "desynchronized",
-                    "last_delta_ts": last.get("timestamp"),
-                    "last_delta_hash": last.get("hash"),
-                    "last_delta_price": last.get("price"),
-                    "last_delta_size": last.get("size"),
-                    "last_delta_side": last.get("side"),
-                    "snapshot_ts": item.get("timestamp"),
-                    "snapshot_hash": item.get("hash"),
-                    "deltas_since_snapshot": slot.get("deltas"),
-                    "best_bid_local": local.get("best_bid"),
-                    "best_bid_official": summary.get("best_bid"),
-                    "best_ask_local": local.get("best_ask"),
-                    "best_ask_official": summary.get("best_ask"),
-                    "bid_levels_local": local.get("bid_levels"),
-                    "bid_levels_official": summary.get("bid_levels"),
-                    "ask_levels_local": local.get("ask_levels"),
-                    "ask_levels_official": summary.get("ask_levels"),
-                    "diffs": diffs,
-                    **result,
-                })
-                _store_reference(item, "clob_rest")
-                books[asset]["divergences"] = int(slot.get("divergences") or 0) + 1
-                books[asset]["resynced_at"] = _now()
-            for asset in tokens:
-                books.setdefault(asset, {"status": "no_snapshot", "deltas": 0})
-            _checkpoint()
-
         def _store_frame(account: dict, received: float) -> None:
+            resync = False
             with lock:
                 state["elements_received"] = int(state.get("elements_received") or 0) + account["received"]
                 state["elements_stored"] = int(state.get("elements_stored") or 0) + account["stored"]
@@ -474,10 +349,9 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                 for item in account["rows"]:
                     item["received"] = received
                     item["collector"] = CODE_VERSION
-                    if item.get("event_type") == "book":
-                        _remember_book(item, item.get("source") or "websocket")
-                    elif item.get("event_type") == "price_change":
-                        _apply_delta(item)
+                    decision = feed.consume(item, received)
+                    _append(out / "book_status.jsonl", decision)
+                    resync = resync or decision["resync"]
             for problem in account["problems"]:
                 _append(out / "undecoded.jsonl", {
                     "t": received,
@@ -486,6 +360,9 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                 })
             for item in account["rows"]:
                 _append(out / "market.jsonl", item)
+            if resync or any(p.get("event_type") in {"book", "price_change"} for p in account["problems"]):
+                feed.quarantine(received, "reconnect_required")
+                raise SourceError("NEX continuity requires reconnect and a new websocket snapshot")
 
         async def _trade_loop() -> None:
             while not stop.is_set() and _now() < deadline:
@@ -506,7 +383,7 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
             nonlocal last_message
             while not stop.is_set() and _now() < deadline:
                 try:
-                    await asyncio.to_thread(_sync_books)
+                    feed.reset(_now())
                     async with websockets.connect(WS_URL, open_timeout=20, ping_interval=20, ping_timeout=60) as socket:
                         await socket.send(json.dumps({"assets_ids": tokens, "type": "market"}))
                         while not stop.is_set() and _now() < deadline:
@@ -515,49 +392,41 @@ def collect(markets: Path, out: Path, seconds: float, poll_seconds: float = POLL
                             except asyncio.TimeoutError:
                                 gap = _now() - last_message
                                 _append(out / "gaps.jsonl", {"t": _now(), "gap_s": round(gap, 1)})
+                                if gap > 30:
+                                    raise SourceError("silent websocket; reconnect required")
                                 continue
                             received = _now()
                             last_message = received
                             if isinstance(raw, bytes):
                                 raw = raw.decode("utf-8", "replace")
-                            if raw == "ping":
-                                await socket.send("pong")
+                            _append(out / "websocket_raw.jsonl", {"received": received, "raw": raw})
+                            if raw in ("ping", "PING"):
+                                await socket.send("PONG" if raw == "PING" else "pong")
+                                continue
+                            if raw in ("PONG", "pong"):
                                 continue
                             try:
                                 message = json.loads(raw)
                             except json.JSONDecodeError:
                                 _append(out / "errors.jsonl", {"t": received, "error": "bad_json"})
-                                continue
+                                raise SourceError("invalid websocket JSON; reconnect required")
                             account = frame_account(message)
                             await asyncio.to_thread(_store_frame, account, received)
                 except Exception as exc:
+                    feed.quarantine(_now(), "disconnected")
                     _append(out / "errors.jsonl", {"t": _now(), "error": type(exc).__name__, "detail": str(exc)[:200], "where": "websocket"})
                     await asyncio.sleep(2)
-
-        async def _book_loop() -> None:
-            remaining = BOOK_CHECK_SECONDS
-            while not stop.is_set() and _now() < deadline:
-                while remaining > 0 and not stop.is_set() and _now() < deadline:
-                    step = min(1.0, remaining)
-                    await asyncio.sleep(step)
-                    remaining -= step
-                if stop.is_set() or _now() >= deadline:
-                    return
-                await asyncio.to_thread(_sync_books)
-                remaining = BOOK_CHECK_SECONDS
 
         pulse = asyncio.create_task(_pulse())
         trades = asyncio.create_task(_trade_loop())
         receipts = asyncio.create_task(_receipt_loop())
-        book_task = asyncio.create_task(_book_loop())
         try:
-            await asyncio.to_thread(_sync_books)
             await _socket()
         finally:
             stop.set()
-            for task in (pulse, trades, receipts, book_task):
+            for task in (pulse, trades, receipts):
                 task.cancel()
-            await asyncio.gather(pulse, trades, receipts, book_task, return_exceptions=True)
+            await asyncio.gather(pulse, trades, receipts, return_exceptions=True)
             _checkpoint()
 
     try:

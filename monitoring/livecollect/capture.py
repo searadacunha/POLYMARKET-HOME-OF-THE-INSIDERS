@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
 from ..phi_monitor.net import SourceError, cursor_page, RETRY
+from .trades import trade_observation
 
 SCHEMA = "polymarket-http-capture/1"
 ALLOWED = {
@@ -123,6 +124,13 @@ class Capture:
                     self.db.execute("INSERT INTO streams(name,url,shape) VALUES(?,?,?)", (spec["name"], spec["url"], spec["shape"]))
                 self.db.execute("INSERT INTO config VALUES(?)", (encoded,))
         self.config = config
+        window = config.get("trade_window")
+        if window is not None and (config.get("schema_version") != "polymarket-http-capture/2" or
+                window.get("inclusive") is not True or
+                any(type(window.get(k)) is not int for k in ("start", "end")) or
+                not 0 < window["start"] <= window["end"]):
+            self.close()
+            raise ValueError("trade windows require schema /2 and positive inclusive integer UTC bounds")
         for r in self.db.execute("SELECT body,sha256 FROM attempts WHERE accepted=1"):
             if hashlib.sha256(r[0]).hexdigest() != r[1]:
                 self.close()
@@ -174,6 +182,11 @@ class Capture:
                         raise SourceError(f"HTTP {status}", status)
                     payload = json.loads(raw)
                     validate_snapshot(payload, url)
+                    if self.config.get("trade_window") and urllib.parse.urlsplit(url).path == "/v2/trades":
+                        for row in payload["data"]:
+                            trade_observation(row, {})
+                            if not all(row.get(k) is not None for k in ("token_id", "proxy_wallet", "side", "price", "size")):
+                                raise SourceError("trade missing economic fields")
                     if state["shape"] in {"paged", "keyset"}:
                         envelope = payload
                         if state["shape"] == "keyset":
@@ -214,7 +227,7 @@ class Capture:
         return self.manifest()
 
     def manifest(self):
-        sources = [dict(r) for r in self.db.execute("SELECT id,stream,url,requested_utc,first_received_utc,received_utc,status,sha256,accepted,error,row_count FROM attempts ORDER BY id")]
+        sources = [dict(r) for r in self.db.execute("SELECT id,stream,url,cursor,requested_utc,first_received_utc,received_utc,status,sha256,accepted,error,row_count FROM attempts ORDER BY id")]
         streams = [dict(r) for r in self.db.execute("SELECT * FROM streams ORDER BY rowid")]
         for stream in streams:
             reads = [r for r in sources if r["stream"] == stream["name"]]
@@ -231,11 +244,45 @@ class Capture:
                 if isinstance(rows, list):
                     stamps.extend(r["timestamp"] for r in rows if isinstance(r, dict) and type(r.get("timestamp")) is int)
             stream["observed_event_seconds"] = {"min": min(stamps, default=None), "max": max(stamps, default=None)}
-        return {"schema_version": SCHEMA, **self.config, "collected_utc": now(),
+            stream["reason"] = ("documented_cursor_exhaustion" if stream["complete"] and stream["shape"] in {"paged", "keyset"} else
+                                "snapshot_received" if stream["complete"] else
+                                reads[-1]["error"] if reads and reads[-1]["error"] else
+                                "interrupted" if reads and reads[-1]["received_utc"] is None else
+                                "attempt_budget" if len(sources) >= self.config["attempt_budget"] else
+                                "retry_after" if stream["retry_at"] > self.clock() else "page_cap_or_not_started")
+            if self.config.get("trade_window") and urllib.parse.urlsplit(stream["url"]).path == "/v2/trades":
+                observations = list(self.trade_rows(stream["name"]))
+                window = self.config["trade_window"]
+                stream["trade_coverage"] = {
+                    "window": window, "query": urllib.parse.parse_qs(urllib.parse.urlsplit(stream["url"]).query),
+                    "proof": "documented_cursor_exhaustion" if stream["complete"] else None,
+                    "order_guarantee": "unestablished; no early timestamp/transaction stop",
+                    "raw_occurrences": len(observations),
+                    "in_window_occurrences": sum(r["_observation"]["in_window"] for r in observations),
+                    "fingerprint_groups": len({r["_observation"]["fingerprint"] for r in observations}),
+                    "scope": "API filtered stream at collection time, not all on-chain transactions",
+                    "finality": "not guaranteed; later publication requires a new head traversal",
+                    "retention": "user: default 3 years or start=1 full; condition/event: 3 years; bare: current and prior month",
+                }
+        return {"schema_version": self.config.get("schema_version", SCHEMA), **self.config, "collected_utc": now(),
                 "config_sha256": hashlib.sha256(json.dumps(self.config, sort_keys=True).encode()).hexdigest(),
                 "status": "REQUESTED_READS_COMPLETE" if all(s["complete"] for s in streams) else "PARTIAL",
                 "attempts": len(sources), "source_manifest": sources, "coverage": streams,
                 "limits": ["HTTP snapshots only; no continuous book deltas or passive queue", "No on-chain reconciliation or prospective outcome test"]}
+
+    def trade_rows(self, stream=None):
+        """Derived occurrences; immutable response bytes remain the authority."""
+        window = self.config["trade_window"]
+        for r in self.db.execute("SELECT * FROM attempts WHERE accepted=1 ORDER BY id"):
+            if urllib.parse.urlsplit(r["url"]).path != "/v2/trades" or (stream and r["stream"] != stream):
+                continue
+            for ordinal, row in enumerate(json.loads(r["body"])["data"]):
+                yield trade_observation(row, {
+                    "run_id": self.config["run_id"], "attempt_id": r["id"], "stream": r["stream"],
+                    "row_ordinal": ordinal, "cursor": r["cursor"], "response_sha256": r["sha256"],
+                    "first_received_utc": r["first_received_utc"], "received_utc": r["received_utc"],
+                    "in_window": window["start"] <= row["timestamp"] <= window["end"],
+                })
 
 
 def main():
@@ -258,6 +305,12 @@ def main():
         tmp = a.out / "manifest.json.tmp"
         tmp.write_text(json.dumps(result, indent=2) + "\n")
         os.replace(tmp, a.out / "manifest.json")
+        if config.get("trade_window"):
+            temporary = a.out / "trade-observations.jsonl.tmp"
+            with temporary.open("w") as handle:
+                for row in capture.trade_rows():
+                    handle.write(json.dumps(row, sort_keys=True) + "\n")
+            os.replace(temporary, a.out / "trade-observations.jsonl")
         print(json.dumps({k: result[k] for k in ("run_id", "status", "attempts")}))
         return 0 if result["status"] == "REQUESTED_READS_COMPLETE" else 2
     finally:

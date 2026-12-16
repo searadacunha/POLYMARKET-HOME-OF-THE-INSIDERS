@@ -171,9 +171,12 @@ class Collection(unittest.TestCase):
         valid = {"data": [trade(500)], "pagination": {"has_more": True, "next_cursor": "c1"}}
         for bad in ({"data": []}, {"data": [trade(400)], "pagination": {"has_more": True}},
                     {"data": [{"transaction_hash": "x"}], "pagination": {"has_more": False, "next_cursor": None}}, valid):
-            with self.subTest(bad=bad), self.assertRaises(net.SourceError):
-                trades.walk_trades(lambda cursor: trades.parse_trade_page(valid if cursor is None else bad), mark,
+            with self.subTest(bad=bad):
+                result = trades.walk_trades(lambda cursor: trades.parse_trade_page(valid if cursor is None else bad), mark,
                                    lambda _: False, floor=0)
+                self.assertFalse(result["complete"])
+                self.assertIsNotNone(result["error"])
+                self.assertEqual(len(result["rows"]), 1)
             self.assertEqual(mark, {"t": 100, "tx": "old"})
 
     def test_an_http_error_is_never_an_empty_tape(self):
