@@ -109,7 +109,7 @@ class Capture:
         if not old:
             if type(config["attempt_budget"]) is not int or config["attempt_budget"] < 1:
                 raise ValueError("attempt_budget must be a positive integer")
-            if not config["streams"]:
+            if not config["streams"] and not config.get("book_capture"):
                 raise ValueError("capture needs at least one stream")
             with self.db:
                 for spec in config["streams"]:

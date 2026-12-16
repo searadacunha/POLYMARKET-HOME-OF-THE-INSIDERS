@@ -217,9 +217,13 @@ def main():
     args = p.parse_args()
     config = json.loads(args.config.read_text())
     root = Path(__file__).resolve().parents[2]
-    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    # Documentation-only commits must not prevent restarting unchanged code.
+    sha = config["code_sha"]
+    if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
+        p.error("code_sha must be a full Git commit hash")
+    unchanged = subprocess.run(["git", "diff", "--quiet", sha, "--", "monitoring", "phi_forensics"], cwd=root).returncode == 0
     dirty = subprocess.check_output(["git", "status", "--porcelain", "--", "monitoring"], cwd=root, text=True)
-    if config["code_sha"] != sha or dirty:
+    if not unchanged or dirty:
         p.error("commit collector code and use its exact SHA before starting a new run")
     capture = Capture(args.out, config)
     try:
