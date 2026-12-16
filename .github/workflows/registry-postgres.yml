@@ -1,0 +1,50 @@
+name: Registry PostgreSQL
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - integrations/phi_registry/**
+      - scripts/phi_lib.py
+      - .github/workflows/registry-postgres.yml
+  push:
+    branches: [main]
+    paths:
+      - integrations/phi_registry/**
+      - scripts/phi_lib.py
+      - .github/workflows/registry-postgres.yml
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            integrations/phi_registry
+            scripts
+
+      - name: Run registry migrations and access checks on a disposable cluster
+        working-directory: integrations/phi_registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PHI_REGISTRY_PG_BIN=/usr/lib/postgresql/16/bin
+          for tool in postgres pg_ctl initdb psql; do
+            test -x "$PHI_REGISTRY_PG_BIN/$tool" || { echo "Missing PostgreSQL 16 executable $tool"; exit 1; }
+          done
+          "$PHI_REGISTRY_PG_BIN/postgres" --version
+          python3 -B - <<'PY'
+          import sys
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_postgres.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if result.testsRun < 10 or result.skipped or not result.wasSuccessful():
+              sys.exit("Registry PostgreSQL tests failed, were skipped, or are missing")
+          PY
