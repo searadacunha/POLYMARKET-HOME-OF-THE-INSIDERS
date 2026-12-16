@@ -194,9 +194,9 @@ jobs:
     # Same checks on a second platform: a float that differs in its last binary digit between Linux and macOS
     # made one verify.py fail on every Mac while this workflow stayed green.
     # ARM64 job acquisition failed twice on 2026-12-16 before any step ran.
-    # Keep the same macOS checks and timeout on the standard Intel pool.
+    # Intel reached evidence validation after 17 minutes; retain every check with bounded headroom.
     runs-on: macos-26-intel
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       PYTHONDONTWRITEBYTECODE: "1"
     steps:
