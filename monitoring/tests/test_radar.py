@@ -118,6 +118,14 @@ class Seal(unittest.TestCase):
             cli.seal(self.db, self.out, env={})
 
 
+def page_v2(url, points):
+    from urllib.parse import urlsplit, parse_qs
+    query = parse_qs(urlsplit(url).query)
+    start, end = int(query["start"][0]), int(query["end"][0])
+    return {"data": [{"timestamp": t, "price": p, "resolution_seconds": 60} for t, p in points if start <= t <= end],
+            "pagination": {"has_more": False, "next_cursor": None}}
+
+
 class Later(unittest.TestCase):
     def market(self, cid=T.COND):
         return [{"conditionId": cid, "outcomes": '["Yes", "No"]', "clobTokenIds": json.dumps([T.TOK_YES, T.TOK_NO]), "closed": True,
@@ -127,7 +135,7 @@ class Later(unittest.TestCase):
         def g(url):
             if "gamma-api" in url:
                 return self.market(cid)
-            return {"history": [{"t": T.T0 + k * 600, "p": min(0.98, 0.06 + 0.01 * k)} for k in range(160)]}
+            return page_v2(url, [(T.T0 + k * 600, min(0.98, 0.06 + 0.01 * k)) for k in range(160)])
         return g
 
     def test_evaluation_buys_after_the_alert_has_its_own_chain_and_leaves_records_untouched(self):
@@ -165,9 +173,9 @@ class Later(unittest.TestCase):
         urls = []
         def source(url):
             urls.append(url)
-            return self.market() if "gamma-api" in url else {"history": [{"t": T.T0 + 86400, "p": 0.9}]}
+            return self.market() if "gamma-api" in url else page_v2(url, [(T.T0 + 86400, 0.9)])
         early = evaluate.evaluate(rec, source, T.T0 + 3600)
-        self.assertIn(f"endTs={T.T0 + 3600}", urls[-1])
+        self.assertIn(f"end={T.T0 + 3600}", urls[-1])
         self.assertIsNone(early["entry"]["t"])
         self.assertIsNone(early["horizon_observations"]["1h"])
         self.assertIsNone(early["outcome_won"])
@@ -193,8 +201,8 @@ class Later(unittest.TestCase):
         def source(url):
             if "gamma-api" in url:
                 return [market]
-            self.assertIn("market=18&", url)
-            return {"history": [{"t": T.T0, "p": 0.4}]}
+            self.assertIn("token_id=18&", url)
+            return page_v2(url, [(T.T0, 0.4)])
         result = evaluate.evaluate(rec, source, T.T0 + 3600)
         self.assertEqual(result["entry"]["kind"], "PRICE_HISTORY_DEPTH_UNKNOWN")
         self.assertIsNone(result["outcome_won"])

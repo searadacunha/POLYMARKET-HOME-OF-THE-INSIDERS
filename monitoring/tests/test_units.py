@@ -117,7 +117,7 @@ class Collection(unittest.TestCase):
         self.assertFalse({"name", "bio", "pseudonym"} & set(cols))
 
     def test_tape_refuses_a_stream_that_is_not_newest_first(self):
-        bad = {"data": [trade(400), trade(500)], "pagination": {"has_more": False}}
+        bad = {"data": [trade(400), trade(500)], "pagination": {"has_more": False, "next_cursor": None}}
         collect.net.get_json = FakeNet([("condition=0xc1", bad)]).get_json
         with self.assertRaises(net.SourceError):
             collect.fetch_tape(self.con, "0xc1", 100)
@@ -133,7 +133,7 @@ class Collection(unittest.TestCase):
             collect.net.get_json = FakeNet([("condition=0xc1", page)]).get_json
             return collect.fetch_tape(self.con, "0xc1", 100)
 
-        terminal = {"has_more": False}
+        terminal = {"has_more": False, "next_cursor": None}
         refresh({"data": [trade(500)], "pagination": terminal})
         before = store.tape(self.con, "0xc1", 0, 999)
         self.assertEqual(len(before), 1)
@@ -150,7 +150,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(refresh({"data": [trade(600), trade(500)], "pagination": terminal})["rows"], 2)
 
     def test_failed_insert_rolls_back_even_after_the_old_tape_was_removed(self):
-        page = {"data": [trade(500)], "pagination": {"has_more": False}}
+        page = {"data": [trade(500)], "pagination": {"has_more": False, "next_cursor": None}}
         collect.net.get_json = FakeNet([("condition=0xc1", page)]).get_json
         collect.fetch_tape(self.con, "0xc1", 100)
         self.con.execute("create trigger test_ignore before insert on fills begin select raise(ignore); end")
@@ -159,7 +159,7 @@ class Collection(unittest.TestCase):
         self.assertEqual([r[0] for r in store.tape(self.con, "0xc1", 0, 999)], [500])
 
     def test_equal_fills_in_distinct_transactions_survive_reconciliation(self):
-        page = {"data": [trade(500, tx="0xb")], "pagination": {"has_more": False}}
+        page = {"data": [trade(500, tx="0xb")], "pagination": {"has_more": False, "next_cursor": None}}
         collect.net.get_json = FakeNet([("condition=0xc1", page)]).get_json
         collect.fetch_tape(self.con, "0xc1", 100)
         fill = dict(trade(500), wallet="0xw", ts=500, tx="0xa", log_index=1, cash=3.0, shares=10.0)
@@ -170,7 +170,7 @@ class Collection(unittest.TestCase):
         mark = {"t": 100, "tx": "old"}
         valid = {"data": [trade(500)], "pagination": {"has_more": True, "next_cursor": "c1"}}
         for bad in ({"data": []}, {"data": [trade(400)], "pagination": {"has_more": True}},
-                    {"data": [{"transaction_hash": "x"}], "pagination": {"has_more": False}}, valid):
+                    {"data": [{"transaction_hash": "x"}], "pagination": {"has_more": False, "next_cursor": None}}, valid):
             with self.subTest(bad=bad), self.assertRaises(net.SourceError):
                 trades.walk_trades(lambda cursor: trades.parse_trade_page(valid if cursor is None else bad), mark,
                                    lambda _: False, floor=0)

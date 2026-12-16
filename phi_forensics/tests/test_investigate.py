@@ -282,7 +282,7 @@ class Prices(Case):
         self.assertEqual({c: q["prices"] for c, q in got.items()}, {C1: {0: Fraction(9, 10)}, C2: {0: Fraction(13, 25), 1: Fraction(47, 100)}})
         history = [u for u in self.world.urls if "prices-history" in u]
         self.assertEqual(len(history), 3)
-        self.assertTrue(all("endTs=1778250000" in u and "startTs=1777645200" in u for u in history))
+        self.assertTrue(all("end=1778250000" in u and "start=1777645200" in u for u in history))
 
 
 class Funding(Case):

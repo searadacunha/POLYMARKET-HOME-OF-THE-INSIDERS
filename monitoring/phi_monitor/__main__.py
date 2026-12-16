@@ -41,8 +41,9 @@ def doctor(_):
         return f"{len(fl)} fills in 3 blocks; {same}/{seen} transactions identical to the data API"
     check("fill decoder against the data API", decoder)
     check("gamma", lambda: len(net.get_json(f"{collect.GAMMA}/events/keyset?closed=false&limit=1")["events"]))
-    check("clob prices-history", lambda: "answers" if "history" in net.get_json(
-        f"{collect.CLOB}/prices-history?market=75406677405586796507165996816755205915219135539748390183994296030461533919844&startTs=1760040000&endTs=1760050000&fidelity=10") else "no history field")
+    from .data_api import price_history
+    check("data v2 chart (historical fine grain may be unavailable)", lambda: len(price_history(
+        "75406677405586796507165996816755205915219135539748390183994296030461533919844", fidelity=720)))
     check("collateral symbols", lambda: [bytes.fromhex(net.rpc("eth_call", [{"to": a, "data": "0x95d89b41"}, "latest"])[130:]).rstrip(b"\x00").decode() for a in chain.STABLES])
     return 0 if ok else 1
 

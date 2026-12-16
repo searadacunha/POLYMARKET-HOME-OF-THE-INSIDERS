@@ -1,0 +1,15 @@
+{
+  "schema_version": "polymarket-research-readiness/1",
+  "created_utc": "2026-12-16T14:13:32Z",
+  "status": "NOT_FROZEN_NOT_TESTED",
+  "standing_verdict": "NO_EDGE_VALIDATED",
+  "new_real_data_hypothesis_tests": 0,
+  "candidate_family": [
+    {"id": "P1", "hypothesis": "Past account performance persists on the account's next decisions after executable costs", "status": "BLOCKED", "missing": ["Complete selection-window ledger including transfers, splits, merges, redemptions, fees and open inventory", "Cohort frozen before next decisions, including accounts that subsequently disappear", "Depth and fees available after observation delay"]},
+    {"id": "P2", "hypothesis": "Pre-decision book imbalance predicts a positive net executable return", "status": "BLOCKED", "missing": ["Continuous epoch/seq-validated depth", "Predeclared size, latency, tick and fee schedule", "Untreated controls whose exits are known before decision", "Queue evidence before any passive-fill claim"]},
+    {"id": "P3", "hypothesis": "Reaction to a timestamped public announcement predicts a positive net executable return", "status": "BLOCKED", "missing": ["Public release and first local receipt times", "Related-event groups and common news controls", "Available executable quotes after the same information delay"]},
+    {"id": "P4", "hypothesis": "A co-timing anomaly remains after common public triggers and shared trading hours are preserved", "status": "BLOCKED", "missing": ["A frozen pair universe selected without future membership or success", "Null model preserving per-news and per-market intensity and activity schedules", "Synthetic common-trigger calibration and independent event-family holdout"]}
+  ],
+  "required_freeze_decisions": ["Chronological discovery, selection and future test windows with related-event embargo", "Decision-time availability for every input and group", "One primary statistic per rule, comparison ledger and correction across the full family", "Effective event-cluster sample size and power controls", "Net-entry model, settlement risk and capital lock-up", "Missingness and censoring policy without coding absence as inactivity"],
+  "interpretation_limit": "Atypical behavior is not proof of private information, common ownership or an executable trading advantage."
+}

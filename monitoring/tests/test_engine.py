@@ -307,7 +307,7 @@ def activity(rows):
         if "/v2/activity" in url:
             w = url.split("user=")[1].split("&")[0]
             return {"data": [{"proxy_wallet": w, "timestamp": r[0], "type": name[r[1]], "condition_id": r[2], "side": r[3], "usdc_size": r[4], "price": r[5],
-                              "outcome_index": r[6], "transaction_hash": r[7]} for r in reversed(rows.get(w, []))], "pagination": {"has_more": False}}
+                              "outcome_index": r[6], "transaction_hash": r[7]} for r in reversed(rows.get(w, []))], "pagination": {"has_more": False, "next_cursor": None}}
         if "metadata.services.blockscout.com" in url:
             a = url.split("addresses=")[1]
             return {"addresses": {a.upper().replace("0X", "0x"): {"tags": [{"name": "Service"}] if a in (POOL, RELAY) else []}}}   # checksummed-like key

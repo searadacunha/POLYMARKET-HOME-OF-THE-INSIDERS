@@ -14,7 +14,7 @@ import time
 import urllib.parse
 from datetime import datetime, timezone
 
-from monitoring.phi_monitor import chain, net
+from monitoring.phi_monitor import chain, data_api, net
 
 from .text import clean_text
 
@@ -29,7 +29,6 @@ FREE_TEXT = {"title", "name", "slug", "event_slug", "event_title", "group_item_t
 ADDRESS = re.compile(r"0x[0-9a-fA-F]{40}")
 HASH = re.compile(r"0x[0-9a-fA-F]{64}")
 PAGE = 1000  # the data API refuses a larger limit
-PRICE_WINDOW = 14 * 86400  # the price history refuses a longer span in one request
 FIRST_CHUNK, SMALLEST_CHUNK = 10_000_000, 2_000
 TRANSFER_SINGLE = "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62"
 TRANSFER_BATCH = "0x4a39dc06d4c0dbc64b70af90fd698a233a518aa5d07e595d983b8c0526c8f7fb"
@@ -87,12 +86,16 @@ class Sources:
         except ValueError:
             raise SourceError(f"answer of {url} is not JSON", status) from None
 
-    def pages(self, path, params, max_rows):
+    def pages(self, path, params, max_rows, max_pages=300):
         """All rows of a cursor-paginated list. Returns (rows, complete, pages): complete is False when max_rows stopped it."""
         if type(max_rows) is not int or max_rows < 1:
             raise ValueError("max_rows must be a positive integer")
+        if type(max_pages) is not int or max_pages < 1:
+            raise ValueError("max_pages must be a positive integer")
         rows, cursor, count, cursors = [], None, 0, set()
         while True:
+            if count >= max_pages:
+                return rows, False, count
             remaining = max_rows - len(rows)
             query = {k: v for k, v in {**params, "limit": min(PAGE, remaining), "cursor": cursor}.items() if v is not None}
             body = self.get(f"{DATA_API}/{path}?{urllib.parse.urlencode(query)}")
@@ -202,25 +205,12 @@ class Sources:
         return {t: found[t] for t in wanted if t in found}
 
     def price_history(self, token_id, start=None, end=None, fidelity=60):
-        """Price points [{t, p}] of one outcome token, oldest first. `fidelity` is the spacing in minutes.
+        """V2 chart points, oldest first; fidelity in minutes, settlement markers excluded.
 
-        Give `start` and `end`: the source refuses a span of more than about two weeks, so a longer one is read window
-        by window. Without them the source chooses the span, and for an old market it returns nothing at a fine spacing.
+        Resolution is explicit; expired fine-grained history stays unavailable.
+        This series does not establish a fill or a historical information set.
         """
-        if not str(token_id).isdigit():
-            raise ValueError("token_id must be a decimal string")
-        if start is None or end is None:
-            windows = [{"startTs": start, "endTs": end} if start is not None or end is not None else {"interval": "max"}]
-        else:
-            windows = [{"startTs": a, "endTs": min(end, a + PRICE_WINDOW)} for a in range(start, max(end, start + 1), PRICE_WINDOW)]
-        points = {}
-        for window in windows:
-            query = {k: v for k, v in {"market": token_id, "fidelity": fidelity, **window}.items() if v is not None}
-            history = self.get(f"{CLOB}/prices-history?{urllib.parse.urlencode(query)}").get("history")
-            if not isinstance(history, list):
-                raise SourceError("unexpected shape from prices-history")
-            points.update({p["t"]: p for p in history})
-        return [points[t] for t in sorted(points)]
+        return data_api.price_history(token_id, start, end, fidelity, get_json=self.get)
 
     # Polygon
 

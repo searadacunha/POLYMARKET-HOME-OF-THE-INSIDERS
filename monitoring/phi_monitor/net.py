@@ -23,13 +23,15 @@ def cursor_page(body, path):
     page = body.get("pagination")
     if not isinstance(page, dict) or type(page.get("has_more")) is not bool:
         raise SourceError(f"missing or invalid pagination from {path}")
-    if not page["has_more"]:
-        return data, None
+    if "next_cursor" not in page:
+        raise SourceError(f"missing next_cursor from {path}")
     cursor = page.get("next_cursor")
+    if not page["has_more"]:
+        if cursor is not None:
+            raise SourceError(f"contradictory terminal cursor from {path}")
+        return data, None
     if not isinstance(cursor, str) or not cursor.strip():
         raise SourceError(f"{path} announces more rows without a cursor")
-    if not data:
-        raise SourceError(f"empty nonterminal page from {path}")
     return data, cursor
 
 

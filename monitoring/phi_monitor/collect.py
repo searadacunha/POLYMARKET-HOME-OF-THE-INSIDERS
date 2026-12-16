@@ -2,7 +2,7 @@
 
 watch_chain  exchange fills from Polygon logs (complete and about 2.5 s late, measured 2026-11-13) -> fills + triggers
 resolve      token -> market and tags (Gamma), on demand
-fetch_prices 10-minute price points of the YES token (CLOB prices-history, at most 14 days per request)
+fetch_prices 10-minute chart points of the YES token (Data API v2, settlement markers excluded)
 fetch_tape   complete tape of one market down to a time (data API, newest first, cursor pagination)
 baseline     history of a wallet strictly before a time (data API activity, `end` asserted)
 funding      who paid a wallet (Polygon logs of the official collateral tokens)
@@ -101,10 +101,8 @@ def resolve(con, token_id):
 
 def fetch_prices(con, yes_token, start, end):
     """10-minute points of the YES token in [start, end] (at most 14 days). Returns the number of points stored."""
-    j = net.get_json(f"{CLOB}/prices-history?market={yes_token}&startTs={int(start)}&endTs={int(end)}&fidelity=10")
-    h = j.get("history")
-    if not isinstance(h, list):
-        raise net.SourceError("unexpected prices-history schema")
+    from .data_api import price_history
+    h = price_history(yes_token, int(start), int(end), fidelity=10, get_json=net.get_json)
     with con:
         con.executemany("insert or replace into prices values(?,?,?)", [(yes_token, int(p["t"]), float(p["p"])) for p in h])
     return len(h)
