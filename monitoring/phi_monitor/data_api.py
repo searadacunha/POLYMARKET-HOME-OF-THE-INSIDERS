@@ -12,8 +12,8 @@ WINDOW = 14 * 86400
 def price_history(token_id, start=None, end=None, fidelity=60, *, get_json=None, max_pages=300):
     """Return complete chart observations as {t, p, resolution_seconds}.
 
-    fidelity retains the callers' unit (minutes). Settlement markers (resolution
-    0) are excluded: their timestamp can be clamped to a historical window end.
+    fidelity retains the callers' unit (minutes). Resolution-zero terminal points
+    are excluded: they can be live ticks or settlement clamped to a past end.
     A chart observation is not an executable quote or proof of local availability.
     """
     if not isinstance(token_id, (str, int)) or not str(token_id).isascii() or not str(token_id).isdigit():
@@ -45,6 +45,7 @@ def price_history(token_id, start=None, end=None, fidelity=60, *, get_json=None,
                         or not 0 <= p <= 1 or type(resolution) is not int or resolution < 0):
                     raise net.SourceError("invalid v2 price observation")
                 if resolution == 0:
+                    # shortcut: zero conflates ticks and settlement, upgrade when point kind/availability is explicit.
                     continue
                 if resolution > fidelity * 60:
                     raise net.SourceError("price resolution is coarser than requested")
