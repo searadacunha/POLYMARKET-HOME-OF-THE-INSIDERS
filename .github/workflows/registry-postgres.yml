@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - integrations/phi_registry/**
+      - scripts/phi_lib.py
       - .github/workflows/registry-postgres.yml
   push:
     branches: [main]
     paths:
       - integrations/phi_registry/**
+      - scripts/phi_lib.py
       - .github/workflows/registry-postgres.yml
 
 permissions:
@@ -23,7 +25,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          sparse-checkout: integrations/phi_registry
+          sparse-checkout: |
+            integrations/phi_registry
+            scripts
 
       - name: Run registry migrations and access checks on a disposable cluster
         working-directory: integrations/phi_registry
