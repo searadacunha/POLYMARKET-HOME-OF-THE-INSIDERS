@@ -65,7 +65,8 @@ class Recorder:
             self.db.execute("INSERT INTO ws_events(utc,kind,body) VALUES(?,?,?)", (now(), kind, json.dumps(body)))
 
     def start_connection(self):
-        self.room()
+        # Check the recv headroom before consuming a connection attempt.
+        self.room(20_000_000)
         if self.db.execute("SELECT count(*) FROM ws_connections").fetchone()[0] >= self.config["connection_budget"]:
             raise RuntimeError("connection_budget")
         self.book.reset(time.time())

@@ -17,7 +17,7 @@ class BookCapture(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch("monitoring.livecollect.capture.shutil.disk_usage", return_value=SimpleNamespace(free=20_000_000_000)):
             config = {"run_id": "synthetic", "code_sha": "0" * 40, "attempt_budget": 1,
                       "streams": [{"name": "clock", "url": "https://clob.polymarket.com/time", "shape": "integer"}],
-                      "book_capture": {"assets": ["1"], "connection_budget": 2, "max_bytes": 5_000_000,
+                      "book_capture": {"assets": ["1"], "connection_budget": 2, "max_bytes": 25_000_000,
                                        "stop_at": int(time.time()) + 600}}
             cap = Capture(directory, config)
             recorder = Recorder(cap)
@@ -46,7 +46,7 @@ class BookCapture(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, patch("monitoring.livecollect.capture.shutil.disk_usage", return_value=SimpleNamespace(free=20_000_000_000)):
             config = {"run_id": "synthetic", "code_sha": "0" * 40, "attempt_budget": 1,
                       "streams": [{"name": "clock", "url": "https://clob.polymarket.com/time", "shape": "integer"}],
-                      "book_capture": {"assets": ["1"], "connection_budget": 1, "max_bytes": 5_000_000, "stop_at": int(time.time())+600}}
+                      "book_capture": {"assets": ["1"], "connection_budget": 1, "max_bytes": 25_000_000, "stop_at": int(time.time())+600}}
             cap = Capture(directory, config)
             try:
                 recorder = Recorder(cap)
@@ -56,5 +56,23 @@ class BookCapture(unittest.TestCase):
                 with patch("monitoring.livecollect.books.shutil.disk_usage", return_value=SimpleNamespace(free=13_000_000_000)):
                     with self.assertRaisesRegex(RuntimeError, "disk_floor"):
                         recorder.room()
+            finally:
+                cap.close()
+
+    def test_receive_headroom_is_required_before_spending_connection_budget(self):
+        with tempfile.TemporaryDirectory() as directory, patch("monitoring.livecollect.capture.shutil.disk_usage", return_value=SimpleNamespace(free=20_000_000_000)):
+            config = {"run_id": "synthetic", "code_sha": "0" * 40, "attempt_budget": 1,
+                      "streams": [{"name": "clock", "url": "https://clob.polymarket.com/time", "shape": "integer"}],
+                      "book_capture": {"assets": ["1"], "connection_budget": 1, "max_bytes": 25_000_000,
+                                       "stop_at": int(time.time()) + 600}}
+            cap = Capture(directory, config)
+            try:
+                recorder = Recorder(cap)
+                with patch("monitoring.livecollect.books.shutil.disk_usage", return_value=SimpleNamespace(free=13_510_000_000)):
+                    with self.assertRaisesRegex(RuntimeError, "disk_floor"):
+                        recorder.start_connection()
+                self.assertEqual(cap.db.execute("SELECT count(*) FROM ws_connections").fetchone()[0], 0)
+                recorder.start_connection()
+                self.assertEqual(recorder.heartbeat("test")["connection_attempts"], 1)
             finally:
                 cap.close()
